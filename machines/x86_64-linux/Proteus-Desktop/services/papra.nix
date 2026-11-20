@@ -1,0 +1,86 @@
+{
+  mylib,
+  lib,
+  const,
+  config,
+  ...
+}:
+let
+  hostname = config.networking.hostName;
+in
+{
+  vars.hostAddrs.${hostname}.easytier.subdomains =
+    let
+      subs = [ "papra" ];
+    in
+    {
+      A = subs;
+      AAAA = subs;
+    };
+  sops =
+    let
+      restartUnits = [ "${config.virtualisation.oci-containers.containers.papra.serviceName}.service" ];
+      sopsFile = const.secretsDir + "/${hostname}/papra.sops.yaml";
+    in
+    {
+      secrets = {
+        papra_auth_secret = { inherit sopsFile restartUnits; };
+        papra_client_secret = { inherit sopsFile restartUnits; };
+      };
+      templates."papra.env" = {
+        inherit restartUnits;
+        content = mylib.toEnv {
+          AUTH_SECRET = config.sops.placeholder.papra_auth_secret;
+          AUTH_PROVIDERS_CUSTOMS = builtins.toJSON (
+            lib.singleton {
+              providerId = "authelia";
+              providerName = "Authelia";
+              type = "oidc";
+              discoveryUrl = "https://auth.${const.domain}/.well-known/openid-configuration";
+              clientId = "papra";
+              clientSecret = config.sops.placeholder.papra_client_secret;
+              scopes = [
+                "openid"
+                "profile"
+                "email"
+              ];
+              pkce = true;
+            }
+          );
+        };
+      };
+    };
+  virtualisation.oci-containers.containers.papra = {
+    # Ref: https://github.com/papra-hq/papra/pkgs/container/papra
+    image = "ghcr.io/papra-hq/papra@sha256:bf4a66e776d0a40d71543747a2e17af800204b4a81d19f7951b8552c8032dbeb";
+    # autoStart = false; # equivalent to 'restart: unless-stopped', default true
+    ports = [ "127.0.0.1:1221:1221" ];
+    environmentFiles = [ config.sops.templates."papra.env".path ];
+
+    # Environment variables must be strings in Nix
+    environment = {
+      APP_BASE_URL = "https://papra.${const.domain}";
+      NODE_USE_SYSTEM_CA = "1";
+      DOCUMENTS_OCR_LANGUAGES = "chi_sim,chi_tra,eng";
+      MAX_ORGANIZATION_COUNT_PER_USER = "40";
+      DOCUMENT_STORAGE_MAX_UPLOAD_SIZE = "104857600";
+    };
+
+    volumes = [
+      "${const.storagePath}/papra:/app/app-data"
+      "${config.security.pki.caBundle}:/etc/ssl/certs/ca-certificates.crt:ro"
+    ];
+    user = "${toString config.users.users.${const.username}.uid}:${toString config.users.groups.storage.gid}";
+  };
+  services.traefik.dynamicConfigOptions.http = {
+    routers.papra = {
+      rule = "Host(`papra.${const.domain}`)";
+      entryPoints = [ "websecure" ];
+      service = "papra";
+      tls = { };
+    };
+    services.papra.loadBalancer.servers = lib.singleton {
+      url = "http://127.0.0.1:${toString (mylib.getUriPort (builtins.head config.virtualisation.oci-containers.containers.papra.ports))}";
+    };
+  };
+}
