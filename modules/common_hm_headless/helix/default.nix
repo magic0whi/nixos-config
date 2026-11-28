@@ -15,8 +15,8 @@
     # https://github.com/helix-editor/helix/issues/16431
     package = pkgs.helix.override {
       grammarOverlays = lib.singleton (
-        _final: previous: {
-          perl = previous.perl.overrideAttrs (_old: {
+        _: prev: {
+          perl = prev.perl.overrideAttrs (_: {
             version = "aa5600c8df1eb9ed111db72e20c741dd73ec336a";
             src = fetchTree {
               type = "github";
