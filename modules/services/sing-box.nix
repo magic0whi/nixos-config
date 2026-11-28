@@ -152,7 +152,7 @@ in
           let
             inherit (const.sb.ruleSetCfg) urlPrefix defaultCfg;
           in
-          map (rule_set: defaultCfg // rule_set) [
+          map (rule_set: defaultCfg // rule_set // { http_client = "Default"; }) [
             {
               tag = "asn-china-mobile-as56046";
               url = "${urlPrefix}/asn/AS56046.srs";
