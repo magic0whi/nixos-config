@@ -205,7 +205,6 @@ in
           DeviceAllow = [
             "char-nvidia rw"
             "char-nvidiactl rw"
-            "char-nvidia-modeset rw"
             "char-nvidia-uvm rw"
           ];
           # ProcSubset=pid hides /proc/cpuinfo, which makes ONNX Runtime's
