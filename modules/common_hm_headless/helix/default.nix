@@ -134,6 +134,18 @@
           };
         }
         {
+          name = "beancount";
+          auto-format = true;
+          # Avoid the LSP formatter: 1.9.2 drops the comma in multi-currency
+          # `open` directives, which then fails bean-check.
+          formatter = {
+            # Helix feeds formatters on stdin, but beancount 3's bean-format needs a
+            # filename.
+            command = lib.getExe' pkgs.beancount "bean-format";
+            args = [ "/dev/stdin" ];
+          };
+        }
+        {
           name = "typst";
           auto-format = true;
           formatter = {
