@@ -6,6 +6,11 @@
   ...
 }:
 {
+  # Noctalia watches /sys/class/backlight/*/brightness and pops its brightness
+  # OSD on every change, including wluma's automatic adjustments, which it
+  # cannot distinguish from user input.
+  programs.noctalia.settings.osd.kinds.brightness = false;
+
   services.wluma = {
     enable = true;
     package = pkgs.wluma.overrideAttrs (old: rec {
