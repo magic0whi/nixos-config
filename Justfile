@@ -13,16 +13,23 @@ utils := absolute_path("utils.sh")
 default:
     @just --list
 
-# Run eval tests on machine
+# Run eval tests on one or more machines, e.g. `just test Proteus-{NUC,Desktop}`
 [group('nix')]
 [linux]
-test name:
-    nom build --show-trace --verbose --no-link .#nixosConfigurations.{{ name }}.config.system.build.toplevel
+test +names:
+    #!/usr/bin/env zsh
+    set -euo pipefail
+    names=({{ names }})
+    # ${^names} applies the prefix and suffix to every element, so each name becomes its own target
+    nom build --show-trace --verbose --no-link .#nixosConfigurations.${^names}.config.system.build.toplevel
 
 [group('nix')]
 [macos]
-test name:
-    nom build --show-trace --verbose --no-link .#darwinConfigurations.{{ name }}.config.system.build.toplevel
+test +names:
+    #!/usr/bin/env zsh
+    set -euo pipefail
+    names=({{ names }})
+    nom build --show-trace --verbose --no-link .#darwinConfigurations.${^names}.config.system.build.toplevel
 
 # Update all the flake inputs
 [group('nix')]
