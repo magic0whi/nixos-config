@@ -47,8 +47,7 @@ in
         }
       else
         pkgs.howdy;
-    # Default "required". Set "sufficient" to allow unlocks directly; the
-    # password prompt remains as fallback.
+    # Default "required". "sufficient" lets a recognized face unlock directly
     control = "sufficient";
 
     settings = {
@@ -57,6 +56,17 @@ in
       video.max_height = 360;
     };
   };
+
+  # With default Howdy first, a correct password still waits for the face
+  # recognition time out. Run the password check first and move Howdy just
+  # before `deny`, so it only scans when the password was empty or wrong.
+  security.pam.services = lib.mkMerge (
+    map (name: { ${name}.rules.auth.howdy.order = config.security.pam.services.${name}.rules.auth.deny.order - 50; }) [
+      "login"
+      "polkit-1"
+      "sudo"
+    ]
+  );
 
   # Polkit PAM authentication runs in polkit-agent-helper@.service, whose
   # upstream unit sets PrivateDevices=yes and only allows /dev/null.
