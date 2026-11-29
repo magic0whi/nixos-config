@@ -1,49 +1,58 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
+let
+  isNvidiaSync = config.home-manager.users.proteus.hardware.nvidia.sync;
+in
 {
   services.howdy = {
     enable = true;
-    package = pkgs.howdy.override {
-      python3 = pkgs.python3.override {
-        packageOverrides = _: prev: {
-          dlib = prev.dlib.override {
-            dlib =
-              (pkgs.dlib.override {
-                # Pin to the driver's maximum CUDA version. The NUC's 595.112.07 driver reports
-                # CUDA 13.2; nixpkgs defaults to 13.4, whose PTX the driver cannot JIT
-                # (CUDA error 222: "the provided PTX was compiled with an unsupported toolchain").
-                # see `nvidia-smi | rg 'CUDA Version'` and
-                # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
-                cudaPackages = pkgs.cudaPackages_13_2.override {
-                  config = pkgs.config // {
-                    cudaCapabilities = [ "8.6" ]; # RTX 3070 Laptop GPU is sm_86
-                  };
-                };
-                cudaSupport = true;
-              }).overrideAttrs
-                (old: {
-                  # dlib does not add the NVIDIA driver runpath itself.
-                  nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoAddDriverRunpath ];
-                });
-          };
+    package =
+      if isNvidiaSync then
+        pkgs.howdy.override {
+          python3 = pkgs.python3.override {
+            packageOverrides = _: prev: {
+              dlib = prev.dlib.override {
+                dlib =
+                  (pkgs.dlib.override {
+                    # Pin to the driver's maximum CUDA version. The NUC's 595.112.07 driver reports
+                    # CUDA 13.2; nixpkgs defaults to 13.4, whose PTX the driver cannot JIT
+                    # (CUDA error 222: "the provided PTX was compiled with an unsupported toolchain").
+                    # see `nvidia-smi | rg 'CUDA Version'` and
+                    # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
+                    cudaPackages = pkgs.cudaPackages_13_2.override {
+                      config = pkgs.config // {
+                        cudaCapabilities = [ "8.6" ]; # RTX 3070 Laptop GPU is sm_86
+                      };
+                    };
+                    cudaSupport = true;
+                  }).overrideAttrs
+                    (old: {
+                      # dlib does not add the NVIDIA driver runpath itself.
+                      nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoAddDriverRunpath ];
+                    });
+              };
 
-          # Its test suite imports dlib and initializes the CNN detector, which
-          # requires a GPU that the Nix build sandbox does not have.
-          face-recognition = prev.face-recognition.overridePythonAttrs (_: {
-            doCheck = false;
-            pythonImportsCheck = [ ];
-          });
-        };
-      };
-    };
+              # Its test suite imports dlib and initializes the CNN detector, which
+              # requires a GPU that the Nix build sandbox does not have.
+              face-recognition = prev.face-recognition.overridePythonAttrs (_: {
+                doCheck = false;
+                pythonImportsCheck = [ ];
+              });
+            };
+          };
+        }
+      else
+        pkgs.howdy;
     # Default "required". Set "sufficient" to allow unlocks directly; the
     # password prompt remains as fallback.
     control = "sufficient";
 
     settings = {
-      core.use_cnn = true;
+      core.use_cnn = isNvidiaSync;
       # The IR camera is natively 640x360; avoid the default downscale to 320.
       video.max_height = 360;
     };
@@ -58,6 +67,8 @@
     PrivateDevices = false;
     DeviceAllow = [
       "/dev/video2 rw"
+    ]
+    ++ lib.optionals isNvidiaSync [
       "char-nvidia rw"
       "char-nvidiactl rw"
       "char-nvidia-uvm rw"
