@@ -191,10 +191,7 @@
               "--wrap-text=fill"
             ];
           };
-          language-servers = [
-            "tinymist"
-            "ltex"
-          ];
+          language-servers = [ "tinymist" ];
         }
         {
           name = "yaml";
