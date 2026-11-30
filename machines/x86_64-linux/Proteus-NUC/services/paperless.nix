@@ -130,19 +130,32 @@ in
     extraPythonPackages =
       ps:
       let
-        p = ps.overrideScope (
-          final: prev: {
-            # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
-            onnxruntime = prev.onnxruntime.override {
-              onnxruntime = pkgs.onnxruntime.override {
-                cudaSupport = true;
-                ncclSupport = false;
-                tensorrtSupport = false;
-              };
-            };
-            rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
-          }
-        );
+        gpgpu_cfg = config.hardware.nvidia.compute;
+        p =
+          if gpgpu_cfg.enable then
+            ps.overrideScope (
+              final: prev: {
+                # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
+                onnxruntime = prev.onnxruntime.override {
+                  onnxruntime =
+                    (pkgs.onnxruntime.override {
+                      # Match howdy/dlib: the NUC's driver only supports CUDA 13.2.
+                      cudaPackages = pkgs.cudaPackages_13_2.override {
+                        config = pkgs.config // {
+                          cudaCapabilities = [ "8.6" ]; # RTX 3070 Laptop GPU is sm_86
+                        };
+                      };
+                      cudaSupport = true;
+                      ncclSupport = false;
+                      tensorrtSupport = false;
+                    }).overrideAttrs
+                      { NIX_BUILD_CORES = toString gpgpu_cfg.buildCores; };
+                };
+                rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
+              }
+            )
+          else
+            ps;
       in
       [
         (pkgs.callPackage (mylib.relToRoot "pkgs/paperless-rapidocr") { pythonPackages = p; })

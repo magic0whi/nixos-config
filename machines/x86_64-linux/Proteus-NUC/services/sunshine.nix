@@ -65,7 +65,7 @@ in
 
   services.sunshine = {
     enable = true;
-    package = pkgs.sunshine.override { cudaSupport = true; };
+    package = pkgs.sunshine.override { cudaSupport = config.hardware.nvidia.compute.enable; };
     capSysAdmin = true;
     settings = {
       adapter_name = if config.hardware.nvidia.sync then "/dev/dri/${const.dGpuSymName}" else "/dev/dri/${const.iGpuSymName}";

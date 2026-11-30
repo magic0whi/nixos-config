@@ -5,13 +5,13 @@
   ...
 }:
 let
-  isNvidiaSync = config.hardware.nvidia.sync;
+  gpgpu_cfg = config.hardware.nvidia.compute;
 in
 {
   services.howdy = {
     enable = true;
     package =
-      if isNvidiaSync then
+      if gpgpu_cfg.enable then
         pkgs.howdy.override {
           python3 = pkgs.python3.override {
             packageOverrides = _: prev: {
@@ -33,6 +33,7 @@ in
                     (old: {
                       # dlib does not add the NVIDIA driver runpath itself.
                       nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoAddDriverRunpath ];
+                      NIX_BUILD_CORES = toString gpgpu_cfg.buildCores;
                     });
               };
 
@@ -51,7 +52,7 @@ in
     control = "sufficient";
 
     settings = {
-      core.use_cnn = isNvidiaSync;
+      core.use_cnn = gpgpu_cfg.enable;
       # The IR camera is natively 640x360; avoid the default downscale to 320.
       video.max_height = 360;
     };
@@ -78,7 +79,7 @@ in
     DeviceAllow = [
       "/dev/video2 rw"
     ]
-    ++ lib.optionals isNvidiaSync [
+    ++ lib.optionals gpgpu_cfg.enable [
       "char-nvidia rw"
       "char-nvidiactl rw"
       "char-nvidia-uvm rw"

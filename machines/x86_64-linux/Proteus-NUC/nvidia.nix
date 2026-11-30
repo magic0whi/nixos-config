@@ -8,6 +8,17 @@
     default = true;
   };
 
+  options.hardware.nvidia.compute = {
+    enable = lib.mkEnableOption "CUDA compute for system services" // {
+      default = true;
+    };
+    buildCores = lib.mkOption {
+      type = lib.types.int;
+      default = 8;
+      description = "Maximum number of build cores (NIX_BUILD_CORES) for CUDA-enabled packages.";
+    };
+  };
+
   config = {
     boot.blacklistedKernelModules = [ "nova_core" ];
     services.xserver.videoDrivers = [ "nvidia" ];
