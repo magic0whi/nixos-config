@@ -159,7 +159,7 @@
             # Helix feeds formatters on stdin, but beancount 3's bean-format needs a
             # filename.
             command = lib.getExe' pkgs.beancount "bean-format";
-            args = [ "/dev/stdin" ];
+            args = [ "-" ];
           };
         }
         {
