@@ -1,4 +1,3 @@
-# TODO: rename to psql.nix
 ## TIP: To restore a clean backup:
 # 1. psql "host=psql.proteus.eu.org port=5432 user=postgres dbname=postgres sslmode=require" -t -A -c "
 #   SELECT 'DROP DATABASE IF EXISTS ' || quote_ident(datname) || ';'
