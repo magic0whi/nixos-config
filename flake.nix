@@ -1,12 +1,19 @@
 {
   description = "Proteus' nix configuration for NixOS & nix-darwin";
   inputs = {
-    # Pinned as of 2026-11-30, branch: nixos-unstable
-    nixpkgs.url = # select one of
-      "github:magic0whi/nixpkgs/nixos-unstable"
+    # Shared inputs. The names are resolved from meta-flake by `just up`/`just upp`
+    # (`nix flake update --inputs-from ...`), not by a pinned URL here.
+    nixpkgs.url = # One of
+      "nixpkgs" # indirect
+    # "github:magic0whi/nixpkgs/nixos-unstable"
     # "git+https://git.proteus.eu.org/proteus/nixpkgs/?ref=nixos-unstable"
     # "path:/Users/proteus/Proteus/Projects-Ref/nosync/nixpkgs"
     ;
+    flake-parts.url = "flake-parts";
+    treefmt-nix = {
+      url = "treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Take sing-box from a newer nixpkgs
     # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
     # Pinned as of 2026-11-29, branch: master
@@ -74,11 +81,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-29
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix/36bb2486e0426bb2b4bee60f62378aa45f8a74e2";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Pinned as of 2026-11-29
     niks3 = {
       url = "github:Mic92/niks3/v1.19.0";
       inputs = {
@@ -86,8 +88,6 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
-    # Pinned as of 2026-11-12
-    flake-parts.url = "github:hercules-ci/flake-parts/ea2630b7470978622c7689a1ff75d2b389175399";
     # Pinned as of 2026-11-29, branch release-2.96
     lix = {
       url = "https://git.lix.systems/lix-project/lix/archive/202b739704a2d3a8e7dfb4cdd53435adbac3d889.tar.gz";

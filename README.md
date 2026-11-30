@@ -60,7 +60,7 @@ TODO: move to my personal notebook
 ### Updating the system
 
 ```bash
-nix flake update
+just up
 just <host nickname>
 ```
 
