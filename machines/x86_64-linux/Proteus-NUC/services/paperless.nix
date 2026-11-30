@@ -139,12 +139,7 @@ in
                 onnxruntime = prev.onnxruntime.override {
                   onnxruntime =
                     (pkgs.onnxruntime.override {
-                      # Match howdy/dlib: the NUC's driver only supports CUDA 13.2.
-                      cudaPackages = pkgs.cudaPackages_13_2.override {
-                        config = pkgs.config // {
-                          cudaCapabilities = [ "8.6" ]; # RTX 3070 Laptop GPU is sm_86
-                        };
-                      };
+                      cudaPackages = gpgpu_cfg.cudaPackages;
                       cudaSupport = true;
                       ncclSupport = false;
                       tensorrtSupport = false;

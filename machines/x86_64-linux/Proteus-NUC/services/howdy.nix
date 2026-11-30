@@ -18,22 +18,13 @@ in
               dlib = prev.dlib.override {
                 dlib =
                   (pkgs.dlib.override {
-                    # Pin to the driver's maximum CUDA version. The NUC's 595.112.07 driver reports
-                    # CUDA 13.2; nixpkgs defaults to 13.4, whose PTX the driver cannot JIT
-                    # (CUDA error 222: "the provided PTX was compiled with an unsupported toolchain").
-                    # see `nvidia-smi | rg 'CUDA Version'` and
-                    # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
-                    cudaPackages = pkgs.cudaPackages_13_2.override {
-                      config = pkgs.config // {
-                        cudaCapabilities = [ "8.6" ]; # RTX 3070 Laptop GPU is sm_86
-                      };
-                    };
+                    cudaPackages = gpgpu_cfg.cudaPackages;
                     cudaSupport = true;
                   }).overrideAttrs
                     (old: {
+                      NIX_BUILD_CORES = toString gpgpu_cfg.buildCores;
                       # dlib does not add the NVIDIA driver runpath itself.
                       nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoAddDriverRunpath ];
-                      NIX_BUILD_CORES = toString gpgpu_cfg.buildCores;
                     });
               };
 

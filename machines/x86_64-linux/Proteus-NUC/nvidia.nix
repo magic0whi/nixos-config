@@ -1,6 +1,7 @@
 {
   lib,
   const,
+  pkgs,
   ...
 }:
 {
@@ -14,12 +15,28 @@
     };
     buildCores = lib.mkOption {
       type = lib.types.int;
-      default = 8;
+      default = 4;
       description = "Maximum number of build cores (NIX_BUILD_CORES) for CUDA-enabled packages.";
+    };
+    cudaPackages = lib.mkOption {
+      type = lib.types.raw;
+      readOnly = true; # The set is a derived, driver-pinned
+      description = "CUDA package set shared by services, pinned to the driver's maximum CUDA version.";
     };
   };
 
   config = {
+    # The current NUC's driver only supports CUDA 13.2 (2026-11-30); nixpkgs
+    # defaults to a newer toolkit whose PTX the driver cannot JIT (CUDA error
+    # 222: "the provided PTX was compiled with an unsupported toolchain"). Build
+    # only sm_86 for the RTX 3070.
+    # See `nvidia-smi | rg 'CUDA Version'` and
+    # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
+    hardware.nvidia.compute.cudaPackages = pkgs.cudaPackages_13_2.override {
+      config = pkgs.config // {
+        cudaCapabilities = [ "8.6" ];
+      };
+    };
     boot.blacklistedKernelModules = [ "nova_core" ];
     services.xserver.videoDrivers = [ "nvidia" ];
     hardware.nvidia = {
