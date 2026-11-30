@@ -13,11 +13,16 @@
     enable = lib.mkEnableOption "CUDA compute for system services" // {
       default = true;
     };
-    buildCores = lib.mkOption {
-      type = lib.types.int;
-      default = 4;
-      description = "Maximum number of build cores (NIX_BUILD_CORES) for CUDA-enabled packages.";
-    };
+    # The job is memory heavy, better pre-build manually in limited cores beforehead:
+    # cuda=.#nixosConfigurations.Proteus-NUC.config.hardware.nvidia.compute.cudaPackages
+    #   nix build --no-link --max-jobs 1 --cores 8 \
+    # "$cuda.cudnn" \
+    # "$cuda.cudnn-frontend" \
+    # "$cuda.libcublas" \
+    # "$cuda.libcurand" \
+    # "$cuda.libcufft" \
+    # "$cuda.cuda_cudart" \
+    # "$cuda.cuda_nvcc"
     cudaPackages = lib.mkOption {
       type = lib.types.raw;
       readOnly = true; # The set is a derived, driver-pinned

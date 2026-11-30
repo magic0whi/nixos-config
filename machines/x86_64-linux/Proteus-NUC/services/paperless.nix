@@ -137,14 +137,12 @@ in
               final: prev: {
                 # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
                 onnxruntime = prev.onnxruntime.override {
-                  onnxruntime =
-                    (pkgs.onnxruntime.override {
-                      cudaPackages = gpgpu_cfg.cudaPackages;
-                      cudaSupport = true;
-                      ncclSupport = false;
-                      tensorrtSupport = false;
-                    }).overrideAttrs
-                      { NIX_BUILD_CORES = toString gpgpu_cfg.buildCores; };
+                  onnxruntime = pkgs.onnxruntime.override {
+                    cudaPackages = gpgpu_cfg.cudaPackages;
+                    cudaSupport = true;
+                    ncclSupport = false;
+                    tensorrtSupport = false;
+                  };
                 };
                 rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
               }

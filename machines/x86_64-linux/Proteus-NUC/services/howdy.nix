@@ -22,7 +22,6 @@ in
                     cudaSupport = true;
                   }).overrideAttrs
                     (old: {
-                      NIX_BUILD_CORES = toString gpgpu_cfg.buildCores;
                       # dlib does not add the NVIDIA driver runpath itself.
                       nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoAddDriverRunpath ];
                     });
