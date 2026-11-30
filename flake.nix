@@ -131,7 +131,7 @@
     # Pinned as of 2026-11-25
     # Let settings merged with the packaged version's own default settings.toml,
     # so only the custom settings are need to specify
-    omniwm = {
+    omniwm-nix = {
       url = "github:mst-mkt/omniwm.nix/80e609061cc09d6df1724dacafe606f0070c4ee2";
       inputs.nixpkgs.follows = "nixpkgs";
     };

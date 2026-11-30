@@ -12,7 +12,7 @@
   mySecrets,
   nix-darwin,
   nixvim,
-  omniwm,
+  omniwm-nix,
   ...
 }:
 let
@@ -36,7 +36,7 @@ let
           mySecrets
           nixvim
           ;
-        omniwmLib = omniwm.lib;
+        omniwmLib = omniwm-nix.lib;
       };
       modules = (with features.common; base ++ seat) ++ features.darwin;
       hmModules = (with features.hm.common; base ++ seat) ++ features.hm.darwin;

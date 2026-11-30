@@ -825,7 +825,7 @@
         "type": "github"
       }
     },
-    "omniwm": {
+    "omniwm-nix": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -910,7 +910,7 @@
         "nixvim": "nixvim",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
-        "omniwm": "omniwm",
+        "omniwm-nix": "omniwm-nix",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix"
       }
