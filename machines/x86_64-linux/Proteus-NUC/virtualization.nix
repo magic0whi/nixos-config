@@ -115,7 +115,7 @@ in
     # Bind all i915 VFs (00:02.1 to 00:02.7) to vfio-pci
     ${builtins.concatStringsSep ", " [
       ''ACTION=="add", SUBSYSTEM=="pci"''
-      ''KERNEL=="${builtins.head (lib.splitString "." const.igpu_pci_ids)}.[1-7]"''
+      ''KERNEL=="${builtins.head (lib.splitString "." const.iGpuPciIds)}.[1-7]"''
       ''ATTR{vendor}=="0x8086", ATTR{device}=="0x9a60"''
       ''DRIVER!="vfio-pci"''
       ''RUN+="${pkgs.writeShellScript "i915-bind-to-vfio-pci" ''
@@ -293,7 +293,7 @@ in
     in
     {
       # Intel GPU cannot setup SR-IOV when in use
-      "01-igpu-sriov"."/sys/bus/pci/devices/${const.igpu_pci_ids}/sriov_numvfs".w.argument = "7";
+      "01-igpu-sriov"."/sys/bus/pci/devices/${const.iGpuPciIds}/sriov_numvfs".w.argument = "7";
       "01-tftpboot".${prefix}.d.mode = "0755";
       "02-tftpboot-netbootxyz-x86_64"."${prefix}/netbootxyz-x86_64.efi"."L+".argument = toString netbootxyz-x86_64;
       "02-tftpboot-netbootxyz-aarch64"."${prefix}/netbootxyz-aarch64.efi"."L+".argument = toString netbootxyz-aarch64;

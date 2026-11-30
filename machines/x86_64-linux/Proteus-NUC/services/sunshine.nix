@@ -68,11 +68,7 @@ in
     package = pkgs.sunshine.override { cudaSupport = true; };
     capSysAdmin = true;
     settings = {
-      adapter_name =
-        if config.hardware.nvidia.sync then
-          "/dev/dri/${const.dgpu_sym_name}"
-        else
-          "/dev/dri/${const.igpu_sym_name}";
+      adapter_name = if config.hardware.nvidia.sync then "/dev/dri/${const.dGpuSymName}" else "/dev/dri/${const.iGpuSymName}";
       origin_web_ui_allowed = "pc";
       # Traefik proxies the Web UI from this origin; the browser's Origin header
       # must be allow-listed or state-changing API requests fail the CSRF check

@@ -27,12 +27,12 @@ let
         ;
       machinePath = ./.;
       const = const // {
-        igpu_sym_name = "intel";
+        iGpuSymName = "intel";
         # `lspci -Dnnd 8086::03xx | cut -f1 -d' '`
-        igpu_pci_ids = "0000:00:02.0";
-        dgpu_sym_name = "nvidia";
+        iGpuPciIds = "0000:00:02.0";
+        dGpuSymName = "nvidia";
         # `lspci -Dnnd 10de::03xx | cut -f1 -d' '`
-        dgpu_pci_ids = "0000:01:00.0";
+        dGpuPciIds = "0000:01:00.0";
       };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
       specialArgs = {

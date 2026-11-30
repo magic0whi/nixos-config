@@ -25,7 +25,7 @@ in
     // Workaround: KDL doesn't allow duplicate node in a same file
     include "${pkgs.writeText "niri-hardware.kdl" ''
       debug { render-drm-device "/dev/dri/${
-        if osConfig.hardware.nvidia.sync then const.dgpu_sym_name else const.igpu_sym_name
+        if osConfig.hardware.nvidia.sync then const.dGpuSymName else const.iGpuSymName
       }"; }
     ''}"
     // TIP: run `niri msg outputs` to find outputs

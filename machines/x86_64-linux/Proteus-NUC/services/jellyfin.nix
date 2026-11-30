@@ -16,7 +16,7 @@
       enable = true;
       hardwareAcceleration = {
         enable = true;
-        device = if use_nvidia then "/dev/dri/${const.dgpu_sym_name}" else "/dev/dri/${const.igpu_sym_name}";
+        device = if use_nvidia then "/dev/dri/${const.dGpuSymName}" else "/dev/dri/${const.iGpuSymName}";
         type = "vaapi";
       };
       transcoding = {
