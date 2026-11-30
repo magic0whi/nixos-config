@@ -14,19 +14,36 @@
     enable = true;
     # https://github.com/helix-editor/helix/issues/16431
     package = pkgs.helix.override {
-      grammarOverlays = lib.singleton (
-        _: prev: {
-          perl = prev.perl.overrideAttrs (_: {
-            version = "aa5600c8df1eb9ed111db72e20c741dd73ec336a";
-            src = fetchTree {
-              type = "github";
-              owner = "tree-sitter-perl";
-              repo = "tree-sitter-perl";
-              rev = "aa5600c8df1eb9ed111db72e20c741dd73ec336a";
-            };
-          });
-        }
-      );
+      # Only fetch/build the grammars I actually use.
+      includeGrammarIf =
+        grammar:
+        builtins.elem grammar.name [
+          "bash"
+          "beancount"
+          "bibtex"
+          "c"
+          "cmake"
+          "cpp"
+          "css"
+          "csv"
+          "git-commit"
+          "git-rebase"
+          "github-action"
+          "html"
+          "javascript"
+          "json"
+          "jsonc"
+          "latex"
+          "markdown"
+          "nix"
+          "python"
+          "rust"
+          "toml"
+          "typescript"
+          "typst"
+          "xml"
+          "yaml"
+        ];
     };
     defaultEditor = true;
     settings = {
