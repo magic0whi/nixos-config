@@ -32,6 +32,7 @@
           "html"
           "javascript"
           "json"
+          "just"
           "latex"
           "markdown"
           "nix"
