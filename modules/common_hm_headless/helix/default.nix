@@ -15,6 +15,7 @@
     # https://github.com/helix-editor/helix/issues/16431
     package = pkgs.helix.override {
       # Only fetch/build the grammars I actually use.
+      # Ref: https://git.proteus.eu.org/proteus/nixpkgs/src/commit/3f31cacb09fb6d0677f74694c60c8e0eaa3f5863/pkgs/by-name/he/helix/grammars.json
       includeGrammarIf =
         grammar:
         builtins.elem grammar.name [
@@ -26,13 +27,11 @@
           "cpp"
           "css"
           "csv"
-          "git-commit"
           "git-rebase"
-          "github-action"
+          "gitcommit"
           "html"
           "javascript"
           "json"
-          "jsonc"
           "latex"
           "markdown"
           "nix"
