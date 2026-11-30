@@ -48,7 +48,7 @@
   ];
   ## END easytier.nix
   boot.kernelPackages = pkgs.linuxPackagesFor (
-    pkgs.linuxKernel.kernels.linux_7_3.override {
+    pkgs.linuxKernel.kernels.linux_latest.override {
       argsOverride =
         let
           # Pin 7.2.15: external monitor stays black after DPMS off on 6.18, and ZFS 2.4.4 is marked broken on 7.3.
