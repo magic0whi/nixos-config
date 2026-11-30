@@ -32,7 +32,10 @@
           # package = pkgs.prettier.override { plugins = [ ... ]; };
         };
         programs.just.enable = true;
-        programs.shfmt.enable = true;
+        programs.shfmt = {
+          enable = true;
+          indent_size = 2;
+        };
       };
     };
 }
