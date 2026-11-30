@@ -62,9 +62,9 @@ upload-vm() {
   local mode="$2"
   local target=".#$name"
   if [[ $mode == "debug" ]]; then
-    nom build $target --show-trace --verbose
+    nom build "$target" --show-trace --verbose
   else
-    nix build $target
+    nix build "$target"
   fi
   local remote="proteus@proteus-desktop:/mnt/storage/data/vms/kubevirt-$name.qcow2"
   rsync -acvzL --progress result "$remote"
