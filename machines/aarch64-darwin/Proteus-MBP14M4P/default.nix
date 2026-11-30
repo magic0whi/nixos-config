@@ -8,7 +8,6 @@
 
   agent-skills,
   deploy-rs,
-  dev-flake,
   mySecrets,
   nix-darwin,
   nixvim,
@@ -32,7 +31,6 @@ let
         inherit
           agent-skills
           deploy-rs
-          dev-flake
           mySecrets
           nixvim
           ;

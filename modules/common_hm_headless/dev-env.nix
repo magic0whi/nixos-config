@@ -1,6 +1,5 @@
 {
   const,
-  dev-flake,
   lib,
   mylib,
   pkgs,
@@ -55,14 +54,8 @@
       nixd
       taplo # TOML LSP
       kdlfmt
-      beancount-language-server
       prettier
-
-      typst
-      tinymist
-      typstyle
     ])
-    ++ (with dev-flake.devShells.${pkgs.stdenv.system}.latex; nativeBuildInputs ++ buildInputs)
     # NOTE: Requires bootstrap GHC
     ++ lib.optionals (!pkgs.stdenv.hostPlatform.isRiscV64) [ pkgs.marksman ];
   ## END lsp.nix

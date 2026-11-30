@@ -138,14 +138,6 @@
       url = "github:mst-mkt/omniwm.nix/80e609061cc09d6df1724dacafe606f0070c4ee2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    dev-flake = {
-      url = "git+https://git.proteus.eu.org/proteus/dev-flake";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-        flake-parts.follows = "flake-parts";
-      };
-    };
     agent-skills = {
       url = "git+ssh://forgejo@git.proteus.eu.org/proteus/agent-skills";
       flake = false;

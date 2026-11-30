@@ -8,7 +8,6 @@
   NixVirt,
   agent-skills,
   deploy-rs,
-  dev-flake,
   i915-sriov-dkms,
   nixpkgs,
   nixvim,
@@ -40,7 +39,6 @@ let
           NixVirt
           agent-skills
           deploy-rs
-          dev-flake
           nixvim
           mySecrets
           ;
