@@ -137,12 +137,7 @@ in
               final: prev: {
                 # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
                 onnxruntime = prev.onnxruntime.override {
-                  onnxruntime = pkgs.onnxruntime.override {
-                    cudaPackages = gpgpu_cfg.cudaPackages;
-                    cudaSupport = true;
-                    ncclSupport = false;
-                    tensorrtSupport = false;
-                  };
+                  onnxruntime = gpgpu_cfg.onnxruntime;
                 };
                 rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
               }

@@ -4,44 +4,66 @@
   pkgs,
   ...
 }:
-{
-  options.hardware.nvidia.sync = lib.mkEnableOption "Whether nVIDIA GPU is used exclusively" // {
-    default = true;
+let
+  # The current NUC's driver only supports CUDA 13.2 (2026-11-30); nixpkgs
+  # defaults to a newer toolkit whose PTX the driver cannot JIT (CUDA error
+  # 222: "the provided PTX was compiled with an unsupported toolchain"). Build
+  # only sm_86 for the RTX 3070.
+  # See `nvidia-smi | rg 'CUDA Version'` and
+  # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
+  cudaPackages = pkgs.cudaPackages_13_2.override {
+    config = pkgs.config // {
+      cudaCapabilities = [ "8.6" ];
+    };
   };
+in
+{
 
-  options.hardware.nvidia.compute = {
-    enable = lib.mkEnableOption "CUDA compute for system services" // {
+  options.hardware.nvidia = {
+    sync = lib.mkEnableOption "Whether nVIDIA GPU is used exclusively" // {
       default = true;
     };
-    # The job is memory heavy, better pre-build manually in limited cores beforehead:
-    # cuda=.#nixosConfigurations.Proteus-NUC.config.hardware.nvidia.compute.cudaPackages
-    #   nix build --no-link --max-jobs 1 --cores 8 \
-    # "$cuda.cudnn" \
-    # "$cuda.cudnn-frontend" \
-    # "$cuda.libcublas" \
-    # "$cuda.libcurand" \
-    # "$cuda.libcufft" \
-    # "$cuda.cuda_cudart" \
-    # "$cuda.cuda_nvcc"
-    cudaPackages = lib.mkOption {
-      type = lib.types.raw;
-      readOnly = true; # The set is a derived, driver-pinned
-      description = "CUDA package set shared by services, pinned to the driver's maximum CUDA version.";
+    compute = {
+      enable = lib.mkEnableOption "CUDA compute for system services" // {
+        default = true;
+      };
+      # The job is memory heavy, better pre-build manually in limited cores beforehand.
+      # compute=.#nixosConfigurations.Proteus-NUC.config.hardware.nvidia.compute
+      # cuda="$compute.cudaPackages"
+      # nix build --no-link --max-jobs 1 --cores 8 \
+      #   "$cuda.cudnn" \
+      #   "$cuda.cudnn-frontend" \
+      #   "$cuda.libcublas" \
+      #   "$cuda.libcurand" \
+      #   "$cuda.libcufft" \
+      #   "$cuda.cuda_cudart" \
+      #   "$cuda.cuda_nvcc" \
+      #   "$compute.onnxruntime"
+      cudaPackages = lib.mkOption {
+        type = lib.types.raw;
+        readOnly = true; # The set is a derived, driver-pinned
+        description = "CUDA package set shared by services, pinned to the driver's maximum CUDA version.";
+      };
+      # `onnxruntime` is the C++ library; the Python wheel just does the unpack job.
+      onnxruntime = lib.mkOption {
+        type = lib.types.package;
+        readOnly = true;
+        description = "onnxruntime built with CUDA, shared by services.";
+      };
     };
   };
 
   config = {
-    # The current NUC's driver only supports CUDA 13.2 (2026-11-30); nixpkgs
-    # defaults to a newer toolkit whose PTX the driver cannot JIT (CUDA error
-    # 222: "the provided PTX was compiled with an unsupported toolchain"). Build
-    # only sm_86 for the RTX 3070.
-    # See `nvidia-smi | rg 'CUDA Version'` and
-    # `nix eval --raw .#nixosConfigurations.Proteus-NUC.pkgs.cudaPackages.cudaMajorMinorVersion`
-    hardware.nvidia.compute.cudaPackages = pkgs.cudaPackages_13_2.override {
-      config = pkgs.config // {
-        cudaCapabilities = [ "8.6" ];
+    hardware.nvidia.compute = {
+      cudaPackages = cudaPackages;
+      onnxruntime = pkgs.onnxruntime.override {
+        cudaPackages = cudaPackages;
+        cudaSupport = true;
+        ncclSupport = false;
+        tensorrtSupport = false;
       };
     };
+
     boot.blacklistedKernelModules = [ "nova_core" ];
     services.xserver.videoDrivers = [ "nvidia" ];
     hardware.nvidia = {
