@@ -170,6 +170,8 @@
             args = [
               "--line-width"
               "${toString const.lineWidth}"
+              # Wrap to line width, default `none` leave untouched
+              "--wrap-text=fill"
             ];
           };
           language-servers = [
@@ -193,6 +195,8 @@
         tinymist.config = {
           # Default formatter is typstyle
           formatterPrintWidth = const.lineWidth;
+          # Wrap to line width, default `none` leave untouched
+          formatterProseWrap = "fill";
           # Typst live preview, open http://127.0.0.1:23635 in a browser
           # Ref: https://myriad-dreamin.github.io/tinymist/feature/preview.html#label-Running%20preview%20server%20in%20background%20(Since%20Tinymist%20v0.13.6)
           preview.background = {
