@@ -1,24 +1,24 @@
 {
   description = "Proteus' nix configuration for NixOS & nix-darwin";
   inputs = {
-    # Pinned as of 2026-11-12, branch: nixos-unstable
+    # Pinned as of 2026-11-30, branch: nixos-unstable
     nixpkgs.url = "github:magic0whi/nixpkgs/nixos-unstable";
     # nixpkgs.url = "git+https://git.proteus.eu.org/proteus/nixpkgs/?ref=nixos-unstable";
     # nixpkgs.url = "path:/Users/proteus/Proteus/Projects-Ref/nosync/nixpkgs";
     # Take sing-box from a newer nixpkgs
     # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
-    # Pinned as of 2026-10-29, branch: master
+    # Pinned as of 2026-11-29, branch: master
     home-manager = {
-      url = "github:nix-community/home-manager/82ce401aa350502897c3f2e85f384d61cd3b0b6d";
+      url = "github:nix-community/home-manager/5f5abf5eb8de62d954232f3797b5bf4505656b91";
       # The `follows` keyword in inputs is used for inheritance.
       # Here, `inputs.nixpkgs` of home-manager is kept consistent with the
       # `inputs.nixpkgs` of the current flake, to avoid problems caused by
       # different versions of nixpkgs dependencies.
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650";
+      url = "github:nix-community/lanzaboote/69c7f74b872aae4f360bdd0050106e0fddfed7aa";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-12
@@ -29,14 +29,14 @@
         home-manager.follows = "home-manager";
       };
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     nixpak = {
-      url = "github:nixpak/nixpak/3b061c82f9ccb99973154ffced2391535da7b66b";
+      url = "github:nixpak/nixpak/de35dcd3478c078d6a679031f002b18c7d2d532f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     sops-nix = {
-      url = "github:Mic92/sops-nix/fe7b4228405aeac2ce7192c2049a6e2bc8637082";
+      url = "github:Mic92/sops-nix/d5abe5e53200ad48254e8e6bd95e6cef94e66577";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-12
@@ -51,34 +51,34 @@
       # url = "path:/home/proteus/Works-References/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     catppuccin = {
-      url = "github:catppuccin/nix/5a735352cd3535d43109415bcbb512a72304226a";
+      url = "github:catppuccin/nix/52d3e4d6acd366265fdb19e64c660b40c5ba4ee4";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     disko = {
-      url = "github:nix-community/disko/1dd30c29c88d99ce295f15e27f93c49bc5fbae07";
+      url = "github:nix-community/disko/44761d4f745b95e037458a0e57133c5700c8e320";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     nixos-hardware = {
-      url = "github:NixOS/nixos-hardware/b6ca87f78ec5bafc4b2aef7b29803dcf419266af";
+      url = "github:NixOS/nixos-hardware/ea392e95934155edf72f1caece1d6ba4d05cbcbb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     i915-sriov-dkms = {
-      url = "github:strongtz/i915-sriov-dkms/2026.11.05";
+      url = "github:strongtz/i915-sriov-dkms/2026.11.26";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     treefmt-nix = {
-      url = "github:numtide/treefmt-nix/0d6d739a833ba9a9c93034862e4a7b061a062a1c";
+      url = "github:numtide/treefmt-nix/36bb2486e0426bb2b4bee60f62378aa45f8a74e2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     niks3 = {
-      url = "github:Mic92/niks3/v1.16.2";
+      url = "github:Mic92/niks3/v1.19.0";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
@@ -86,9 +86,9 @@
     };
     # Pinned as of 2026-11-12
     flake-parts.url = "github:hercules-ci/flake-parts/ea2630b7470978622c7689a1ff75d2b389175399";
-    # Pinned as of 2026-11-12, branch release-2.96
+    # Pinned as of 2026-11-29, branch release-2.96
     lix = {
-      url = "https://git.lix.systems/lix-project/lix/archive/ff664d53ee6c84ca8689f16e0642c65c85aaeac5.tar.gz";
+      url = "https://git.lix.systems/lix-project/lix/archive/202b739704a2d3a8e7dfb4cdd53435adbac3d889.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-12
@@ -99,14 +99,14 @@
         lix.follows = "lix";
       };
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     noctalia = {
-      url = "github:noctalia-dev/noctalia/v5.5.0";
+      url = "github:noctalia-dev/noctalia/v5.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter/af0bf4b1e1c40738db917b04c9c0563b4f718953";
+      url = "github:noctalia-dev/noctalia-greeter/v1.7.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dns-nix = {
@@ -114,18 +114,19 @@
       # url = "path:/home/proteus/Proteus/Projects-Ref/nosync/dns.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     NixVirt = {
-      url = "github:AshleyYakeley/NixVirt/11e2b2c0492aeff3fe3dea9000832d7694c47dfe";
+      url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Pinned as of 2026-11-29
     nixvim = {
-      url = "github:nix-community/nixvim/48409beb41e8e28b64e8160ca82d8a93fb628963";
+      url = "github:nix-community/nixvim/b67578f451bd779e79ec42f8153a403421a4b266";
       # inputs.nixpkgs.follows = "nixpkgs"; # nixvim recommend against using follows
     };
-    # Pinned as of 2026-11-12
+    # Pinned as of 2026-11-29
     helix = {
-      url = "github:helix-editor/helix/a714a818a3a4f6dd5aad3b003a78692f90a1703f";
+      url = "github:helix-editor/helix/1a3fdfda6dfdda4567af6093a6249bb2bb422fc6";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-25
