@@ -15,7 +15,7 @@
               mylib = null;
               nixosConfigurations = null;
               darwinConfigurations = null;
-            }).lineWidth;
+            }).lineWidth.hard;
           package = pkgs.nixfmt-rs;
           priority = 0;
         };

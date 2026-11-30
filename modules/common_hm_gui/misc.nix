@@ -1,4 +1,5 @@
 {
+  const,
   lib,
   pkgs,
   xdgRel,
@@ -40,9 +41,9 @@
     profiles.default = {
       userSettings = {
         "editor.wordWrap" = "on";
-        "editor.rulers" = [
-          80
-          120
+        "editor.rulers" = with const.lineWidth; [
+          soft
+          hard
         ];
       };
       extensions = with pkgs.vscode-extensions; [ myriad-dreamin.tinymist ];

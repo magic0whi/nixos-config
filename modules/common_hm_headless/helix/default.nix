@@ -54,9 +54,9 @@
         color-modes = true;
         cursorline = true;
         line-number = "relative";
-        rulers = [
-          80
-          120
+        rulers = with const.lineWidth; [
+          soft
+          hard
         ];
         true-color = true;
         soft-wrap.enable = true;
@@ -104,7 +104,7 @@
           auto-format = true;
           formatter = {
             command = "nixfmt";
-            args = [ "--width=${toString const.lineWidth}" ];
+            args = [ "--width=${toString const.lineWidth.hard}" ];
           };
         }
         {
@@ -134,6 +134,23 @@
         }
         {
           name = "markdown";
+          auto-format = true;
+          text-width = const.lineWidth.hard;
+          soft-wrap = {
+            enable = true;
+            wrap-at-text-width = true;
+          };
+          formatter = {
+            command = "prettier";
+            args = [
+              "--parser"
+              "markdown"
+              "--prose-wrap"
+              "always"
+              "--print-width"
+              "${toString const.lineWidth.hard}"
+            ];
+          };
           language-servers = [
             "marksman"
             "ltex"
@@ -169,7 +186,7 @@
             command = "typstyle";
             args = [
               "--line-width"
-              "${toString const.lineWidth}"
+              "${toString const.lineWidth.hard}"
               # Wrap to line width, default `none` leave untouched
               "--wrap-text=fill"
             ];
@@ -194,7 +211,7 @@
         yaml-language-server.config.yaml.format.singleQuote = true;
         tinymist.config = {
           # Default formatter is typstyle
-          formatterPrintWidth = const.lineWidth;
+          formatterPrintWidth = const.lineWidth.hard;
           # Wrap to line width, default `none` leave untouched
           formatterProseWrap = "fill";
           # Typst live preview, open http://127.0.0.1:23635 in a browser
@@ -224,7 +241,7 @@
         };
         texlab.config.texlab = {
           # NOTE: Use formatter on texlab causes lose cursor position lint
-          # formatterLineLength = const.lineWidth;
+          # formatterLineLength = const.lineWidth.hard;
           # latexFormatter = "tex-fmt";
           chktex = {
             onOpenAndSave = true;

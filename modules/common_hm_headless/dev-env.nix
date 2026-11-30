@@ -15,9 +15,9 @@
   ## BEGIN latex.nix
   # programs.tex-fmt = {
   #   enable = true;
-  #   settings = {
-  #     wraplen = const.lineWidth;
-  #     wrapmin = const.lineWidth;
+  #   settings = with const.lineWidth; {
+  #     wraplen = hard;
+  #     wrapmin = hard;
   #     format-tables = true;
   #   };
   # };
@@ -27,7 +27,7 @@
         defaultIndent: "  "
         modifyLineBreaks:
           textWrapOptions:
-            columns: ${toString const.lineWidth}
+            columns: ${toString const.lineWidth.hard}
         # Format the witharrows environment
         lookForAlignDelims:
           DispWithArrows: 1
