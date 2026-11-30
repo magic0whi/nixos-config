@@ -69,7 +69,7 @@ in
     capSysAdmin = true;
     settings = {
       adapter_name =
-        if config.home-manager.users.${const.username}.hardware.nvidia.sync then
+        if config.hardware.nvidia.sync then
           "/dev/dri/${const.dgpu_sym_name}"
         else
           "/dev/dri/${const.igpu_sym_name}";

@@ -2,6 +2,7 @@
   config,
   const,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -70,7 +71,7 @@
               inherit gamma;
               name = "DP-3";
               identifier = "C340SCA"; # ddcutil detect --terse -> "Monitor: IPS:C340SCA:"
-              vulkan_device = "/dev/dri/${if config.hardware.nvidia.sync then const.dgpu_sym_name else const.igpu_sym_name}";
+              vulkan_device = "/dev/dri/${if osConfig.hardware.nvidia.sync then const.dgpu_sym_name else const.igpu_sym_name}";
             };
           };
       };

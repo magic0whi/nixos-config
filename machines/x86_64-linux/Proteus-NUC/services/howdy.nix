@@ -5,7 +5,7 @@
   ...
 }:
 let
-  isNvidiaSync = config.home-manager.users.proteus.hardware.nvidia.sync;
+  isNvidiaSync = config.hardware.nvidia.sync;
 in
 {
   services.howdy = {
