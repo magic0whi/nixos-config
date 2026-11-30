@@ -2,9 +2,11 @@
   description = "Proteus' nix configuration for NixOS & nix-darwin";
   inputs = {
     # Pinned as of 2026-11-30, branch: nixos-unstable
-    nixpkgs.url = "github:magic0whi/nixpkgs/nixos-unstable";
-    # nixpkgs.url = "git+https://git.proteus.eu.org/proteus/nixpkgs/?ref=nixos-unstable";
-    # nixpkgs.url = "path:/Users/proteus/Proteus/Projects-Ref/nosync/nixpkgs";
+    nixpkgs.url = # select one of
+      "github:magic0whi/nixpkgs/nixos-unstable"
+    # "git+https://git.proteus.eu.org/proteus/nixpkgs/?ref=nixos-unstable"
+    # "path:/Users/proteus/Proteus/Projects-Ref/nosync/nixpkgs"
+    ;
     # Take sing-box from a newer nixpkgs
     # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
     # Pinned as of 2026-11-29, branch: master
