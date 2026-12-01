@@ -74,10 +74,6 @@ in
                 path = lib.mkDefault "${prefix + "/Projects-Ref/"}";
                 devices = desktops;
               };
-              Re2026Jul26 = {
-                path = lib.mkDefault "${prefix + "/Re2026Jul26/"}";
-                devices = desktops;
-              };
             })
             (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               Games = {
