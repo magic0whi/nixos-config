@@ -3,10 +3,6 @@ set shell := ["zsh", "-c"] # Use zsh for shell commands
 
 utils := absolute_path("utils.sh")
 
-# meta-flake pins the shared inputs (nixpkgs, flake-parts, treefmt-nix).
-# Override with META_FLAKE=path:/path/to/meta-flake before the meta repo is pushed.
-meta_flake := env_var_or_default("META_FLAKE", "git+https://git.proteus.eu.org/proteus/meta-flake")
-
 ##############################################################
 #
 # Common commands(suitable for all machines)
@@ -35,16 +31,16 @@ test +names:
     names=({{ names }})
     nom build --show-trace --verbose --no-link .#darwinConfigurations.${^names}.config.system.build.toplevel
 
-# Update all the flake inputs (shared inputs come from meta-flake)
+# Update all the flake inputs
 [group('nix')]
 up:
-    nix flake update --inputs-from {{ meta_flake }}
+    nix flake update
 
 # Update specific input(s)
 # Usage: just upp nixpkgs
 [group('nix')]
 upp +input:
-    nix flake update --inputs-from {{ meta_flake }} {{ input }}
+    nix flake update {{ input }}
 
 # List all generations of the system profile
 [group('nix')]

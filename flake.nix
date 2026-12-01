@@ -1,19 +1,12 @@
 {
   description = "Proteus' nix configuration for NixOS & nix-darwin";
   inputs = {
-    # Shared inputs. The names are resolved from meta-flake by `just up`/`just upp`
-    # (`nix flake update --inputs-from ...`), not by a pinned URL here.
-    nixpkgs.url = # One of
-      "nixpkgs" # indirect
-    # "github:magic0whi/nixpkgs/nixos-unstable"
-    # "git+https://git.proteus.eu.org/proteus/nixpkgs/?ref=nixos-unstable"
-    # "path:/Users/proteus/Proteus/Projects-Ref/nosync/nixpkgs"
+    meta-flake.url = # One of
+      "git+https://git.proteus.eu.org/proteus/meta-flake"
+    # "path:/home/proteus/Proteus/Projects/OSS/meta-flake"
     ;
-    flake-parts.url = "flake-parts";
-    treefmt-nix = {
-      url = "treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixpkgs.follows = "meta-flake/nixpkgs";
+    flake-parts.follows = "meta-flake/flake-parts";
     # Take sing-box from a newer nixpkgs
     # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
     # Pinned as of 2026-11-29, branch: master
@@ -85,22 +78,11 @@
       url = "github:Mic92/niks3/v1.19.0";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
+        treefmt-nix.follows = "meta-flake/treefmt-nix";
       };
-    };
-    # Pinned as of 2026-11-29, branch release-2.96
-    lix = {
-      url = "https://git.lix.systems/lix-project/lix/archive/202b739704a2d3a8e7dfb4cdd53435adbac3d889.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-12
-    lix-module = {
-      url = "https://git.lix.systems/lix-project/nixos-module/archive/9311ca94aac0ff3378ab4eea887284d11de94158.tar.gz";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        lix.follows = "lix";
-      };
-    };
+    lix-module.follows = "meta-flake/lix-module";
     # Pinned as of 2026-11-29
     noctalia = {
       url = "github:noctalia-dev/noctalia/v5.6.0";
@@ -149,7 +131,7 @@
     };
   };
   outputs =
-    inputs@{ flake-parts, ... }:
+    inputs@{ meta-flake, flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       debug = true;
       systems = [
@@ -163,7 +145,8 @@
         ./export-modules.nix
         ./main.nix
         ./module-args.nix
-        ./treefmt.nix
+        meta-flake.flakeModules.pkgs
+        meta-flake.flakeModules.treefmt
       ];
     };
 }

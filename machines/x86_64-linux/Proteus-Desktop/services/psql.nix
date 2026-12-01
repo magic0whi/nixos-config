@@ -90,9 +90,6 @@ in
   # TODO: Learn SQL
   services.postgresql = {
     enable = true;
-    # package = nixpkgs-postgresql.legacyPackages.${
-    #   pkgs.stdenv.hostPlatform.system
-    # }.postgresql.override {ldapSupport = true;};
     package = pkgs.postgresql_17.override { ldapSupport = true; };
     enableJIT = true;
     enableTCPIP = true;
