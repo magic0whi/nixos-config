@@ -24,11 +24,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1795922661,
-        "narHash": "sha256-fG6MpVbq/QI9Mn64vREaW4xExtv6enkXTGsM4VK1qlA=",
+        "lastModified": 1796091039,
+        "narHash": "sha256-42rIj6CYQUWnsPjuqNFAkMTzFr6hNtPFuWO4+Wu3Wh4=",
         "ref": "refs/heads/main",
-        "rev": "8888ef8cefcfc6dcb5bb967b9e342605b87eed73",
-        "revCount": 1526,
+        "rev": "0389f35bfdf01b29de15988ad5895be756374742",
+        "revCount": 1530,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/agent-skills"
       },
