@@ -23,14 +23,16 @@ let
         mypkg
         ;
 
-      const = import ./const {
-        inherit
-          pkgs
-          mylib
-          lib
-          ;
-        inherit (self) nixosConfigurations darwinConfigurations;
-      };
+      const =
+        inputs.meta-flake.const
+        // import ./const {
+          inherit
+            pkgs
+            mylib
+            lib
+            ;
+          inherit (self) nixosConfigurations darwinConfigurations;
+        };
       mylib =
         let
           mylib_pkg_funcs = mylib.mkForPkgs pkgs;

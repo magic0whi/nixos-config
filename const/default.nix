@@ -13,10 +13,6 @@ rec {
   nixosStateVersion = "26.05";
   darwinStateVersion = 7;
   githubUsername = "magic0whi";
-  lineWidth = {
-    soft = 80;
-    hard = 120;
-  };
 
   city = "Suzhou, China";
   timeZone = "Asia/Hong_Kong";
