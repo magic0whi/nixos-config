@@ -31,9 +31,15 @@ jobs:
             --override-input mySecrets path:./.github/stubs/mySecrets
           )
           if [[ "$GITHUB_SERVER_URL" == "https://github.com" ]]; then
+            # Every input is pinned to the self-hosted Forgejo instance, which
+            # GitHub runners cannot reach. Fetch the exact same commits from the
+            # public GitHub mirrors instead, so CI evaluates what prod runs.
+            rev_of() { jq -r --arg node "$1" '.nodes[$node].locked.rev' flake.lock; }
             input_overrides+=(
-              --override-input nix-darwin github:magic0whi/nix-darwin/main
-              --override-input dns github:magic0whi/dns.nix
+              --override-input meta-flake "github:magic0whi/meta-flake/$(rev_of meta-flake)"
+              --override-input meta-flake/nixpkgs "github:NixOS/nixpkgs/$(rev_of nixpkgs)"
+              --override-input nix-darwin "github:magic0whi/nix-darwin/$(rev_of nix-darwin)"
+              --override-input dns-nix "github:magic0whi/dns.nix/$(rev_of dns-nix)"
             )
           fi
 
