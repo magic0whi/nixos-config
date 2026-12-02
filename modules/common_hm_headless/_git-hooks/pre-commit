@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+ERRORS_FOUND=0
+
+# treefmt_enabled() {
+#   # A checked-in config is the clearest signal.
+#   if [ -f treefmt.nix ]; then
+#     return
+#   fi
+
+#   if [ -f flake.nix ] && grep -q 'treefmt-nix' flake.nix; then
+#     return
+#   fi
+
+#   return 1
+# }
+
+# Run Git's built-in whitespace check on staged changes
+if ! git --no-pager diff --cached --check; then
+  echo "❌ Staged changes contain whitespace errors."
+  ERRORS_FOUND=1
+fi
+
+# Better do this through an git action
+# Check formatting with the repo's flake (treefmt-nix)
+# if [ -f flake.nix ] && treefmt_enabled; then
+#   nix build .#checks."$(nix eval --impure --raw --expr 'builtins.currentSystem')".treefmt
+# fi
+
+# Reject the commit if any checks failed
+if [ "$ERRORS_FOUND" = "1" ]; then
+  echo "🚫 Commit rejected. Please fix the formatting issues and stage the files again."
+  exit 1
+fi

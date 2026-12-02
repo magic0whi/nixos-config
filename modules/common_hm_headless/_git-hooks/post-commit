@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # 1. Detect if a rebase or merge is currently in progress
 GIT_DIR="$(git rev-parse --git-dir)"
@@ -10,11 +10,9 @@ fi
 
 # 2. Detect if local history has diverged from remote (e.g., after resetting and amending a pushed commit)
 # This prevents pulling down the "old" history and overwriting your rewrites.
-UPSTREAM=$(git rev-parse --abbrev-ref @{u} 2>/dev/null)
-
-if [ -n "$UPSTREAM" ]; then
-  BEHIND=$(git rev-list --count HEAD..@{u} 2>/dev/null || echo 0)
-  AHEAD=$(git rev-list --count @{u}..HEAD 2>/dev/null || echo 0)
+if [ -n "$(git rev-parse --abbrev-ref "@{u}" 2>/dev/null)" ]; then
+  BEHIND=$(git rev-list --count "HEAD..@{u}" 2>/dev/null)
+  AHEAD=$(git rev-list --count "@{u}..HEAD" 2>/dev/null)
 
   # If we are both ahead and behind, it means histories have diverged.
   # A pull here would merge/rebase the old rewritten commit back in!
@@ -28,5 +26,8 @@ fi
 
 # 3. Safe to sync
 echo "🔄 Auto-syncing with remote..."
-git pull && git push
-git pull && git push homelab
+if git remote get-url homelab >/dev/null 2>&1; then
+  git pull homelab main && git push && git push homelab
+else
+  git pull && git push
+fi

@@ -41,7 +41,7 @@
       trim.bases = "develop,master,main"; # For git-trim
       push.autoSetupRemote = true;
       pull.rebase = true;
-      core.hooksPath = ".git_hooks";
+      core.hooksPath = "${./_git-hooks}";
       # very ugly if without enableGitIntegration
       # difftool.delta.cmd = ''env -u GIT_EXTERNAL_DIFF delta --paging never --diff-args='--no-ext-diff' "$LOCAL" "$REMOTE"'';
       # difftool.prompt = false;
