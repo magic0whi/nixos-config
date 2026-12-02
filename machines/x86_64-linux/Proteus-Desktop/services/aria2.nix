@@ -3,11 +3,27 @@
   config,
   const,
   lib,
+  pkgs,
   ...
 }:
 let
   mount_path = const.storage2Path;
   hostname = config.networking.hostName;
+
+  cfg = config.services.aria2.settings;
+  rpc_port = 6800;
+
+  mk_aria2-cleanup =
+    action:
+    pkgs.writeShellScript "aria2-cleanup-${action}" ''
+      exec ${
+        pkgs.python3.withPackages (ps: [ (ps.aria2p.override { withTui = false; }) ])
+      }/bin/python ${./_aria2_cleanup.py} \
+        --rpc-port ${toString rpc_port} \
+        --secret-file "''${CREDENTIALS_DIRECTORY:?CREDENTIALS_DIRECTORY is not set}/rpcSecretFile" \
+        ${action} \
+        "$@"
+    '';
 in
 {
   vars.hostAddrs.${hostname}.easytier.subdomains = {
@@ -20,9 +36,14 @@ in
     restartUnits = [ "aria2.service" ];
   };
 
-  systemd.tmpfiles.settings."10-aria2-change-group".${config.services.aria2.settings.dir}.z.group = "storage";
+  systemd.tmpfiles.settings."10-aria2-change-group".${cfg.dir}.z.group = "storage";
 
   systemd.services.aria2.serviceConfig.Group = lib.mkForce "storage";
+
+  networking.firewall = {
+    allowedTCPPortRanges = cfg.listen-port;
+    allowedUDPPortRanges = cfg.listen-port;
+  };
 
   services.aria2 = {
     enable = true;
@@ -44,7 +65,8 @@ in
           save-session = "${mount_path}/aria2/aria2.session";
           save-session-interval = 1;
           auto-save-interval = 30;
-          force-save = true; # Keep .aria even downloaded.
+          # Keep .aria even after download, so entries persist between restarts
+          # force-save = true;
           max-file-not-found = 3;
           max-tries = 0;
           retry-wait = 10;
@@ -88,8 +110,8 @@ in
           bt-request-peer-speed-limit = "800M";
           max-overall-upload-limit = "128K";
           max-upload-limit = 0;
-          seed-ratio = 0.0;
-          seed-time = 114514;
+          seed-ratio = 2.0;
+          # seed-time = 114514;
           bt-hash-check-seed = true;
           bt-seed-unverified = false;
           bt-tracker-connect-timeout = 10;
@@ -102,10 +124,14 @@ in
           bt-save-metadata = true;
           bt-load-saved-metadata = true;
           bt-remove-unselected-file = true;
-          bt-force-encryption = true;
-          bt-require-crypto = true;
-          bt-min-crypto-level = "arc4";
+          bt-force-encryption = true; # implies bt-require-crypto = true and bt-min-crypto-level = "arc4"
           bt-detach-seed-only = true;
+
+          ## Event hooks ##
+          # aria2 passes GID, file count and the first file path to the hook.
+          on-download-complete = "${mk_aria2-cleanup "complete"}";
+          on-download-error = "${mk_aria2-cleanup "error"}";
+          on-download-stop = "${mk_aria2-cleanup "stop"}";
 
           user-agent = "Mozilla/5.0 (X11; Linux x86_64; rv:124.0) Gecko/20100101 Firefox/124.0";
           #peer-agent=Deluge 1.3.15
@@ -114,7 +140,7 @@ in
           enable-rpc = true;
           rpc-allow-origin-all = true;
           # rpc-listen-all = true; # We use Traefik so comment it
-          rpc-listen-port = 6800;
+          rpc-listen-port = rpc_port;
           rpc-max-request-size = "256M";
           # rpc-secure = true;
           #event-poll=select
@@ -146,7 +172,7 @@ in
     };
     # Even though it's WebSockets, we define it as http://
     services.aria2-rpc.loadBalancer.servers = lib.singleton {
-      url = "http://127.0.0.1:${toString config.services.aria2.settings.rpc-listen-port}";
+      url = "http://127.0.0.1:${toString rpc_port}";
     };
   };
 }
