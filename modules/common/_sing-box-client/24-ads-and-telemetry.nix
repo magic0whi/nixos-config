@@ -8,7 +8,7 @@
   ...
 }:
 let
-  pri = 0.49;
+  pri = 0.24;
   fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
@@ -32,13 +32,16 @@ let
         "hs-analytics.net" # HubSpot analytics
         "mixpanel.com" # product analytics
         "onmaven.app" # Maven support chat
-        "sentry-cdn.com" # Sentry JS SDK CDN
-        "sentry.io" # Sentry error + telemetry ingest
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
         "sprig.com" # Sprig: in-product surveys
       ];
     }
-    { rule_set = [ "geosite-ads-and-telemetry" ]; }
+    {
+      rule_set = [
+        "geosite-ads-and-telemetry"
+        "geosite-sentry"
+      ];
+    }
   ];
 in
 {
@@ -65,6 +68,10 @@ in
       {
         tag = "geosite-ads-and-telemetry";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-ads-and-telemetry.srs";
+      }
+      {
+        tag = "geosite-sentry";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/sentry.srs";
       }
     ];
   };

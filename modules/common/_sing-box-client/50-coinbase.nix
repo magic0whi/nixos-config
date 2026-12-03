@@ -3,6 +3,7 @@
   dnsServerCfg,
   lib,
   mylib,
+  ruleSetCfg,
   selectorCfg,
   ...
 }:
@@ -12,13 +13,16 @@ let
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Coinbase";
-  rules = lib.singleton {
-    domain_suffix = [
-      "cb-device-intelligence.com" # Coinbase: device fingerprinting / fraud scoring
-      "coinbase.com"
-      "wallet.elephant-blue.org"
-    ];
-  };
+  rules = [
+    {
+      domain_suffix = [
+        "cb-device-intelligence.com" # Coinbase: device fingerprinting / fraud scoring
+        "coinbase.com"
+        "wallet.elephant-blue.org"
+      ];
+    }
+    { rule_set = [ "geosite-deribit" ]; }
+  ];
 in
 {
   dns = {
@@ -38,5 +42,13 @@ in
       default = "Germany";
     }
   );
-  route.rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
+  route = {
+    rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
+    rule_set = map (rule_set: ruleSetCfg.defaultCfg // rule_set) [
+      {
+        tag = "geosite-deribit";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/deribit.srs";
+      }
+    ];
+  };
 }

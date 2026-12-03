@@ -43,6 +43,7 @@ let
     {
       rule_set = [
         "geosite-cloudflare"
+        "geosite-consent-management" # OneTrust / CookieLaw / Cookiebot (blocking can break banking/fintech UIs)
         "geosite-hcaptcha"
         "geosite-intercom" # Intercom (in-app help/messenger SDK)
       ];
@@ -93,6 +94,13 @@ in
           // {
             tag = "geosite-cloudflare";
             url = "${urlPrefix}/geo/geosite/cloudflare.srs";
+          }
+        )
+        (
+          defaultCfg
+          // {
+            tag = "geosite-consent-management";
+            url = "${urlPrefix}/geo/geosite/category-consent-management.srs";
           }
         )
         (
