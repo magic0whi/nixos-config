@@ -22,6 +22,7 @@ let
       ];
       domain_suffix = [
         "altstore.io"
+        "devin.ai"
         "redteago.com"
         "sheerid.com"
         "shuzijumin.com"
