@@ -229,8 +229,8 @@ in
       mnt_opts = "nofail,luks,discard,no-read-workqueue,no-write-workqueue";
       key_file = "/persistent/etc/dm_keyfile.key"; # TODO: Unsafe
     in
-    lib.concatLines (map (disk_id: "crypted-${disk_id} /dev/disk/by-id/${disk_id}-part1 ${key_file} ${mnt_opts}") storage)
-    + lib.concatLines (
-      map (disk_id: "crypted-storage2-${disk_id} /dev/disk/by-id/${disk_id}-part2 ${key_file} ${mnt_opts}") storage2
-    );
+    lib.concatMapStrings (disk_id: "crypted-${disk_id} /dev/disk/by-id/${disk_id}-part1 ${key_file} ${mnt_opts}") storage
+    + lib.concatMapStrings (
+      disk_id: "crypted-storage2-${disk_id} /dev/disk/by-id/${disk_id}-part2 ${key_file} ${mnt_opts}"
+    ) storage2;
 }
