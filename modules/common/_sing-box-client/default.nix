@@ -59,7 +59,7 @@ lib.mkMerge (
         timestamp = false;
       };
       dns = {
-        final = "Default";
+        final = if isRouter then "Direct" else "Default";
         # Let real-IP connections without SNI (e.g. SSH to proxy nodes) still match domain rules
         reverse_mapping = isRouter;
         servers = lib.mkOrder (0.1 * 2000) [
@@ -94,8 +94,20 @@ lib.mkMerge (
         # Ref: https://sing-box.sagernet.org/configuration/dns/rule/#default-fields
         # FakeIP; Clash mode
         rules = lib.mkMerge [
-          # Set before FakeIP rule to let global & direct mode get RealIP
           (lib.mkOrder 0 [
+            # Short-circuit local-only domains so they never leak to FakeIP or upstream DNS (e.g. PTR, wpad.lan)
+            {
+              action = "predefined";
+              rcode = "NXDOMAIN";
+              domain_suffix = [
+                "in-addr.arpa"
+                "ip6.arpa"
+                "home.arpa"
+                "lan"
+                "local"
+              ];
+            }
+            # Set before FakeIP rule to let global & direct mode get RealIP
             {
               server = "Default";
               clash_mode = "global";
@@ -127,12 +139,10 @@ lib.mkMerge (
           ])
         ];
       };
-      experimental = {
-        cache_file = {
-          enabled = true; # Keep downloaded rule-sets across restarts
-          store_fakeip = true; # Keep FakeIP mapping across restart
-          store_dns = true;
-        };
+      experimental.cache_file = {
+        enabled = true; # Keep downloaded rule-sets across restarts
+        store_fakeip = true; # Keep FakeIP mapping across restart
+        store_dns = true;
       };
       services = lib.singleton {
         type = "api";
@@ -221,13 +231,20 @@ lib.mkMerge (
           tag = "Block";
           type = "block";
         }
-        (
-          (shared_cfg.selectorCfg // { outbounds = lib.remove "Default" shared_cfg.selectorCfg.outbounds; })
-          // {
+        (lib.mkMerge [
+          (
+            shared_cfg.selectorCfg
+            // {
+              # When `isRouter = false`, `dns.final = "Default"` queries 8.8.8.8:853 via this selector.
+              # Selecting `Direct` in China blackholes 8.8.8.8:853, and overflows tun TX queue (FakeIP no response),
+              outbounds = lib.subtractLists ([ "Default" ] ++ lib.optional (!isRouter) "Direct") shared_cfg.selectorCfg.outbounds;
+            }
+          )
+          {
             tag = "Default";
             default = "Auto";
           }
-        )
+        ])
       ];
       http_clients = lib.singleton {
         tag = http_client;
