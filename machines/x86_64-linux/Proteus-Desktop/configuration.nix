@@ -55,6 +55,7 @@ in
         pkgs
         ;
       # Disable FakeIP-only mode as I run hostapd on this machine
+      # isServer = true;
       isRouter = true;
     }
   );
