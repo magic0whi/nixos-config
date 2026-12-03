@@ -21,11 +21,11 @@ let
         "repology.org"
       ];
       domain_suffix = [
-        "altstore.io"
-        "devin.ai"
-        "redteago.com"
+        "altstore.io" # Slow
+        "redteago.com" # Restricted
         "sheerid.com"
         "shuzijumin.com"
+        "nsa.gov" # 403 CN IP
 
         "braze-images.com" # Braze: in-app message image CDN
 
@@ -68,7 +68,16 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder no_sniff_pri (mkSbRules out [ { rule_set = [ "geoip-telegram" ]; } ]))
+        (lib.mkOrder no_sniff_pri (
+          mkSbRules out (
+            lib.singleton {
+              rule_set = [
+                "asn-amazon-as16509"
+                "geoip-telegram"
+              ];
+            }
+          )
+        ))
         (lib.mkOrder sniff_pri (mkSbRules out rules))
       ];
     rule_set =
@@ -77,16 +86,20 @@ in
       in
       map (rule_set: defaultCfg // rule_set) [
         {
+          tag = "asn-amazon-as16509";
+          url = "${urlPrefix}/asn/AS16509.srs";
+        }
+        {
+          tag = "geoip-telegram";
+          url = "${urlPrefix}/geo/geoip/telegram.srs";
+        }
+        {
           tag = "geosite-ctrip!cn";
           url = "${urlPrefix}/geo/geosite/ctrip@!cn.srs";
         }
         {
           tag = "geosite-gfw";
           url = "${urlPrefix}/geo/geosite/gfw.srs";
-        }
-        {
-          tag = "geoip-telegram";
-          url = "${urlPrefix}/geo/geoip/telegram.srs";
         }
       ];
   };

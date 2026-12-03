@@ -1,4 +1,5 @@
 {
+  agent-skills,
   mySecrets,
   config,
   const,
@@ -100,7 +101,11 @@ in
         };
 
         paperless = {
-          command = lib.getExe mypkg.paperless-mcp;
+          command = lib.getExe pkgs.nodejs_24;
+          args = [
+            (agent-skills + "/scripts/paperless-mcp-masked.mjs")
+            (lib.getExe mypkg.paperless-mcp)
+          ];
           env = {
             PAPERLESS_URL = "https://paperless.${const.domain}";
             PAPERLESS_PUBLIC_URL = "https://paperless.${const.domain}";

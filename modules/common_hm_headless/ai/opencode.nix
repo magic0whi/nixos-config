@@ -21,10 +21,4 @@
     skills = agent-skills + "/skills";
     cli.debug.turn_tokens = "verbose";
   };
-
-  # OpenCode auto-discovers plugins in `$XDG_CONFIG_HOME/opencode/plugins`.
-  xdg.configFile."opencode/plugins" = {
-    source = agent-skills + "/plugins";
-    recursive = true;
-  };
 }
