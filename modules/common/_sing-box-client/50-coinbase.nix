@@ -15,6 +15,7 @@ let
   out = "Coinbase";
   rules = [
     {
+      domain = "statements-report-persistent-production.s3.amazonaws.com"; # Coinbase statements/reports S3 bucket
       domain_suffix = [
         "cb-device-intelligence.com" # Coinbase: device fingerprinting / fraud scoring
         "coinbase.com"

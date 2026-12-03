@@ -20,6 +20,7 @@ let
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
         "appcues.com" # Appcues product tours
         "appcues.net" # Appcues API / websocket
+        "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
         "browser-intake-datadoghq.eu" # Datadog EU RUM / logs intake
@@ -34,6 +35,7 @@ let
         "onmaven.app" # Maven support chat
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
         "sprig.com" # Sprig: in-product surveys
+        "userleap.com" # UserLeap (Sprig legacy domain): in-product surveys
       ];
     }
     {

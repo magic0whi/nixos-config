@@ -39,7 +39,6 @@ let
     {
       rule_set = [
         "geosite-cloudinary"
-        "geosite-contentful"
         "geosite-ctrip!cn"
         "geosite-gfw"
       ];
@@ -98,10 +97,6 @@ in
         {
           tag = "geosite-cloudinary";
           url = "${urlPrefix}/geo/geosite/cloudinary.srs";
-        }
-        {
-          tag = "geosite-contentful";
-          url = "${urlPrefix}/geo/geosite/contentful.srs";
         }
         {
           tag = "geosite-ctrip!cn";
