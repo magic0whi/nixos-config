@@ -154,6 +154,7 @@
             "${headless}/zellij.nix"
             # "${headless}/debug.nix"
 
+            "${gui}/agy.nix"
             "${gui}/anki.nix"
             "${gui}/mpv.nix"
             "${gui}/misc.nix"

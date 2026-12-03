@@ -11,6 +11,5 @@
 
     nixpaks.wechat
   ];
-  programs.antigravity-cli.enable = true;
   programs.obsidian.enable = true;
 }
