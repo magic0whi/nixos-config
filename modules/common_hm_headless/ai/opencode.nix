@@ -10,6 +10,11 @@
     "${xdgRel.stateHome}/opencode"
   ];
 
+  xdg.configFile = {
+    "opencode/cli.json".force = true;
+    "opencode/opencode.json".force = true;
+  };
+
   programs.opencode = {
     enable = true;
     # NOTE:
