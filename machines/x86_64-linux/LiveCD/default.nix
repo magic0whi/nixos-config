@@ -3,10 +3,10 @@
   mypkg,
   const,
   features,
-  mySecrets,
 
   deploy-rs,
   impermanence,
+  nixos-secrets,
   nixpkgs,
   noctalia-greeter,
   ...
@@ -22,7 +22,10 @@ let
         const
         ;
       machinePath = ./.;
-      specialArgs = { inherit deploy-rs mySecrets; };
+      specialArgs = {
+        inherit deploy-rs;
+        mySecrets = nixos-secrets;
+      };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
       modules =
         let

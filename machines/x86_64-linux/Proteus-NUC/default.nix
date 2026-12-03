@@ -9,9 +9,9 @@
   agent-skills,
   deploy-rs,
   i915-sriov-dkms,
+  nixos-secrets,
   nixpkgs,
   nixvim,
-  mySecrets,
   ...
 }:
 let
@@ -40,8 +40,8 @@ let
           agent-skills
           deploy-rs
           nixvim
-          mySecrets
           ;
+        mySecrets = nixos-secrets;
       };
       modules =
         (with features.common; base ++ seat)

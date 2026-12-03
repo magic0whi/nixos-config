@@ -8,7 +8,7 @@
   niks3,
   nixpkgs,
   dns-nix,
-  mySecrets,
+  nixos-secrets,
   ...
 }:
 let
@@ -23,7 +23,10 @@ let
         const
         ;
       machinePath = ./.;
-      specialArgs = { inherit dns-nix mySecrets; };
+      specialArgs = {
+        inherit dns-nix;
+        mySecrets = nixos-secrets;
+      };
       overlays = (with features; common.baseOverlays);
       modules =
         (with features.common; base)

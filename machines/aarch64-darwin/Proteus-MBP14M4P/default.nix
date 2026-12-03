@@ -8,8 +8,8 @@
 
   agent-skills,
   deploy-rs,
-  mySecrets,
   nix-darwin,
+  nixos-secrets,
   nixvim,
   omniwm-nix,
   ...
@@ -31,9 +31,9 @@ let
         inherit
           agent-skills
           deploy-rs
-          mySecrets
           nixvim
           ;
+        mySecrets = nixos-secrets;
         omniwmLib = omniwm-nix.lib;
       };
       modules = (with features.common; base ++ seat) ++ features.darwin;

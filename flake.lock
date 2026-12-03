@@ -476,22 +476,6 @@
         "url": "https://git.proteus.eu.org/proteus/meta-flake"
       }
     },
-    "mySecrets": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795431236,
-        "narHash": "sha256-QM8KZ/7aA9axu3+TpEfD08Jpf6gfGiZQVKdgKUe1/Qc=",
-        "ref": "refs/heads/main",
-        "rev": "54f4a2474d0744780118bb3f4a090c4912db68de",
-        "revCount": 240,
-        "type": "git",
-        "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
-      }
-    },
     "niks3": {
       "inputs": {
         "nixpkgs": [
@@ -557,6 +541,22 @@
         "repo": "nixos-hardware",
         "rev": "ea392e95934155edf72f1caece1d6ba4d05cbcbb",
         "type": "github"
+      }
+    },
+    "nixos-secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796282401,
+        "narHash": "sha256-Z/wt45XJ993vXK3X2P3HwrjMtXuoBMOgNBFmVImXOyA=",
+        "ref": "refs/heads/main",
+        "rev": "dfafec60f2bf1493fbbde3919d4dd2bea01c364d",
+        "revCount": 241,
+        "type": "git",
+        "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       }
     },
     "nixpak": {
@@ -742,10 +742,10 @@
           "lix-module"
         ],
         "meta-flake": "meta-flake",
-        "mySecrets": "mySecrets",
         "niks3": "niks3",
         "nix-darwin": "nix-darwin",
         "nixos-hardware": "nixos-hardware",
+        "nixos-secrets": "nixos-secrets",
         "nixpak": "nixpak",
         "nixpkgs": [
           "meta-flake",

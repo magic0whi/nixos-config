@@ -5,7 +5,7 @@
   const,
   features,
   nixpkgs,
-  mySecrets,
+  nixos-secrets,
   ...
 }:
 groupDir:
@@ -25,7 +25,7 @@ let
               machineConfigs
               ;
             machinePath = groupDir + "/${name}";
-            specialArgs = { inherit mySecrets; };
+            specialArgs.mySecrets = nixos-secrets;
             overlays = with features; common.baseOverlays;
             modules =
               (with features; common.base ++ common.services ++ nixos.base)
