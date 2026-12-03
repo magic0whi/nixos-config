@@ -21,9 +21,10 @@ let
         "repology.org"
       ];
       domain_suffix = [
-        "redteago.com"
-        "shuzijumin.com"
         "altstore.io"
+        "redteago.com"
+        "sheerid.com"
+        "shuzijumin.com"
 
         "braze-images.com" # Braze: in-app message image CDN
 
