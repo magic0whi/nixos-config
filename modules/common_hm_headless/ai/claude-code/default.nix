@@ -26,7 +26,7 @@
   programs.claude-code = {
     enable = true;
     enableMcpIntegration = true;
-    context = agent-skills + "/AGENTS.md"; # ~/.claude/CLAUDE.md
+    context = builtins.readFile (agent-skills + "/AGENTS.md"); # ~/.claude/CLAUDE.md
     skills = agent-skills + "/skills";
     # Claude Code only expands ${VAR} in .mcp.json headers (not the shared
     # {env:VAR} syntax from ../mcp.nix), so override the shared remote headers
