@@ -115,6 +115,15 @@ lib.mkMerge (
                 "AAAA"
               ];
             }
+            # Suppress HTTPS/SVCB records for FakeIP-managed domains so clients cannot bypass FakeIP via ipv4hint/ipv6hint or ECH
+            {
+              action = "predefined";
+              rcode = "NOERROR";
+              query_type = [
+                "HTTPS"
+                "SVCB"
+              ];
+            }
           ])
         ];
       };

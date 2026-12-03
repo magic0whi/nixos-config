@@ -13,7 +13,10 @@ let
   out = "UnitedKingdom";
   rules = [
     {
-      domain = "moneyboxassets.blob.core.windows.net";
+      domain = [
+        "moneyboxassets.blob.core.windows.net"
+        "truelayer-client-logos.s3-eu-west-1.amazonaws.com"
+      ];
       domain_suffix = [
         # Credit Agency
         "clearscore.com"
@@ -85,6 +88,7 @@ let
         "sumup.net"
 
         # Misc
+        "instantbankpay.co" # TrueLayer Instant Bank Pay gateway
         "truelayer.com"
         "yapily.com"
       ];

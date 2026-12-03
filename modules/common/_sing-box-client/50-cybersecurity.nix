@@ -17,10 +17,12 @@ let
   rules = [
     {
       domain_suffix = [
+        "adobedtm.com" # Adobe Launch / DTM: tag manager (blocking can break banking portals)
         "awswaf.com" # AWS WAF: bot-control challenge / token SDK
         "braze.com" # Braze: marketing & push SDK (stores IP-derived location)
         "appdynamics.com" # Cisco AppDynamics: agent CDN
         "eum-appdynamics.com" # Cisco AppDynamics: app performance monitoring
+        "fpjs.io" # FingerprintJS: device fingerprinting API (TURN probes blocked in ads-and-telemetry)
         "launchdarkly.com" # LaunchDarkly: feature flags (may gate app features, don't block)
         "medallia.com" # Medallia: customer feedback surveys & experience analytics
         "online-metrix.net" # LexisNexis ThreatMetrix: device fingerprinting & fraud scoring
@@ -34,6 +36,7 @@ let
         "prodregistryv2.org" # Statsig: event log (rotating domain)
         "beyondwickedmapping.org" # Statsig: fallback (rotating domain)
 
+        "we-stats.com" # BioCatch: behavioral biometrics & bank fraud detection (blocking breaks bank logins)
         "zimperium.com" # Zimperium: mobile threat defense / app anti-tamper SDK
       ];
     }

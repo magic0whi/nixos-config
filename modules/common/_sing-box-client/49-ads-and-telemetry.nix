@@ -15,12 +15,16 @@ let
   out = "AdsAndTelemetry";
   rules = [
     {
+      domain_regex = ''-turn\.fpjs\.io$''; # FingerprintJS: WebRTC TURN IP-leak probe
       domain_suffix = [
+        "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
         "appcues.com" # Appcues product tours
         "appcues.net" # Appcues API / websocket
+        "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
         "browser-intake-datadoghq.eu" # Datadog EU RUM / logs intake
         "bugsnag.com" # Bugsnag: error + session telemetry
+        "clevertap-prod.com" # CleverTap: mobile analytics & engagement
         "datadoghq.com" # Datadog: RUM / logs / crash reports
         "heap-api.com" # Heap ingest
         "heapanalytics.com" # Heap analytics
@@ -29,6 +33,7 @@ let
         "mixpanel.com" # product analytics
         "onmaven.app" # Maven support chat
         "sentry-cdn.com" # Sentry JS SDK CDN
+        "sentry.io" # Sentry error + telemetry ingest
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
         "sprig.com" # Sprig: in-product surveys
       ];
