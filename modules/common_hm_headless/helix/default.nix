@@ -211,6 +211,7 @@
       ];
       language-server = {
         yaml-language-server.config.yaml.format.singleQuote = true;
+        ruff.config.settings.lineLength = 120;
         tinymist.config = {
           # Default formatter is typstyle
           formatterPrintWidth = const.lineWidth.hard;
