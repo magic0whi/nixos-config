@@ -13,8 +13,11 @@
       # that bind-mounts standard FHS paths (/usr, /bin, /lib, /lib64, /etc, /tmp), not /nix/store.
       # Because pkgs.antigravity-cli is patched with autoPatchelfHook (PT_INTERP -> /nix/store/.../ld-linux-x86-64.so.2),
       # sandboxed child processes fail with ENOENT before the urpc handshake ("connection reset by peer").
-      # Keep Terminal Sandbox disabled on NixOS and use toolPermission = "request-review" + allowlist/denylist instead.
-      enableTerminalSandbox = false;
+      # On macOS the Seatbelt sandbox (sandbox-exec) can't exec the Nix-provided shell either
+      # ("execvp() of '/etc/profiles/per-user/<user>/bin/zsh' failed: Operation not permitted").
+      # Keep Terminal Sandbox disabled and use toolPermission = "request-review" + allowlist/denylist instead.
+      # NOTE: default false, antigravity automatically drop this when set to false
+      # enableTerminalSandbox = false;
       showFeedbackSurvey = false;
       # NOTE: Telemetry is an account-level preference configured via /config.
     };
