@@ -52,13 +52,13 @@ in
 
       # 1436550454
       (
-        (pkgs.anki-utils.buildAnkiAddon (finalAttrs: {
+        (pkgs.anki-utils.buildAnkiAddon (final: {
           pname = "awesometts";
           version = "1.89.5";
           src = pkgs.fetchFromGitHub {
             owner = "Vocab-Apps";
             repo = "anki-awesome-tts";
-            tag = "v${finalAttrs.version}";
+            tag = "v${final.version}";
             hash = "sha256-e5Sj9z3rk8Zw2jfKunKepelS0r5xhEbuphebvE5nzHE=";
           };
 
@@ -98,7 +98,7 @@ in
       )
 
       # 124672614
-      (pkgs.anki-utils.buildAnkiAddon (finalAttrs: {
+      (pkgs.anki-utils.buildAnkiAddon (final: {
         pname = "anki-mcp-server";
         version = "0.41.1";
 
@@ -108,8 +108,8 @@ in
         # dependency (pydantic_core) is downloaded at first start into
         # ~/.local/share/Anki2/ankimcp/anki-mcp-server/cache.
         src = pkgs.fetchurl {
-          name = "anki_mcp_server-${finalAttrs.version}.zip";
-          url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v${finalAttrs.version}/anki_mcp_server.ankiaddon";
+          name = "anki_mcp_server-${final.version}.zip";
+          url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v${final.version}/anki_mcp_server.ankiaddon";
           hash = "sha256-SBYQhxjDdJuN9HSe0Wb+iCXQoODGJWq+mfojx9I6ylg=";
         };
 
