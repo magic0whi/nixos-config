@@ -19,11 +19,14 @@ let
         "2miners.com"
         "donate.v2.xmrig"
         "supportxmr.com"
-
-        "twns.p2ptun.qq.com"
       ];
     }
-    { rule_set = [ "geosite-httpdns-cn" ]; }
+    {
+      rule_set = [
+        "geosite-httpdns-cn"
+        "geosite-pcdn"
+      ];
+    }
   ];
 in
 {
@@ -46,12 +49,15 @@ in
         ))
         (lib.mkOrder sniff_pri (mkSbRules' defCfg rules))
       ];
-    rule_set = lib.singleton (
-      ruleSetCfg.defaultCfg
-      // {
+    rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [
+      {
         tag = "geosite-httpdns-cn";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-httpdns-cn.srs";
       }
-    );
+      {
+        tag = "geosite-pcdn";
+        url = "https://raw.githubusercontent.com/DDCHlsq/sing-ruleset/ruleset/pcdn.srs";
+      }
+    ];
   };
 }
