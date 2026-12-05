@@ -25,6 +25,7 @@ let
         "redteago.com" # Restricted
         "sheerid.com"
         "shuzijumin.com"
+        "tampermonkey.net" # TLS reset in CN
         "nsa.gov" # 403 CN IP
 
         "braze-images.com" # Braze: in-app message image CDN

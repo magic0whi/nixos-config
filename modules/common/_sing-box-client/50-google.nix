@@ -14,12 +14,18 @@ let
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Google";
-  rules = lib.singleton {
-    rule_set = [
-      "geosite-google"
-      "geosite-youtube"
-    ];
-  };
+  rules = [
+    {
+      # Chrome Safe Browsing OHTTP relay (not yet in geosite-google)
+      domain_suffix = [ "google.fastly-edge.com" ];
+    }
+    {
+      rule_set = [
+        "geosite-google"
+        "geosite-youtube"
+      ];
+    }
+  ];
 in
 {
   dns = {
