@@ -93,7 +93,9 @@ in
           ;
         args = mk_machine_args system;
       };
-      packages = (nixos_machines.${system}.packages or { }) // (mk_mypkg inputs.nixpkgs.legacyPackages.${system});
+      packages =
+        (nixos_machines.${system}.packages or { })
+        // (lib.filterAttrs (_: lib.meta.availableOn { inherit system; }) (mk_mypkg inputs.nixpkgs.legacyPackages.${system}));
       checks = inputs.deploy-rs.lib.${system}.deployChecks (
         self.deploy
         // {

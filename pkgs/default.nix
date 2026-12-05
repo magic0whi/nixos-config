@@ -144,6 +144,7 @@
   };
 
   paperless-mcp = pkgs.callPackage ./paperless-mcp { };
+  paperless-rapidocr = pkgs.callPackage ./paperless-rapidocr { pythonPackages = pkgs.paperless-ngx.python.pkgs; };
 
   rge = pkgs.writeShellApplication {
     name = "rge";
