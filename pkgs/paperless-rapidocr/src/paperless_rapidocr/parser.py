@@ -23,6 +23,7 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from documents.utils import maybe_override_pixel_limit
 from paperless.models import ModeChoices
 from paperless.parsers.tesseract import RasterisedDocumentParser
 
@@ -58,7 +59,7 @@ class RapidOcrDocumentParser(RasterisedDocumentParser):
     """RapidOCR implementation of the Paperless parser protocol."""
 
     name = "RapidOCR (PaddleOCR PP-OCRv4, ONNX)"
-    version = "0.4.0"
+    version = "0.4.1"
     author = "nixos-configs"
     url = "https://github.com/RapidAI/RapidOCR"
 
@@ -124,6 +125,8 @@ class RapidOcrDocumentParser(RasterisedDocumentParser):
                 profile.text_chars,
                 profile.pages,
             )
+        if mime_type != "application/pdf":
+            maybe_override_pixel_limit()
         try:
             result = ocr_document(
                 Path(document_path),
@@ -131,6 +134,7 @@ class RapidOcrDocumentParser(RasterisedDocumentParser):
                 dpi=_ocr_dpi(),
                 max_pages=self.settings.pages,
                 strip_text=strip_text,
+                mime_type=mime_type,
                 tmpdir=Path(self.tempdir),
             )
         except Exception as exc:  # noqa: BLE001 - any failure must not lose the document

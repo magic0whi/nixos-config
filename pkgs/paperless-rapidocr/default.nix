@@ -11,7 +11,7 @@
 }:
 pythonPackages.buildPythonPackage {
   pname = "paperless-rapidocr";
-  version = "0.4.0";
+  version = "0.4.1";
   format = "pyproject";
 
   src = ./.;
@@ -20,6 +20,7 @@ pythonPackages.buildPythonPackage {
 
   propagatedBuildInputs = with pythonPackages; [
     pillow
+    pillow-heif
     pymupdf
     rapidocr-onnxruntime
   ];

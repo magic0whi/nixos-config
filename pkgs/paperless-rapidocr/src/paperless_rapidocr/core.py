@@ -17,6 +17,13 @@ import pymupdf
 from PIL import Image
 from PIL import ImageOps
 
+try:
+    from pillow_heif import register_heif_opener
+except ImportError:
+    pass
+else:
+    register_heif_opener()
+
 logger = logging.getLogger("paperless.parsing.rapidocr")
 
 WORD_RE = re.compile(r"\w", re.UNICODE)
@@ -221,13 +228,25 @@ def _insert_text_layer(page: "pymupdf.Page", lines: list, pix: "pymupdf.Pixmap")
         )
 
 
-def _load_as_pdf(src: Path, tmpdir: Path, dpi: int) -> tuple["pymupdf.Document", int]:
+def _load_as_pdf(
+    src: Path,
+    tmpdir: Path,
+    dpi: int,
+    *,
+    mime_type: str | None = None,
+) -> tuple["pymupdf.Document", int]:
     """Open *src* as a PDF document. Images are normalised (EXIF) first."""
-    doc = pymupdf.open(src)
-    if doc.is_pdf:
-        return doc, dpi
+    if mime_type is None or mime_type == "application/pdf":
+        try:
+            doc = pymupdf.open(src)
+        except pymupdf.FileDataError:
+            if mime_type == "application/pdf":
+                raise
+        else:
+            if doc.is_pdf:
+                return doc, dpi
+            doc.close()
 
-    doc.close()
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
         img_dpi = im.info.get("dpi", (dpi, dpi))[0]
@@ -246,6 +265,7 @@ def ocr_document(
     dpi: int = DEFAULT_DPI,
     max_pages: int | None = None,
     strip_text: bool = False,
+    mime_type: str | None = None,
     tmpdir: Path,
 ) -> OcrResult:
     """OCR *src* (PDF or image) and optionally write a searchable PDF to *dst*.
@@ -255,7 +275,7 @@ def ocr_document(
     already carries OCR); images and vector art are preserved.
     """
     engine = get_engine()
-    doc, page_dpi = _load_as_pdf(src, tmpdir, dpi)
+    doc, page_dpi = _load_as_pdf(src, tmpdir, dpi, mime_type=mime_type)
     all_text: list[str] = []
     try:
         limit = doc.page_count if max_pages is None else min(max_pages, doc.page_count)

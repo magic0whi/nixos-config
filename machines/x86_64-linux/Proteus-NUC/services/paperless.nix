@@ -136,9 +136,7 @@ in
             ps.overrideScope (
               final: prev: {
                 # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
-                onnxruntime = prev.onnxruntime.override {
-                  onnxruntime = gpgpu_cfg.onnxruntime;
-                };
+                onnxruntime = prev.onnxruntime.override { onnxruntime = gpgpu_cfg.onnxruntime; };
                 rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
               }
             )
@@ -151,6 +149,7 @@ in
         p.onnxruntime
         p.opencv-python
         p.pillow
+        p.pillow-heif
         p.pyclipper
         p.pymupdf
         p.pyyaml
