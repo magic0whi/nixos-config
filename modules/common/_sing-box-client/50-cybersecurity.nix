@@ -26,6 +26,8 @@ let
         "fpjs.io" # FingerprintJS: device fingerprinting API (TURN probes blocked in ads-and-telemetry)
         "launchdarkly.com" # LaunchDarkly: feature flags (may gate app features, don't block)
         "medallia.com" # Medallia: customer feedback surveys & experience analytics
+        "onfido.app" # Onfido (Entrust): KYC / identity verification cross-device handoff
+        "onfido.com" # Onfido (Entrust): KYC / identity verification SDK & API
         "online-metrix.net" # LexisNexis ThreatMetrix: device fingerprinting & fraud scoring
         "siftscience.com" # Sift: device fingerprinting & fraud scoring (cdn.siftscience.com)
 
