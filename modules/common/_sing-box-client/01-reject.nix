@@ -51,11 +51,26 @@ in
           mkSbRules' defCfg (
             rules
             # Block plain HTTP (detected by sniffing)
-            ++ lib.singleton { protocol = "http"; }
+            ++ lib.singleton {
+              type = "logical";
+              mode = "and";
+              rules = [
+                { protocol = "http"; }
+                {
+                  # Connectivity checks (captive portal detection, etc.) are plain HTTP
+                  invert = true;
+                  rule_set = [ "geosite-connectivity-check" ];
+                }
+              ];
+            }
           )
         ))
       ];
     rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [
+      {
+        tag = "geosite-connectivity-check";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/connectivity-check.srs";
+      }
       {
         tag = "geosite-httpdns-cn";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-httpdns-cn.srs";
