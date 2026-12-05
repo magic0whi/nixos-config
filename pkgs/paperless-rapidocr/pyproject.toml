@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paperless-rapidocr"
-version = "0.5.0"
+version = "0.5.1"
 description = "Paperless-ngx parser plugin using RapidOCR (PaddleOCR PP-OCRv6, ONNX)"
 requires-python = ">=3.11"
 dependencies = [ ]

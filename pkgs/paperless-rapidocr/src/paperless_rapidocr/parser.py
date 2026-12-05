@@ -59,7 +59,7 @@ class RapidOcrDocumentParser(RasterisedDocumentParser):
     """RapidOCR implementation of the Paperless parser protocol."""
 
     name = "RapidOCR (PaddleOCR PP-OCRv6, ONNX)"
-    version = "0.5.0"
+    version = "0.5.1"
     author = "nixos-configs"
     url = "https://github.com/RapidAI/RapidOCR"
 

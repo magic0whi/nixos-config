@@ -56,17 +56,21 @@ def _cuda_available() -> bool:
 _MODELS_DIR = Path(__file__).resolve().parent / "models"
 
 
-def _patch_rapidocr_cuda() -> None:
-    """RapidOCR requires ``onnxruntime.get_device() == "GPU"``.
+def _patch_rapidocr_ort() -> None:
+    """Patch RapidOCR's ONNX Runtime session setup.
 
-    The Nix build enables OpenVINO alongside CUDA, so ``get_device()`` returns
-    ``"GPU-OPENVINO_CPU"`` and RapidOCR silently falls back to the CPU
-    provider even though ``CUDAExecutionProvider`` is available. Trust the
-    provider list instead.
+    1. RapidOCR requires ``onnxruntime.get_device() == "GPU"``, but Nix builds
+       enable OpenVINO alongside CUDA so ``get_device()`` returns
+       ``"GPU-OPENVINO_CPU"`` and RapidOCR silently falls back to CPU. Trust
+       the provider list instead.
+    2. Disable ``enable_mem_pattern``: OCR text crops have variable widths per
+       batch, so caching fixed-shape memory plans bloats VRAM and slows down
+       inference.
     """
+    from rapidocr.inference_engine.onnxruntime import main as ort_main
     from rapidocr.inference_engine.onnxruntime import provider_config as pc
 
-    if getattr(pc.ProviderConfig, "_paperless_cuda_patch", False):
+    if getattr(pc.ProviderConfig, "_paperless_ort_patch", False):
         return
 
     def _is_cuda_available(self) -> bool:
@@ -81,8 +85,16 @@ def _patch_rapidocr_cuda() -> None:
         )
         return False
 
+    orig_init_sess_opts = ort_main.OrtInferSession._init_sess_opts
+
+    def _init_sess_opts(cfg):
+        sess_opt = orig_init_sess_opts(cfg)
+        sess_opt.enable_mem_pattern = False
+        return sess_opt
+
     pc.ProviderConfig.is_cuda_available = _is_cuda_available
-    pc.ProviderConfig._paperless_cuda_patch = True
+    ort_main.OrtInferSession._init_sess_opts = staticmethod(_init_sess_opts)
+    pc.ProviderConfig._paperless_ort_patch = True
 
 
 def get_engine():
@@ -101,6 +113,8 @@ def get_engine():
             threads = 0
         if threads <= 0:
             threads = min(4, os.cpu_count() or 1)
+
+        _patch_rapidocr_ort()
 
         params: dict[str, object] = {
             "EngineConfig.onnxruntime.intra_op_num_threads": threads,
@@ -128,7 +142,6 @@ def get_engine():
 
         if _gpu_requested():
             if _cuda_available():
-                _patch_rapidocr_cuda()
                 params.update(
                     {
                         "EngineConfig.onnxruntime.use_cuda": True,
