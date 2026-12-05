@@ -47,7 +47,13 @@ in
             }
           )
         ))
-        (lib.mkOrder sniff_pri (mkSbRules' defCfg rules))
+        (lib.mkOrder sniff_pri (
+          mkSbRules' defCfg (
+            rules
+            # Block plain HTTP (detected by sniffing)
+            ++ lib.singleton { protocol = "http"; }
+          )
+        ))
       ];
     rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [
       {
