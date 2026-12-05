@@ -1,4 +1,4 @@
-"""Paperless-ngx parser plugin backed by RapidOCR (PaddleOCR PP-OCRv4).
+"""Paperless-ngx parser plugin backed by RapidOCR (PaddleOCR PP-OCRv6).
 
 Registered through the ``paperless_ngx.parsers`` entry point. It handles every
 document the built-in rasterised parser would (images and PDFs), so Tesseract
@@ -58,8 +58,8 @@ def _ocr_dpi() -> int:
 class RapidOcrDocumentParser(RasterisedDocumentParser):
     """RapidOCR implementation of the Paperless parser protocol."""
 
-    name = "RapidOCR (PaddleOCR PP-OCRv4, ONNX)"
-    version = "0.4.1"
+    name = "RapidOCR (PaddleOCR PP-OCRv6, ONNX)"
+    version = "0.5.0"
     author = "nixos-configs"
     url = "https://github.com/RapidAI/RapidOCR"
 

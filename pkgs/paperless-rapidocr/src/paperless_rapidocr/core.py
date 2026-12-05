@@ -1,4 +1,4 @@
-"""RapidOCR (PaddleOCR PP-OCRv4, ONNX) document OCR.
+"""RapidOCR (PaddleOCR PP-OCRv6, ONNX) document OCR.
 
 Pure helpers with no Django/Paperless imports, so they can be exercised
 standalone. The parser plugin in :mod:`paperless_rapidocr.parser` is a thin
@@ -53,40 +53,45 @@ def _cuda_available() -> bool:
         return False
 
 
+_MODELS_DIR = Path(__file__).resolve().parent / "models"
+
+
 def _patch_rapidocr_cuda() -> None:
-    """RapidOCR 1.4.4 requires ``onnxruntime.get_device() == "GPU"``.
+    """RapidOCR requires ``onnxruntime.get_device() == "GPU"``.
 
     The Nix build enables OpenVINO alongside CUDA, so ``get_device()`` returns
     ``"GPU-OPENVINO_CPU"`` and RapidOCR silently falls back to the CPU
     provider even though ``CUDAExecutionProvider`` is available. Trust the
     provider list instead.
     """
-    from rapidocr_onnxruntime.utils import infer_engine as ie
+    from rapidocr.inference_engine.onnxruntime import provider_config as pc
 
-    if getattr(ie.OrtInferSession, "_paperless_cuda_patch", False):
+    if getattr(pc.ProviderConfig, "_paperless_cuda_patch", False):
         return
 
-    def _check_cuda(self) -> bool:
+    def _is_cuda_available(self) -> bool:
         if not self.cfg_use_cuda:
             return False
-        if ie.EP.CUDA_EP.value in self.had_providers:
+        if pc.EP.CUDA_EP.value in self.had_providers:
             return True
         logger.warning(
             "RapidOCR: CUDAExecutionProvider missing (%s); using %s",
             self.had_providers,
-            self.had_providers[0] if self.had_providers else "CPU",
+            self.default_provider,
         )
         return False
 
-    ie.OrtInferSession._check_cuda = _check_cuda
-    ie.OrtInferSession._paperless_cuda_patch = True
+    pc.ProviderConfig.is_cuda_available = _is_cuda_available
+    pc.ProviderConfig._paperless_cuda_patch = True
 
 
 def get_engine():
     """Return a process-wide RapidOCR engine (model load is expensive)."""
     global _engine
     if _engine is None:
-        from rapidocr_onnxruntime import RapidOCR
+        from rapidocr import ModelType
+        from rapidocr import OCRVersion
+        from rapidocr import RapidOCR
 
         # Paperless exports OMP_NUM_THREADS=1 for the Tesseract pipeline; set
         # the ONNX Runtime pool explicitly so OCR is not single-threaded.
@@ -97,21 +102,46 @@ def get_engine():
         if threads <= 0:
             threads = min(4, os.cpu_count() or 1)
 
-        kwargs = {"intra_op_num_threads": threads}
+        params: dict[str, object] = {
+            "EngineConfig.onnxruntime.intra_op_num_threads": threads,
+            "Det.ocr_version": OCRVersion.PPOCRV6,
+            "Det.model_type": ModelType.SMALL,
+        }
+        rec_medium = _MODELS_DIR / "PP-OCRv6_rec_medium.onnx"
+        if rec_medium.is_file():
+            params.update(
+                {
+                    "Rec.ocr_version": OCRVersion.PPOCRV6,
+                    "Rec.model_type": ModelType.MEDIUM,
+                    "Rec.model_path": str(rec_medium),
+                }
+            )
+        cls_v5 = _MODELS_DIR / "ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx"
+        if cls_v5.is_file():
+            params.update(
+                {
+                    "Cls.ocr_version": OCRVersion.PPOCRV5,
+                    "Cls.model_type": ModelType.MOBILE,
+                    "Cls.model_path": str(cls_v5),
+                }
+            )
+
         if _gpu_requested():
             if _cuda_available():
                 _patch_rapidocr_cuda()
-                kwargs.update(
-                    det_use_cuda=True,
-                    cls_use_cuda=True,
-                    rec_use_cuda=True,
+                params.update(
+                    {
+                        "EngineConfig.onnxruntime.use_cuda": True,
+                        "EngineConfig.onnxruntime.cuda_ep_cfg.arena_extend_strategy": "kSameAsRequested",
+                        "EngineConfig.onnxruntime.cuda_ep_cfg.cudnn_conv_algo_search": "HEURISTIC",
+                    }
                 )
                 logger.info("RapidOCR: using CUDAExecutionProvider")
             else:
                 logger.info(
                     "RapidOCR: GPU requested but CUDAExecutionProvider is unavailable, using CPU",
                 )
-        _engine = RapidOCR(**kwargs)
+        _engine = RapidOCR(params=params)
     return _engine
 
 
@@ -219,12 +249,20 @@ def _insert_text_layer(page: "pymupdf.Page", lines: list, pix: "pymupdf.Pixmap")
         x0, x1 = min(xs), max(xs)
         y0, y1 = min(ys), max(ys)
         size = max(4.0, min(48.0, (y1 - y0) * sy * 0.8))
+        origin = pymupdf.Point(x0 * sx, y1 * sy)
+        box_w = max(1.0, (x1 - x0) * sx)
+        text_w = pymupdf.get_text_length(text, fontname=CJK_FONT, fontsize=size)
+        # CJK fallback metrics render Latin glyphs wider than proportional fonts;
+        # compress horizontally to the detected box so lines do not clip at the
+        # right page edge.
+        morph = (origin, pymupdf.Matrix(box_w / text_w, 1.0)) if text_w > box_w else None
         page.insert_text(
-            (x0 * sx, y1 * sy),
+            origin,
             text,
             fontname=CJK_FONT,
             fontsize=size,
             render_mode=3,  # invisible, text layer only
+            morph=morph,
         )
 
 
@@ -295,8 +333,15 @@ def ocr_document(
             pix = page.get_pixmap(dpi=page_dpi, colorspace=pymupdf.csRGB, alpha=False)
             png = tmpdir / f"page-{index}.png"
             pix.save(png)
-            result, _elapse = engine(str(png))
-            lines = _reading_order(result or [])
+            output = engine(str(png))
+            raw_lines = (
+                list(zip(output.boxes.tolist(), output.txts, output.scores))
+                if output.boxes is not None
+                and output.txts is not None
+                and output.scores is not None
+                else []
+            )
+            lines = _reading_order(raw_lines)
             all_text.extend(text for _box, text, _conf in lines)
             _insert_text_layer(page, lines, pix)
             png.unlink(missing_ok=True)

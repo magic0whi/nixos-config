@@ -124,9 +124,9 @@ in
     environmentFile = config.sops.templates."paperless.env".path;
     # dataDir = "/srv/paperless";
 
-    # Local OCR plugin: RapidOCR.
-    # Takes photos/scans, including scans that already carry an old text layer
-    # (it is replaced); born-digital PDFs and non-CJK scans stay on Tesseract.
+    # Local OCR plugin: RapidOCR (PP-OCRv6).
+    # Handles images and scanned PDFs (replacing stale OCR layers); born-digital
+    # PDFs keep their native text layer.
     extraPythonPackages =
       ps:
       let
@@ -137,7 +137,7 @@ in
               final: prev: {
                 # They're not duplicates, the outer onnxruntime is a python wheel, insides are C++ libs
                 onnxruntime = prev.onnxruntime.override { onnxruntime = gpgpu_cfg.onnxruntime; };
-                rapidocr-onnxruntime = prev.rapidocr-onnxruntime.override { onnxruntime = final.onnxruntime; };
+                rapidocr = prev.rapidocr.override { onnxruntime = final.onnxruntime; };
               }
             )
           else
@@ -145,18 +145,7 @@ in
       in
       [
         (pkgs.callPackage (mylib.relToRoot "pkgs/paperless-rapidocr") { pythonPackages = p; })
-        p.numpy
-        p.onnxruntime
-        p.opencv-python
-        p.pillow
-        p.pillow-heif
-        p.pyclipper
-        p.pymupdf
-        p.pyyaml
-        p.rapidocr-onnxruntime
-        p.shapely
-        p.six
-        p.tqdm
+        p.rapidocr
       ];
 
     exporter = {
