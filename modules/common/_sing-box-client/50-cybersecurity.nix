@@ -22,6 +22,7 @@ let
         "braze.com" # Braze: marketing & push SDK (stores IP-derived location)
         "appdynamics.com" # Cisco AppDynamics: agent CDN
         "eum-appdynamics.com" # Cisco AppDynamics: app performance monitoring
+        "forter.com" # Forter: fraud prevention & behavioral biometrics
         "fpjs.io" # FingerprintJS: device fingerprinting API (TURN probes blocked in ads-and-telemetry)
         "launchdarkly.com" # LaunchDarkly: feature flags (may gate app features, don't block)
         "medallia.com" # Medallia: customer feedback surveys & experience analytics

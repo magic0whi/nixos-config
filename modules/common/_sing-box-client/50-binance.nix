@@ -1,3 +1,15 @@
+# NOTE: The Binance app uses a dynamic anti-censorship / DDR (Dynamic Domain Resolution, HTTPDNS)
+# mechanism to evade blocks:
+# it fetches `dynamic-config.jwt.json` from `d3sknckuh1o9tg.cloudfront.net`, which distributes
+# rotating raw CN IPs (`ddr.A` HTTPDNS, `ddrDefault` fallbacks, and CN-accelerated `*.bsappapi.cc`
+# endpoints). Because those connections use raw CN IP literals, they bypass FakeIP and match
+# `geoip-cn`
+#
+# Inspect the live config JWT:
+#   curl -sS https://d3sknckuh1o9tg.cloudfront.net/bapi/composite/v3/public/common/config/app/dynamic-config.jwt.json \
+#   | jq -r '.data | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | . + ("=" * ((4 - (length % 4)) % 4))' \
+#   | base64 -d \
+#   | jq | less
 {
   const,
   dnsServerCfg,
@@ -13,7 +25,10 @@ let
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Binance";
-  rules = [ { rule_set = "geosite-binance"; } ];
+  rules = [
+    { domain = "d3sknckuh1o9tg.cloudfront.net"; } # Binance client-domain-config S3 bucket
+    { rule_set = "geosite-binance"; }
+  ];
 in
 {
   dns = {
