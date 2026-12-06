@@ -57,13 +57,17 @@ in
               rules = [
                 { protocol = "http"; }
                 {
-                  # Connectivity checks (captive portal detection, etc.) are plain HTTP
+                  # Connectivity checks (captive portal detection, etc.) and CA OCSP/CRL checks are plain HTTP
                   invert = true;
-                  rule_set = [ "geosite-connectivity-check" ];
+                  rule_set = [
+                    "geosite-category-cas"
+                    "geosite-connectivity-check"
+                  ];
                 }
                 {
-                  # WeChat/Weixin MMTLS short-link protocol uses HTTP framing on port 80
+                  # Windows CTL updates (plain HTTP) and WeChat/Weixin MMTLS short-link (HTTP framing on port 80)
                   invert = true;
+                  domain = [ "ctldl.windowsupdate.com" ];
                   domain_suffix = [
                     "wechat.com"
                     "weixin.qq.com"
@@ -75,6 +79,10 @@ in
         ))
       ];
     rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [
+      {
+        tag = "geosite-category-cas";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-cas.srs";
+      }
       {
         tag = "geosite-connectivity-check";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/connectivity-check.srs";

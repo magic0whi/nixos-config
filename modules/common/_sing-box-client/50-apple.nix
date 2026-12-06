@@ -56,7 +56,19 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge (
-        [ (lib.mkOrder no_sniff_pri (mkSbRules out [ { rule_set = [ "geoip-apple" ]; } ])) ]
+        [
+          (lib.mkOrder no_sniff_pri (
+            mkSbRules out (
+              lib.singleton {
+                rule_set = [
+                  "asn-apple-as714"
+                  "asn-apple-as6185"
+                  "geoip-apple"
+                ];
+              }
+            )
+          ))
+        ]
         ++ (map (rules: lib.mkOrder sniff_pri (mkSbRules rules.out rules.rules)) super_rules)
       );
     rule_set =
@@ -64,6 +76,14 @@ in
         inherit (ruleSetCfg) urlPrefix defaultCfg;
       in
       map (rule_set: defaultCfg // rule_set) [
+        {
+          tag = "asn-apple-as714";
+          url = "${urlPrefix}/asn/AS714.srs";
+        }
+        {
+          tag = "asn-apple-as6185";
+          url = "${urlPrefix}/asn/AS6185.srs";
+        }
         {
           tag = "geoip-apple";
           url = "${urlPrefix}/geo-lite/geoip/apple.srs";
