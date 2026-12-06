@@ -14,6 +14,11 @@ let
   cn_domain_exceptions = map (rule: rule // { invert = true; }) (
     import (mylib.relToRoot "modules/common/_sing-box-client/_okx.nix")
   );
+
+  ports = {
+    sb = 443;
+    traefik = 8443;
+  };
 in
 {
   # The API must not sit behind Authelia forward-auth: native gRPC clients would receive the login redirect instead of
@@ -23,16 +28,14 @@ in
     AAAA = [ sub ];
   };
 
-  networking.firewall = {
-    allowedTCPPorts = [
-      443
-      8443
-    ];
-    allowedUDPPorts = [
-      443
-      8443
-    ]; # QUIC
-  };
+  networking.firewall =
+    let
+      _ports = builtins.attrValues ports;
+    in
+    {
+      allowedTCPPorts = _ports;
+      allowedUDPPorts = _ports; # QUIC
+    };
 
   sops.secrets =
     let
@@ -104,7 +107,7 @@ in
       inbounds = lib.singleton {
         type = "naive";
         listen = "::";
-        listen_port = 443;
+        listen_port = ports.sb;
         # network = "tcp"; # tcp for HTTP/2, udp for QUIC, leave empty for both
         users = lib.singleton {
           username = "proteus";
@@ -195,7 +198,7 @@ in
   # behind Traefik. Also tried dynamicConfigFile, but it overrides all existing settings under dynamicConfigOptions
   services.traefik = lib.mkIf config.services.traefik.enable {
     # staticConfigOptions.log.level = "DEBUG";
-    staticConfigOptions.entryPoints.websecure.address = ":8443";
+    staticConfigOptions.entryPoints.websecure.address = ":${toString ports.traefik}";
     dynamicConfigOptions.http = {
       # `application/grpc-web*` must not match the gRPC router, hence `[;+]|$` instead of a plain prefix.
       routers = {
