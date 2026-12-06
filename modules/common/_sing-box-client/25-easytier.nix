@@ -11,24 +11,7 @@ let
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Direct";
-  # EasyTier public & STUN servers from `easytier-core/src/config/mod.rs` (v2.7.0+) and `modules/common/easytier.nix`.
-  # NOTE: `turn.cloudflare.com` and `global.turn.twilio.com` (from DEFAULT_TCP_STUN_SERVERS) are intentionally omitted
-  # to avoid leaking browser WebRTC TURN traffic directly.
   rules = lib.singleton {
-    domain = [
-      # UDP / IPv6 STUN (`DEFAULT_UDP_STUN_SERVERS` + `txt:stun*.easytier.cn`)
-      "stun.225284.xyz"
-      "stun.miwifi.com"
-      "stun.chat.bilibili.com"
-      "stun.hitv.com"
-
-      # TCP STUN (`DEFAULT_TCP_STUN_SERVERS`)
-      "stun.hot-chilli.net"
-      "stun.fitauto.ru"
-      "fwa.lifesizecloud.com"
-      "stun.voip.blackberry.com"
-      "stun.radiojar.com"
-    ];
     domain_suffix = [ "easytier.cn" ]; # `public.easytier.cn`, `stun*.easytier.cn`, `stun-heyuan-v6.easytier.cn`
   };
 in

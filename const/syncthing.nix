@@ -1,5 +1,6 @@
 # This files share between NixOS modules and Home Manager Modules
 args@{
+  const,
   mySecrets,
   config,
   lib,
@@ -51,6 +52,7 @@ in
       key = config.sops.secrets."${hostname}/syncthing.priv.pem".path;
       cert = "${mySecrets + "/${hostname}/syncthing.pub.pem"}";
       settings = {
+        options.stunServers = map (h: "${h}:3478") const.networking.stunServers.udp;
         devices = device.mobiles // device.desktops // device.servers;
         folders =
           let

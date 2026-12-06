@@ -113,4 +113,35 @@ in
   ];
 
   dockerIP = "172.17.0.1";
+
+  # Shared STUN servers (all on default port 3478; excludes `turn.cloudflare.com`
+  # and `global.turn.twilio.com` what would leak browser WebRTC TURN traffic).
+  stunServers = {
+    # RFC 5780 (CHANGED-ADDRESS/OTHER-ADDRESS) servers listed first for Syncthing's `go-stun` NAT discovery.
+    udp = [
+      # RFC 5780
+      "stun.miwifi.com"
+      "stun.voip.aebc.com"
+      "stun.voipbuster.com"
+      "stun.internetcalls.com"
+      "stun.voipstunt.com"
+      "stun.epygi.com"
+      "stun.uls.co.za"
+
+      # RFC 5389
+      "stun.chat.bilibili.com"
+      "stun.hot-chilli.net"
+      "stun.voys.nl"
+    ];
+    tcp = [
+      "stun.hot-chilli.net"
+      "stun.fitauto.ru"
+      "stun.voip.blackberry.com"
+      "stun.radiojar.com"
+    ];
+    udpV6 = [
+      "stun.225284.xyz"
+      "stun.hot-chilli.net"
+    ];
+  };
 }

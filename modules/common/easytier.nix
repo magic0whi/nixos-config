@@ -59,10 +59,9 @@ in
           }
           (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) { dev_name = "et-main"; })
         ];
-        stun_servers = [
-          "stun.miwifi.com"
-          "stun.chat.bilibili.com"
-        ];
+        stun_servers = [ "txt:stun.easytier.cn" ] ++ const.networking.stunServers.udp;
+        tcp_stun_servers = [ "txt:stun-tcp.easytier.cn" ] ++ const.networking.stunServers.tcp;
+        stun_servers_v6 = [ "txt:stun-v6.easytier.cn" ] ++ const.networking.stunServers.udpV6;
       };
     };
   };

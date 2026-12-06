@@ -18,6 +18,7 @@ let
   out = "Direct";
   rules = [
     {
+      domain = lib.unique (with const.networking.stunServers; udp ++ tcp ++ udpV6);
       domain_suffix = [
         const.cloudDomain
         "syncthing.net"
