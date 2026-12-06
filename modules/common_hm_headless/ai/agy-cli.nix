@@ -23,6 +23,7 @@
       #
       # enableTerminalSandbox = false;
       agentMode = "accept-edits";
+      toolPermission = "always-proceed";
 
       showFeedbackSurvey = false;
       # NOTE: Telemetry is an account-level preference configured via /config.
