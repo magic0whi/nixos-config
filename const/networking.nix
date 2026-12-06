@@ -129,7 +129,7 @@ in
       "stun.uls.co.za"
 
       # RFC 5389
-      "stun.chat.bilibili.com"
+      # "stun.chat.bilibili.com" # inside geosite-pcdn, which is being blocked
       "stun.hot-chilli.net"
       "stun.voys.nl"
     ];
