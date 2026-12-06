@@ -23,12 +23,14 @@ let
 in
 {
   dns = {
-    servers = lib.singleton (
-      dnsServerCfg.default
-      // {
-        tag = out;
-        detour = out;
-      }
+    servers = lib.mkIf (!isFakeIP) (
+      lib.singleton (
+        dnsServerCfg.default
+        // {
+          tag = out;
+          detour = out;
+        }
+      )
     );
     rules =
       let
@@ -36,10 +38,12 @@ in
       in
       lib.mkMerge [
         (lib.mkOrder realip_pri (
-          (lib.optionals isFakeIP (builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg))
-          ++ mkSbRules out cn_override_rules
+          if isFakeIP then
+            builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg
+          else
+            mkSbRules out cn_override_rules
         ))
-        (lib.mkOrder fakeip_pri (mkSbRules out rules))
+        (lib.mkIf (!isFakeIP) (lib.mkOrder fakeip_pri (mkSbRules out rules)))
       ];
   };
   outbounds = lib.singleton (

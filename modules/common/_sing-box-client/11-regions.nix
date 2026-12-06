@@ -1,5 +1,6 @@
 {
   dnsServerCfg,
+  isFakeIP ? false,
   lib,
   ...
 }:
@@ -55,15 +56,17 @@ let
   ];
 in
 {
-  dns.servers = lib.mkOrder pri (
-    map (
-      tag:
-      dnsServerCfg.default
-      // {
-        inherit tag;
-        detour = tag;
-      }
-    ) (map (outbound: outbound.tag) _outbounds)
+  dns.servers = lib.mkIf (!isFakeIP) (
+    lib.mkOrder pri (
+      map (
+        tag:
+        dnsServerCfg.default
+        // {
+          inherit tag;
+          detour = tag;
+        }
+      ) (map (outbound: outbound.tag) _outbounds)
+    )
   );
   outbounds = lib.mkOrder pri _outbounds;
 }

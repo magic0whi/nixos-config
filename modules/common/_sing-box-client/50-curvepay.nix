@@ -1,6 +1,7 @@
 {
   const,
   dnsServerCfg,
+  isFakeIP,
   lib,
   mylib,
   selectorCfg,
@@ -22,7 +23,7 @@ let
   };
 in
 {
-  dns = {
+  dns = lib.mkIf (!isFakeIP) {
     servers = lib.singleton (
       dnsServerCfg.default
       // {

@@ -1,5 +1,6 @@
 {
   const,
+  isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
@@ -22,7 +23,7 @@ let
   ];
 in
 {
-  dns.rules = lib.mkOrder fakeip_pri (mylib.mkSbRules true out rules);
+  dns.rules = lib.mkIf (!isFakeIP) (lib.mkOrder fakeip_pri (mylib.mkSbRules true out rules));
   route = {
     rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
     rule_set =

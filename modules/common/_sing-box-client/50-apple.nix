@@ -1,6 +1,7 @@
 {
   const,
   dnsServerCfg,
+  isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
@@ -27,7 +28,7 @@ let
 
 in
 {
-  dns = {
+  dns = lib.mkIf (!isFakeIP) {
     servers = map (
       rule:
       dnsServerCfg.direct

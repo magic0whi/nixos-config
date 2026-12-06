@@ -1,6 +1,7 @@
 {
   const,
   dnsServerCfg,
+  isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
@@ -16,7 +17,7 @@ let
   rules = lib.singleton { rule_set = "geosite-kraken"; };
 in
 {
-  dns = {
+  dns = lib.mkIf (!isFakeIP) {
     servers = lib.singleton (
       dnsServerCfg.default
       // {

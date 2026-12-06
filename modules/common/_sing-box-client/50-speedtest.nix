@@ -1,6 +1,7 @@
 {
   const,
   dnsServerCfg,
+  isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
@@ -16,7 +17,7 @@ let
   rules = [ { rule_set = "geosite-category-speedtest"; } ];
 in
 {
-  dns = {
+  dns = lib.mkIf (!isFakeIP) {
     servers = lib.singleton (
       dnsServerCfg.direct
       // {

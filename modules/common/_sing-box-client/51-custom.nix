@@ -3,6 +3,7 @@
   lib,
   mylib,
   dnsServerCfg,
+  isFakeIP,
   ruleSetCfg,
   selectorCfg,
   ...
@@ -47,7 +48,7 @@ let
   ];
 in
 {
-  dns = {
+  dns = lib.mkIf (!isFakeIP) {
     servers = lib.singleton (
       dnsServerCfg.direct
       // {
