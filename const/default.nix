@@ -80,6 +80,24 @@ rec {
     };
     # DNS rules ordered before this get real IPs; rules ordered after it only see non-A/AAAA queries
     dnsFakeIpPri = 0.20 * 2000;
+    fakeIpCfg = [
+      {
+        server = "FakeIP";
+        query_type = [
+          "A"
+          "AAAA"
+        ];
+      }
+      # Suppress HTTPS/SVCB records for FakeIP-managed domains so clients cannot bypass FakeIP via ipv4hint/ipv6hint or ECH
+      {
+        action = "predefined";
+        rcode = "NOERROR";
+        query_type = [
+          "HTTPS"
+          "SVCB"
+        ];
+      }
+    ];
     # NOTE: domain match rules should AFTER the sniff rule
     routeSniffPri = 0.19 * 2000;
     ruleSetCfg = {

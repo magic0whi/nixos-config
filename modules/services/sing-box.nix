@@ -2,6 +2,7 @@
   mySecrets,
   config,
   lib,
+  mylib,
   pkgs,
   const,
   ...
@@ -9,6 +10,10 @@
 let
   hostname = config.networking.hostName;
   sub = "${hostname}.sb";
+  # Overseas endpoints under geosite-cn domains
+  cn_domain_exceptions = map (rule: rule // { invert = true; }) (
+    import (mylib.relToRoot "modules/common/_sing-box-client/_okx.nix")
+  );
 in
 {
   # The API must not sit behind Authelia forward-auth: native gRPC clients would receive the login redirect instead of
@@ -65,7 +70,9 @@ in
             # Keep replying REFUSED instead of switching to drop after 50 triggers in 30s, which would make clients hang
             # until timeout instead of failing fast
             no_drop = true;
-            rule_set = [ "geosite-cn" ];
+            type = "logical";
+            mode = "and";
+            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_domain_exceptions;
           }
           {
             action = "evaluate";
@@ -138,7 +145,9 @@ in
           # Block China domains
           {
             action = "reject";
-            rule_set = [ "geosite-cn" ];
+            type = "logical";
+            mode = "and";
+            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_domain_exceptions;
           }
           # Block direct IP requests towards China IPs
           {

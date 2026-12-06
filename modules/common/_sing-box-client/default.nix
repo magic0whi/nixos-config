@@ -10,6 +10,7 @@ args@{
   isMobile ? false,
   isServer ? false,
   isRouter ? false,
+  isFakeIP ? true,
   ...
 }:
 let
@@ -62,29 +63,31 @@ lib.mkMerge (
         final = if isRouter then "Direct" else "Default";
         # Let real-IP connections without SNI (e.g. SSH to proxy nodes) still match domain rules
         reverse_mapping = isRouter;
-        servers = lib.mkOrder (0.1 * 2000) [
-          {
+        servers = lib.mkOrder (0.1 * 2000) (
+          lib.optional isFakeIP {
             tag = "FakeIP";
             type = "fakeip";
             inet4_range = "198.18.0.0/15";
             inet6_range = "2001:0002::/48";
           }
-          {
-            tag = "Bootstrap";
-            type = "udp";
-            server = "223.5.5.5";
-          }
-
-          (shared_cfg.dnsServerCfg.direct // { tag = "Direct"; })
-
-          (
-            shared_cfg.dnsServerCfg.default
-            // {
-              tag = "Default";
-              detour = "Default";
+          ++ [
+            {
+              tag = "Bootstrap";
+              type = "udp";
+              server = "223.5.5.5";
             }
-          )
-        ];
+
+            (shared_cfg.dnsServerCfg.direct // { tag = "Direct"; })
+
+            (
+              shared_cfg.dnsServerCfg.default
+              // {
+                tag = "Default";
+                detour = "Default";
+              }
+            )
+          ]
+        );
         # The default rule uses the following matching logic:
         # (domain || domain_suffix || domain_keyword || domain_regex || geosite) &&
         # (port || port_range) &&
@@ -119,29 +122,12 @@ lib.mkMerge (
           ])
           # The fake IP is mapped back to the domain before routing, the domain rules in `route.rules` pick the region
           # outbound, and the exit node resolves the domain. This also makes domain matching on server side possible.
-          (lib.mkOrder const.sb.dnsFakeIpPri [
-            {
-              server = "FakeIP";
-              query_type = [
-                "A"
-                "AAAA"
-              ];
-            }
-            # Suppress HTTPS/SVCB records for FakeIP-managed domains so clients cannot bypass FakeIP via ipv4hint/ipv6hint or ECH
-            {
-              action = "predefined";
-              rcode = "NOERROR";
-              query_type = [
-                "HTTPS"
-                "SVCB"
-              ];
-            }
-          ])
+          (lib.mkOrder const.sb.dnsFakeIpPri (lib.optionals isFakeIP const.sb.fakeIpCfg))
         ];
       };
       experimental.cache_file = {
         enabled = true; # Keep downloaded rule-sets across restarts
-        store_fakeip = true; # Keep FakeIP mapping across restart
+        store_fakeip = isFakeIP; # Keep FakeIP mapping across restart
         store_dns = true;
       };
       services = lib.singleton {
@@ -190,7 +176,7 @@ lib.mkMerge (
             ++ lib.optional (config.virtualisation.docker.enable or false) "${const.networking.dockerIP}/32";
           })
           # FakeIP-only mode
-          (lib.mkIf isServer {
+          (lib.mkIf (isServer && isFakeIP) {
             route_address =
               let
                 fakeip_server = lib.findFirst (server: server.type == "fakeip") { } config.services.sing-box.settings.dns.servers;
@@ -314,6 +300,7 @@ lib.mkMerge (
           isMobile
           isServer
           isRouter
+          isFakeIP
           ;
       }
       // args
