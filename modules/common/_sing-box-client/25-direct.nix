@@ -26,6 +26,7 @@ let
     }
     {
       rule_set = [
+        "geosite-google-play@cn" # CN GGC nodes (sn-ni5/2x3/j5o) resolve to geoip-cn and are rejected by exit nodes
         "geosite-ifast"
         "geosite-wise"
       ];
@@ -83,6 +84,10 @@ in
         inherit (ruleSetCfg) urlPrefix defaultCfg;
       in
       map (rule_set: defaultCfg // rule_set) [
+        {
+          tag = "geosite-google-play@cn";
+          url = "${urlPrefix}/geo/geosite/google-play@cn.srs";
+        }
         {
           tag = "geosite-ifast";
           url = "${urlPrefix}/geo/geosite/ifast.srs";

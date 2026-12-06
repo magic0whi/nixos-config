@@ -61,6 +61,14 @@ in
                   invert = true;
                   rule_set = [ "geosite-connectivity-check" ];
                 }
+                {
+                  # WeChat/Weixin MMTLS short-link protocol uses HTTP framing on port 80
+                  invert = true;
+                  domain_suffix = [
+                    "wechat.com"
+                    "weixin.qq.com"
+                  ];
+                }
               ];
             }
           )
