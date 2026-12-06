@@ -53,7 +53,9 @@ let
     }
     {
       rule_set = [
+        "geosite-adjust"
         "geosite-ads-and-telemetry"
+        "geosite-segment"
         "geosite-sentry"
       ];
     }
@@ -81,8 +83,16 @@ in
     rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
     rule_set = map (rule_set: ruleSetCfg.defaultCfg // rule_set) [
       {
+        tag = "geosite-adjust";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/adjust.srs";
+      }
+      {
         tag = "geosite-ads-and-telemetry";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-ads-and-telemetry.srs";
+      }
+      {
+        tag = "geosite-segment";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/segment.srs";
       }
       {
         tag = "geosite-sentry";
