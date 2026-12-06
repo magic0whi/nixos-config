@@ -17,25 +17,38 @@ let
     {
       domain_regex = ''-turn\.fpjs\.io$''; # FingerprintJS: WebRTC TURN IP-leak probe
       domain_suffix = [
+        # LexisNexis ThreatMetrix: WebRTC STUN/TURN IP-leak probe
+        "aa.online-metrix.net"
+
+        # Appcues
+        "appcues.com" # product tours
+        "appcues.net" # API / websocket
+
+        # Datadog
+        "browser-intake-datadoghq.eu" # EU RUM / logs intake
+        "datadoghq.com" # RUM / logs / crash reports
+
+        "bugsnag.com" # Bugsnag: error + session telemetry
+        "clevertap-prod.com" # CleverTap: mobile analytics & engagement
+
+        # Heap
+        "heap-api.com" # ingest
+        "heapanalytics.com" # analytics
+
+        # Sprig
+        "sprig.com" # in-product surveys
+        "userleap.com" # UserLeap (Sprig legacy domain): in-product surveys
+
+        # Misc
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
-        "appcues.com" # Appcues product tours
-        "appcues.net" # Appcues API / websocket
         "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
-        "browser-intake-datadoghq.eu" # Datadog EU RUM / logs intake
-        "bugsnag.com" # Bugsnag: error + session telemetry
-        "clevertap-prod.com" # CleverTap: mobile analytics & engagement
-        "datadoghq.com" # Datadog: RUM / logs / crash reports
-        "heap-api.com" # Heap ingest
-        "heapanalytics.com" # Heap analytics
         "honeycomb.io" # Honeycomb telemetry
         "hs-analytics.net" # HubSpot analytics
         "mixpanel.com" # product analytics
         "onmaven.app" # Maven support chat
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
-        "sprig.com" # Sprig: in-product surveys
-        "userleap.com" # UserLeap (Sprig legacy domain): in-product surveys
       ];
     }
     {

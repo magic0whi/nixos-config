@@ -14,6 +14,10 @@ let
   rules = [
     {
       domain = [
+        # Intuit (Credit Karma)
+        "cdn.device-intel.a.intuit.com" # Device Intelligence SDK
+        "deviceintel-identityra.api.intuit.com" # Identity Risk Assessment API
+
         "moneyboxassets.blob.core.windows.net"
         "truelayer-client-logos.s3-eu-west-1.amazonaws.com"
       ];

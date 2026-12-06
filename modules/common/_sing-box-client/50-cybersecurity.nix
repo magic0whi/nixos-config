@@ -17,36 +17,64 @@ let
   rules = [
     {
       domain_suffix = [
-        "adobedtm.com" # Adobe Launch / DTM: tag manager (blocking can break banking portals)
-        "awswaf.com" # AWS WAF: bot-control challenge / token SDK
-        "braze.com" # Braze: marketing & push SDK (stores IP-derived location)
-        "appdynamics.com" # Cisco AppDynamics: agent CDN
-        "eum-appdynamics.com" # Cisco AppDynamics: app performance monitoring
-        "forter.com" # Forter: fraud prevention & behavioral biometrics
-        "fpjs.io" # FingerprintJS: device fingerprinting API (TURN probes blocked in ads-and-telemetry)
-        "launchdarkly.com" # LaunchDarkly: feature flags (may gate app features, don't block)
-        "medallia.com" # Medallia: customer feedback surveys & experience analytics
-        "onfido.app" # Onfido (Entrust): KYC / identity verification cross-device handoff
-        "onfido.com" # Onfido (Entrust): KYC / identity verification SDK & API
-        "online-metrix.net" # LexisNexis ThreatMetrix: device fingerprinting & fraud scoring
+        # Adobe Launch / DTM: tag manager (blocking can break banking portals; e.g. Nationwide)
+        "adobedtm.com"
+
+        # AWS WAF: bot-control challenge / token SDK (e.g. Hugging Face)
+        "awswaf.com"
+
+        # Braze: marketing & push SDK (stores IP-derived location)
+        "braze.com"
+
+        # Cisco AppDynamics (e.g. Skrill/ Parsafe)
+        "appdynamics.com" # agent CDN
+        "eum-appdynamics.com" # app performance monitoring
+
+        "forter.com" # Forter: fraud prevention & behavioral biometrics (e.g. Binance)
+
+        # FingerprintJS: device fingerprinting API (TURN probes blocked in
+        # ads-and-telemetry; e.g. Coinbase, TrueLayer)
+        "fpjs.io"
+
+        # LaunchDarkly: feature flags (may gate app features, don't block)
+        "launchdarkly.com"
+
+        # Medallia: customer feedback surveys & experience analytics
+        "medallia.com"
+
+        # Onfido (Entrust) (e.g. Trading212)
+        "onfido.app" # KYC / identity verification cross-device handoff
+        "onfido.com" # KYC / identity verification SDK & API
+
+        # LexisNexis ThreatMetrix: device fingerprinting & fraud scoring
+        # (STUN/TURN probes blocked in ads-and-telemetry; e.g. Credit Karma UK)
+        "online-metrix.net"
+
         "siftscience.com" # Sift: device fingerprinting & fraud scoring (cdn.siftscience.com)
 
-        "statsig.com" # Statsig: feature flags / experiments (rotating domains, don't block)
-        "statsigapi.net" # Statsig: events + config API
-        "statsigcdn.com" # Statsig: CDN
-        "assetsconfigcdn.org" # Statsig: config (rotating domain)
-        "featureassets.org" # Statsig: initialize (rotating domain)
-        "prodregistryv2.org" # Statsig: event log (rotating domain)
-        "beyondwickedmapping.org" # Statsig: fallback (rotating domain)
+        # Statsig:
+        "statsig.com" # feature flags / experiments (rotating domains, don't block)
+        "statsigapi.net" # events + config API
+        "statsigcdn.com" # CDN
+        "assetsconfigcdn.org" # config (rotating domain)
+        "featureassets.org" # initialize (rotating domain)
+        "prodregistryv2.org" # event log (rotating domain)
+        "beyondwickedmapping.org" # fallback (rotating domain)
 
-        "we-stats.com" # BioCatch: behavioral biometrics & bank fraud detection (blocking breaks bank logins)
+        # BioCatch: behavioral biometrics & bank fraud detection (blocking
+        # breaks bank logins; e.g. TSB, Nationwide)
+        "we-stats.com"
+
         "zimperium.com" # Zimperium: mobile threat defense / app anti-tamper SDK
       ];
     }
     {
       rule_set = [
-        "geosite-cloudflare"
-        "geosite-consent-management" # OneTrust / CookieLaw / Cookiebot (blocking can break banking/fintech UIs)
+        "geosite-cloudflare" # Cloudflare WAF / Turnstile (e.g. Coinbase, TrueLayer)
+
+        # OneTrust / CookieLaw / Cookiebot (blocking can break banking/fintech UIs; e.g. Coinbase, Cloudflare)
+        "geosite-consent-management"
+
         "geosite-hcaptcha"
         "geosite-intercom" # Intercom (in-app help/messenger SDK)
       ];
