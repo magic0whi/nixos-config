@@ -205,9 +205,15 @@
           colorize_icons = false; # Let applications use their builtin icon color
           drawer = true;
           pinned = [
+            "Antigravity"
             "Fcitx"
             "Feishin"
+            "KeePassXC"
             "Syncthing Tray"
+            "TelegramDesktop"
+            "app.asar" # Super Productivity
+            "tpfBtschem" # Localsend
+            "wechat"
           ];
         };
         control-center.custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
