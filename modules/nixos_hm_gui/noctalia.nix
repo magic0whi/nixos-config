@@ -39,6 +39,7 @@
         clipboard_keep_from_closed_apps = false; # disable as it race condition with LibreOffice
         panel.transparency_mode = "soft";
         screenshot.directory = "~/Pictures/Screenshots";
+        polkit_agent = true; # Built-in Polkit authentication agent
         # Session menu: an explicit list replaces the default five actions
         session = {
           grid = true;
