@@ -15,7 +15,7 @@ let
   sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "OKX";
-  cn_override_rules = import ./_okx.nix;
+  cn_override_rules = [ (import ./_okx.nix) ];
   rules = [
     { domain_suffix = [ "okcoin.com" ]; }
     { rule_set = "geosite-okx"; }

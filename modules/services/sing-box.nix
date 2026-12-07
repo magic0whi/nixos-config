@@ -12,7 +12,10 @@ let
   sub = "${hostname}.sb";
   # Overseas endpoints under geosite-cn domains
   cn_domain_exceptions = map (rule: rule // { invert = true; }) (
-    import (mylib.relToRoot "modules/common/_sing-box-client/_okx.nix")
+    map (name: import (mylib.relToRoot "modules/common/_sing-box-client/_${name}.nix")) [
+      "alipayhk"
+      "okx"
+    ]
   );
 
   ports = {
