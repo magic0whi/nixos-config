@@ -2,10 +2,15 @@
 {
   config,
   const,
+  lib,
+  osConfig,
   pkgs,
   xdgRel,
   ...
 }:
+let
+  show_vram = osConfig.hardware.nvidia.sync or false;
+in
 {
   # Qt for noctalia-shell (replaces former systemd user service Environment=)
   home.sessionVariables = {
@@ -144,6 +149,9 @@
           "clock"
           "cpu"
           "ram"
+        ]
+        ++ lib.optional show_vram "vram"
+        ++ [
           "disk"
           "net_rx"
           "net_tx"
@@ -169,6 +177,11 @@
         ram = {
           type = "sysmon";
           stat = "ram_pct";
+        };
+        vram = lib.mkIf show_vram {
+          type = "sysmon";
+          stat = "gpu_vram";
+          glyph = "gpu-usage";
         };
         disk = {
           type = "sysmon";
