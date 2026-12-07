@@ -22,6 +22,18 @@ let
       ];
     }
     {
+      # HTTPDNS missing from geosite-httpdns-cn
+      domain = [
+        # Alipay
+        "amdc.alipay.com"
+        "amdc.alipaydns.com"
+        "amdc-v6.alipaydns.com"
+
+        # Wechat
+        "dns.wechat.com"
+      ];
+    }
+    {
       rule_set = [
         "geosite-httpdns-cn"
         "geosite-pcdn"

@@ -27,6 +27,7 @@ let
 
         # Datadog
         "browser-intake-datadoghq.eu" # EU RUM / logs intake
+        "browser-intake-us5-datadoghq.com" # US5 RUM / logs intake
         "datadoghq.com" # RUM / logs / crash reports
 
         "bugsnag.com" # Bugsnag: error + session telemetry
