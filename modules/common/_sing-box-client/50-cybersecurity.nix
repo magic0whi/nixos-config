@@ -51,6 +51,8 @@ let
         # (STUN/TURN probes blocked in ads-and-telemetry; e.g. Credit Karma UK)
         "online-metrix.net"
 
+        "securetheorem.com" # DataTheorem Mobile Protect: mobile threat defense / anti-tamper SDK (e.g. SumUp)
+
         "siftscience.com" # Sift: device fingerprinting & fraud scoring (cdn.siftscience.com)
 
         # Statsig:

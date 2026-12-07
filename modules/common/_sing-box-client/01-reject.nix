@@ -27,6 +27,8 @@ let
         # Alipay
         "amdc.alipay.com"
         "amdc.alipaydns.com"
+        "amdc-sibling.alipay.com.cn"
+        "amdc-sibling.alipaydns.com"
         "amdc-v6.alipaydns.com"
 
         # Wechat
