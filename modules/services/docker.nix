@@ -16,15 +16,18 @@
     pkgs.nftables
   ];
 
-  virtualisation.docker = {
-    enable = true;
-    # storageDriver = "btrfs"; # conflict with feature: containerd-snapshotter
-    daemon.settings = {
-      firewall-backend = "nftables"; # Requires >= docker 29
-      # Enables pulling using containerd, which supports restarting from a partial pull.
-      # Ref https://docs.docker.com/storage/containerd/
-      features.containerd-snapshotter = true;
-      dns = [ const.networking.dockerIP ]; # systemd-resolved for split DNS
+  virtualisation = {
+    oci-containers.backend = "docker";
+    docker = {
+      enable = true;
+      # storageDriver = "btrfs"; # conflict with feature: containerd-snapshotter
+      daemon.settings = {
+        firewall-backend = "nftables"; # Requires >= docker 29
+        # Enables pulling using containerd, which supports restarting from a partial pull.
+        # Ref https://docs.docker.com/storage/containerd/
+        features.containerd-snapshotter = true;
+        dns = [ const.networking.dockerIP ]; # systemd-resolved for split DNS
+      };
     };
   };
 }

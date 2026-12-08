@@ -79,7 +79,6 @@ in
       };
     };
   virtualisation.oci-containers = {
-    backend = "docker";
     containers.osdash = {
       image = "opensearchproject/opensearch-dashboards:3.6.0";
       ports = [ "127.0.0.1:${toString osdash_port}:5601" ];
