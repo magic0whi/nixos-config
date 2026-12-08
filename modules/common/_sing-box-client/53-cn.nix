@@ -41,6 +41,10 @@ in
       in
       map (rule_set: defaultCfg // rule_set) [
         {
+          tag = "asn-alibaba-as37963";
+          url = "${urlPrefix}/asn/AS37963.srs";
+        }
+        {
           tag = "geoip-cn";
           url = "${urlPrefix}/geo/geoip/cn.srs";
         }
@@ -56,27 +60,37 @@ in
       lib.mkMerge [
         (lib.mkOrder no_sniff_pri (
           mkSbRules out (
-            lib.singleton (
-              # Bypass CN IPs but exclude DNS IP so sing-box can still hijack DNS request on macOS
-              if isDarwin then
-                {
-                  type = "logical";
-                  mode = "and";
-                  rules = [
-                    { rule_set = [ "geoip-cn" ]; }
-                    {
-                      invert = true;
-                      ip_cidr = builtins.head config.networking.dns;
-                    }
-                  ];
-                }
-              else
+            lib.singleton {
+              type = "logical";
+              mode = "and";
+              rules = [
                 { rule_set = [ "geoip-cn" ]; }
-            )
+                {
+                  # Let Alibaba/Alipay CN IPs fall through to sniff so hardcoded-IP HTTPDNS (e.g. amdc.alipay.com,
+                  # amdc.m.taobao.com) and ads still hit domain rules
+                  invert = true;
+                  rule_set = [ "asn-alibaba-as37963" ];
+                }
+              ]
+              # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
+              ++ lib.optional isDarwin {
+                invert = true;
+                ip_cidr = builtins.head config.networking.dns;
+              };
+            }
           )
         ))
 
-        (lib.mkOrder sniff_pri (mkSbRules out rules))
+        (lib.mkOrder sniff_pri (
+          mkSbRules out (
+            lib.singleton {
+              rule_set = [
+                "geosite-cn"
+                "geoip-cn"
+              ];
+            }
+          )
+        ))
       ];
   };
 }
