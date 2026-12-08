@@ -52,11 +52,15 @@ let
 
         "iterable.com" # Iterable: marketing & push SDK (stores IP-derived location; e.g. SumUp, Plum)
 
+        "jscrambler.com" # Jscrambler: client-side web protection / anti-tamper & fraud telemetry (e.g. Uphold)
+
         # LaunchDarkly: feature flags (may gate app features, don't block)
         "launchdarkly.com"
 
         # Medallia: customer feedback surveys & experience analytics
-        "medallia.com"
+        "medallia.com" # Medallia: customer feedback surveys & experience analytics
+
+        "omtrdc.net" # Adobe Target / Experience Cloud (e.g. Skrill/Paysafe)
 
         # Onfido (Entrust) (e.g. Trading212)
         "onfido.app" # KYC / identity verification cross-device handoff
@@ -67,6 +71,8 @@ let
         "online-metrix.net"
 
         "optimizely.com" # Optimizely: feature flags & experiments (may gate app features; e.g. HSBC)
+
+        "oscilar.com" # Oscilar: fraud & risk decisioning platform (e.g. Uphold)
 
         "recaptcha.net" # Google reCAPTCHA (overrides geosite-google so CAPTCHA IP matches Cybersecurity; e.g. OKX)
 

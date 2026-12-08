@@ -20,8 +20,11 @@ let
     {
       domain = [ "okg-pri-fra.s3.eu-central-1.amazonaws.com" ];
       domain_suffix = [
+        "cnouyi.pizza"
         "okcoin.com"
         "okg.com"
+        "ouyich.biz"
+        "ouyizh.co"
       ];
     }
     { rule_set = "geosite-okx"; }
