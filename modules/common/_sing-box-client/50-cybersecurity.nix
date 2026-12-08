@@ -21,21 +21,36 @@ let
         # Adobe Launch / DTM: tag manager (blocking can break banking portals; e.g. Nationwide)
         "adobedtm.com"
 
+        "approovr.io" # Approovr: mobile app attestation / anti-tamper SDK (e.g. Wealthify)
+
         # AWS WAF: bot-control challenge / token SDK (e.g. Hugging Face)
         "awswaf.com"
 
         # Braze: marketing & push SDK (stores IP-derived location)
         "braze.com"
+        "braze.eu"
 
         # Cisco AppDynamics (e.g. Skrill/ Parsafe)
         "appdynamics.com" # agent CDN
         "eum-appdynamics.com" # app performance monitoring
+
+        # Cookie Information: CMP missing from geosite-consent-management (e.g. Wealthify)
+        "cookieinformation.com"
+
+        "datadome.co" # DataDome: bot protection / WAF SDK (e.g. PayPal)
+        "dyneti.com" # Dyneti: payment card scan anti-fraud SDK (e.g. PayPal)
 
         "forter.com" # Forter: fraud prevention & behavioral biometrics (e.g. Binance)
 
         # FingerprintJS: device fingerprinting API (TURN probes blocked in
         # ads-and-telemetry; e.g. Coinbase, TrueLayer)
         "fpjs.io"
+
+        # Intercom EU CDNs missing from geosite-intercom (e.g. Wealthify)
+        "intercomassets.eu"
+        "intercomcdn.eu"
+
+        "iterable.com" # Iterable: marketing & push SDK (stores IP-derived location; e.g. SumUp, Plum)
 
         # LaunchDarkly: feature flags (may gate app features, don't block)
         "launchdarkly.com"
@@ -50,6 +65,10 @@ let
         # LexisNexis ThreatMetrix: device fingerprinting & fraud scoring
         # (STUN/TURN probes blocked in ads-and-telemetry; e.g. Credit Karma UK)
         "online-metrix.net"
+
+        "optimizely.com" # Optimizely: feature flags & experiments (may gate app features; e.g. HSBC)
+
+        "sardine.ai" # Sardine: device intelligence & fraud scoring (e.g. Yonder)
 
         "securetheorem.com" # DataTheorem Mobile Protect: mobile threat defense / anti-tamper SDK (e.g. SumUp)
 
@@ -80,6 +99,7 @@ let
 
         "geosite-hcaptcha"
         "geosite-intercom" # Intercom (in-app help/messenger SDK)
+        "geosite-zendesk" # Zendesk (in-app help/support widget; e.g. SumUp)
       ];
     }
   ];
@@ -115,42 +135,31 @@ in
       let
         inherit (ruleSetCfg) defaultCfg urlPrefix;
       in
-      [
-        (
-          defaultCfg
-          // {
-            tag = "geoip-cloudflare";
-            url = "${urlPrefix}/geo/geoip/cloudflare.srs";
-          }
-        )
-        (
-          defaultCfg
-          // {
-            tag = "geosite-cloudflare";
-            url = "${urlPrefix}/geo/geosite/cloudflare.srs";
-          }
-        )
-        (
-          defaultCfg
-          // {
-            tag = "geosite-consent-management";
-            url = "${urlPrefix}/geo/geosite/category-consent-management.srs";
-          }
-        )
-        (
-          defaultCfg
-          // {
-            tag = "geosite-hcaptcha";
-            url = "${urlPrefix}/geo/geosite/hcaptcha.srs";
-          }
-        )
-        (
-          defaultCfg
-          // {
-            tag = "geosite-intercom";
-            url = "${urlPrefix}/geo/geosite/intercom.srs";
-          }
-        )
+      map (rule_set: defaultCfg // rule_set) [
+        {
+          tag = "geoip-cloudflare";
+          url = "${urlPrefix}/geo/geoip/cloudflare.srs";
+        }
+        {
+          tag = "geosite-cloudflare";
+          url = "${urlPrefix}/geo/geosite/cloudflare.srs";
+        }
+        {
+          tag = "geosite-consent-management";
+          url = "${urlPrefix}/geo/geosite/category-consent-management.srs";
+        }
+        {
+          tag = "geosite-hcaptcha";
+          url = "${urlPrefix}/geo/geosite/hcaptcha.srs";
+        }
+        {
+          tag = "geosite-intercom";
+          url = "${urlPrefix}/geo/geosite/intercom.srs";
+        }
+        {
+          tag = "geosite-zendesk";
+          url = "${urlPrefix}/geo/geosite/zendesk.srs";
+        }
       ];
   };
 }

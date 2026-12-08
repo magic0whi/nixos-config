@@ -19,6 +19,7 @@ let
     {
       domain = [
         "cache.nixos.org"
+        "ocsp.digicert.com" # CN Akamai edge resets port 80; overseas Cloudflare edge works
         "repology.org"
       ];
       domain_suffix = [

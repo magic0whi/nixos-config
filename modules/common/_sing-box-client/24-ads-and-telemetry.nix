@@ -37,20 +37,36 @@ let
         "heap-api.com" # ingest
         "heapanalytics.com" # analytics
 
+        # Impact.com (affiliate & click tracking; e.g. Wealthify)
+        "impactcdn.com"
+        "ojrq.net"
+        "sjv.io"
+
         # Sprig
         "sprig.com" # in-product surveys
         "userleap.com" # UserLeap (Sprig legacy domain): in-product surveys
+
+        # Survicate (in-app surveys; e.g. Moneybox)
+        "survicate.com"
+        "survicate-cdn.com"
 
         # Misc
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
         "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
+        "branch.io" # Branch: mobile attribution analytics (*.app.link unaffected; e.g. Freetrade)
+        "convertexperiments.com" # Convert.com: A/B testing & experimentation analytics (e.g. Wealthify)
         "honeycomb.io" # Honeycomb telemetry
         "hs-analytics.net" # HubSpot analytics
         "mixpanel.com" # product analytics
         "onmaven.app" # Maven support chat
+        "p.typekit.net" # Adobe Typekit: font usage tracking pixel
+        "paypal-ads.com" # PayPal Ads
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
+        "singular.net" # Singular: mobile ad attribution / SKAdNetwork (e.g. Yonder)
+        "tanx.com" # Alibaba Tanx: ad exchange
+        "zaius.com" # Optimizely Data Platform (formerly Zaius): CDP / analytics (e.g. HSBC)
       ];
     }
     {

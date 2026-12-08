@@ -69,6 +69,9 @@ let
         "freetrade.io"
         "freetrade.app"
 
+        # Wealthify
+        "wealthify.com"
+
         # Remittance Tools
         "remitly.com"
         "remitly.io"
