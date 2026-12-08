@@ -68,6 +68,10 @@ let
 
         "optimizely.com" # Optimizely: feature flags & experiments (may gate app features; e.g. HSBC)
 
+        "recaptcha.net" # Google reCAPTCHA (overrides geosite-google so CAPTCHA IP matches Cybersecurity; e.g. OKX)
+
+        "riskified.com" # Riskified: behavioral fraud scoring / device intelligence (e.g. Coinbase)
+
         "sardine.ai" # Sardine: device intelligence & fraud scoring (e.g. Yonder)
 
         "securetheorem.com" # DataTheorem Mobile Protect: mobile threat defense / anti-tamper SDK (e.g. SumUp)

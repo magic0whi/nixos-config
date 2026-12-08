@@ -17,7 +17,13 @@ let
   out = "OKX";
   cn_override_rules = [ (import ./_okx.nix) ];
   rules = [
-    { domain_suffix = [ "okcoin.com" ]; }
+    {
+      domain = [ "okg-pri-fra.s3.eu-central-1.amazonaws.com" ];
+      domain_suffix = [
+        "okcoin.com"
+        "okg.com"
+      ];
+    }
     { rule_set = "geosite-okx"; }
   ];
 in

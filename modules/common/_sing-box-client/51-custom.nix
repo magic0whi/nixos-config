@@ -37,6 +37,7 @@ let
         "cloudfront.net"
 
         "cachix.org"
+        "backpack.exchange" # TLS reset in CN
       ];
     }
     {
