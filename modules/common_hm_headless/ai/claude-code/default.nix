@@ -46,8 +46,7 @@ in
         };
       }
       (lib.mkIf useCPA {
-        # CPA speaks the Anthropic Messages API at its root, so Claude Code needs no
-        # `/v1` suffix. `ANTHROPIC_BASE_URL` alone does not replace the subscription
+        # Dynamically retrieve the api key, note this is different than the CLAUDE_CODE_OAUTH_TOKEN
         apiKeyHelper = "cat ${config.sops.secrets.cpa_token.path}";
         env = rec {
           ANTHROPIC_BASE_URL = "http://127.0.0.1:8317";
@@ -55,13 +54,13 @@ in
           ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek/deepseek-v4.1-flash";
           ANTHROPIC_DEFAULT_HAIKU_MODEL = "deepseek/deepseek-v4.1-flash";
           CLAUDE_CODE_MAX_OUTPUT_TOKENS = "128000"; # Unknown-model max output default is 32000
-          CLAUDE_CODE_AUTO_MODE_MODEL = ANTHROPIC_DEFAULT_SONNET_MODEL;
           # CPA does not pass auto mode's server-side classifier review through (the
           # `safeguards` body field and the `safeguard_results` reply), so every checked
           # action came back `server_no_result` and stalled on a manual prompt. Turning
           # the server review off makes CC send its own classifier request instead; that
           # request goes through CPA like any other and resolves to the Sonnet alias.
           CLAUDE_CODE_AUTO_MODE_SERVER = "0";
+          CLAUDE_CODE_AUTO_MODE_MODEL = ANTHROPIC_DEFAULT_SONNET_MODEL;
         };
       })
     ];

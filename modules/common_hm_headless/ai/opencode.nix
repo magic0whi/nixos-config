@@ -2,7 +2,6 @@
   agent-skills,
   config,
   const,
-  lib,
   mySecrets,
   osConfig,
   xdgRel,
