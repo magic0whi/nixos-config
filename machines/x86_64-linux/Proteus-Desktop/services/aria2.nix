@@ -1,3 +1,4 @@
+# NOTE: Port 6800 is no longer exposed, use `:443` directly in AriaNg
 {
   mySecrets,
   config,
