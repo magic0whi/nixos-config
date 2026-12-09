@@ -21,6 +21,7 @@ let
         "api-siri-prod.apple.com"
         "opencode.ai"
       ];
+      domain_suffix = [ "commandcode.ai" ];
     }
     {
       rule_set = [

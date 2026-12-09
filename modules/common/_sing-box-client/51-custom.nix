@@ -29,6 +29,7 @@ let
         "shuzijumin.com"
         "tampermonkey.net" # TLS reset in CN
         "nsa.gov" # 403 CN IP
+        "dreamfree.spac"
 
         "braze-images.com" # Braze: in-app message image CDN
 
