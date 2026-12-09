@@ -18,6 +18,7 @@
       ];
       baseOverlays = with inputs; [
         helix.overlays.default
+        llm-agents.overlays.shared-nixpkgs
         # Take sing-box from a newer nixpkgs
         # (_: prev: { inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box; })
       ];

@@ -129,6 +129,13 @@
       # url = "path:/home/proteus/Proteus/Projects/OSS/nixos-secrets";
       flake = false;
     };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
   };
   outputs =
     inputs@{ meta-flake, flake-parts, ... }:
