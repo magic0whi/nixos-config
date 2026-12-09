@@ -13,7 +13,9 @@ let
   stateDir = config.xdg.stateHome + "/.cli-proxy-api";
 in
 {
-  options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway";
+  options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
+    default = true;
+  };
 
   config = lib.mkIf cfg.enable {
     home = {

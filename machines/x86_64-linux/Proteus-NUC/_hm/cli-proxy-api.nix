@@ -1,3 +1,0 @@
-{
-  services.cliProxyAPI.enable = true;
-}
