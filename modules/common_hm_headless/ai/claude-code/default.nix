@@ -53,7 +53,9 @@ in
           ANTHROPIC_DEFAULT_OPUS_MODEL = "MiniMaxAI/MiniMax-M3";
           ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek/deepseek-v4.1-flash";
           ANTHROPIC_DEFAULT_HAIKU_MODEL = "deepseek/deepseek-v4.1-flash";
-          CLAUDE_CODE_MAX_OUTPUT_TOKENS = "128000"; # Unknown-model max output default is 32000
+          CLAUDE_CODE_MAX_CONTEXT_TOKENS = "1048576";
+          CLAUDE_CODE_MAX_OUTPUT_TOKENS = "128000";
+          # Unknown-model max output default is 32000
           # CPA does not pass auto mode's server-side classifier review through (the
           # `safeguards` body field and the `safeguard_results` reply), so every checked
           # action came back `server_no_result` and stalled on a manual prompt. Turning
