@@ -21,7 +21,7 @@ let
 
   caBundle =
     if pkgs.stdenv.hostPlatform.isDarwin then
-      pkgs.concatText "ca-bundle-proteus.crt" config.security.pki.certificateFiles
+      pkgs.concatText "ca-bundle-proteus.crt" osConfig.security.pki.certificateFiles
     else
       osConfig.security.pki.caBundle;
 in
