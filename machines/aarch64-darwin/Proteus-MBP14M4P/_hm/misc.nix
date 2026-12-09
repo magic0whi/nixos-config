@@ -9,37 +9,46 @@
   ## BEGIN llama-server.nix
   sops.secrets.llama-server_api_token.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
 
-  # Unified memory caps at an 8B Q4 (~5 GB) as the always-on default; a 14B Q4
-  # needs ~9 GB and is a deliberate swap, not a second service.
+  # Tuned for 24 GB M4 Pro at GPT-OSS 20B's full native 128K context (OpenCode):
+  # ~11.3 GiB weights (native MXFP4 MoE, 3.6B active) + 3.0 GiB f16 KV (12 full-attn
+  # layers; other 12 are 128-tok SWA) + ~0.6 GiB scratch ≈ 14.9 GiB Metal.
   launchd.agents.llama-server = {
     enable = true;
     config = {
       ProgramArguments = lib.singleton (
         toString (
           pkgs.writeShellScript "llama-server" ''
-            set -eu
-            # -a = API model name; -ngl 99 = all layers on Metal; -c 8192 = context;
-            # -fa on = flash attention; --cache-type-k/v q8_0 = half-size KV cache;
-            # --jinja = use the GGUF chat template; --reasoning off = no Qwen3 thinking.
-            exec ${pkgs.llama-cpp}/bin/llama-server \
+            set -euo pipefail
+            args=(
               -m ${
-                # 5.03 GB Q4_K_M. Mirror first (direct HF is ~1 MB/s here), HF as fallback.
-                # sha256: d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785
+                # 12.11 GB native MXFP4 (official ggml-org conversion).
+                # Mirror first (direct HF is ~1 MB/s here), HF as fallback.
+                # sha256: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
                 pkgs.fetchurl {
-                  name = "Qwen3-8B-Q4_K_M.gguf";
+                  name = "gpt-oss-20b-MXFP4.gguf";
                   urls = [
-                    "https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf"
-                    "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf"
+                    "https://hf-mirror.com/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf"
+                    "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf"
                   ];
-                  hash = "sha256-2YzcvQPhfOR2gUNbUVDjTBQX9QtcABndVg5IgsV0V4U=";
+                  hash = "sha256-J81sQyx2csuBKpL2Ec87p7vDWSgmK7HhJT/07mrjWQE=";
                 }
-              } \
-              -a qwen3-8b \
-              --host 0.0.0.0 --port 8080 \
-              --api-key-file ${config.sops.secrets.llama-server_api_token.path} \
-              -ngl 99 -c 8192 -fa on \
-              --cache-type-k q8_0 --cache-type-v q8_0 \
-              --jinja --reasoning off
+              }
+              -a gpt-oss-20b # API model alias (/v1/models, matched by opencode.nix)
+              --host 0.0.0.0 --port 8080 # listen on localhost + EasyTier
+              --api-key-file ${config.sops.secrets.llama-server_api_token.path} # bearer token from sops
+              -ngl 99 # offload all 24 MoE layers to Metal GPU
+              -c 131072 # full native 128K context (3.0 GiB KV at unquantized f16)
+              -np 1 # single slot so full context stays contiguous
+              -fa on # flash attention (required for gpt-oss attention sinks + speed)
+              -b 2048 -ub 1024 # balanced MoE prefill batch size for 24 GB unified RAM
+              --cache-ram 1024 # cap host-RAM prompt-cache snapshots at 1 GiB (default 8 GiB)
+              --jinja # Harmony multi-channel chat template (required for tool calls + analysis)
+              --reasoning on # keep analysis channel enabled (format=auto -> reasoning_content)
+              --chat-template-kwargs '{"reasoning_effort":"medium"}' # valid: low, medium, high
+              --temp 1.0 --top-p 1.0 --top-k 0 # OpenAI/ggml-org recommended sampling for gpt-oss
+              --sleep-idle-seconds 600 # unload weights + KV after 10 min idle, reload on next request
+            )
+            exec ${pkgs.llama-cpp}/bin/llama-server "''${args[@]}"
           ''
         )
       );

@@ -1,9 +1,15 @@
 {
   agent-skills,
+  config,
+  const,
+  mySecrets,
+  osConfig,
   xdgRel,
   ...
 }:
 {
+  sops.secrets.llama-server_api_token.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
+
   home.persistence."/persistent".directories = [
     "${xdgRel.configHome}/opencode"
     "${xdgRel.dataHome}/opencode"
@@ -25,5 +31,28 @@
     context = builtins.readFile (agent-skills + "/AGENTS.md");
     skills = agent-skills + "/skills";
     cli.debug.turn_tokens = "verbose";
+    settings.provider.llama-server = {
+      npm = "@ai-sdk/openai-compatible";
+      name = "llama-server";
+      options = {
+        baseURL =
+          if osConfig.networking.hostName == "Proteus-MBP14M4P" then
+            "http://127.0.0.1:8080/v1"
+          else
+            "http://${const.networking.allHostAddrs.Proteus-MBP14M4P.easytier.ipv4NoCidr}:8080/v1";
+        apiKey = "{file:${config.sops.secrets.llama-server_api_token.path}}";
+      };
+      models."gpt-oss-20b" = {
+        name = "GPT-OSS 20B (MXFP4)";
+        reasoning = true;
+        tool_call = true;
+        temperature = true;
+        interleaved.field = "reasoning_content";
+        limit = {
+          context = 131072;
+          output = 32768;
+        };
+      };
+    };
   };
 }
