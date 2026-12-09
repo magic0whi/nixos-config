@@ -1,10 +1,11 @@
 {
   agent-skills,
-  mySecrets,
   config,
   const,
   lib,
+  mySecrets,
   mypkg,
+  osConfig,
   pkgs,
   ...
 }:
@@ -14,8 +15,15 @@ let
     deepwiki = "https://mcp.deepwiki.com/mcp";
     exa = "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa";
     github = "https://api.githubcopilot.com/mcp";
+    hass = "https://hass.${const.domain}/api/mcp";
     super-productivity = "http://127.0.0.1:3876/mcp";
   };
+
+  caBundle =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      pkgs.concatText "ca-bundle-proteus.crt" config.security.pki.certificateFiles
+    else
+      osConfig.security.pki.caBundle;
 in
 {
   sops.secrets =
@@ -56,6 +64,9 @@ in
           pkgs.writeShellScript "mcp-proxy-bearer" ''
             set -euo pipefail
             # log-level: default `INFO`, transport: default SSE (legacy)
+
+            export SSL_CERT_FILE=${lib.escapeShellArg caBundle}
+
             exec ${lib.getExe pkgs.mcp-proxy} \
               --log-level WARNING \
               --transport streamablehttp \
