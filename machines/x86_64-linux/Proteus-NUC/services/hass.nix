@@ -66,6 +66,7 @@ in
       "default_config"
       "met" # Meteorologisk institute (Met.no)
       "homekit" # xiaomi_miot requires pyhap
+      "mcp_server"
     ];
     # Include custom components if specific devices are better supported by the
     # community 'xiaomi_miot' integration.
@@ -76,13 +77,19 @@ in
     ];
     config = {
       default_config = { }; # Implicitly enable `mobile_app`
-      homeassistant = {
-        name = "Proteus' Homo";
-        unit_system = "metric"; # or "us_customary"
-        latitude = "!secret latitude";
-        longitude = "!secret longitude";
-        time_zone = config.time.timeZone;
-      };
+      homeassistant =
+        let
+          url = "https://hass.${const.domain}";
+        in
+        {
+          name = "Proteus' Homo";
+          unit_system = "metric"; # or "us_customary"
+          latitude = "!secret latitude";
+          longitude = "!secret longitude";
+          time_zone = config.time.timeZone;
+          external_url = url;
+          internal_url = url;
+        };
       logger.default = "info";
       # https://wiki.nixos.org/wiki/Home_Assistant#Automations,_Scenes,_and_Scripts_from_the_UI
       "automation ui" = "!include automations.yaml";
