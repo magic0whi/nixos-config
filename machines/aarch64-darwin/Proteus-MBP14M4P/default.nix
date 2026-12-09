@@ -36,7 +36,8 @@ let
         mySecrets = nixos-secrets;
         omniwmLib = omniwm-nix.lib;
       };
-      modules = (with features.common; base ++ seat) ++ features.darwin;
+      modules =
+        (with features.common; base ++ seat) ++ features.darwin ++ map mylib.relToRoot [ "modules/services/traefik.nix" ];
       hmModules = (with features.hm.common; base ++ seat) ++ features.hm.darwin;
     }
   );

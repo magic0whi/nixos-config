@@ -3,6 +3,8 @@
   config,
   lib,
   const,
+  options,
+  pkgs,
   ...
 }:
 let
@@ -21,19 +23,25 @@ in
       forwardAuthServices = subs;
     };
 
-  networking.firewall = {
-    allowedTCPPorts = [
-      80
-      443
-    ];
-    allowedUDPPorts = [ 443 ]; # QUIC
+  networking = lib.optionalAttrs (options.networking ? firewall) {
+    firewall = {
+      allowedTCPPorts = [
+        80
+        443
+      ];
+      allowedUDPPorts = [ 443 ]; # QUIC
+    };
   };
-  sops.secrets."traefik_server.priv.pem" = {
-    sopsFile = mySecrets + "/www/proteus_server.priv.pem.sops";
-    format = "binary";
-    owner = config.systemd.services.traefik.serviceConfig.User;
-    restartUnits = [ "traefik.service" ];
-  };
+  sops.secrets."traefik_server.priv.pem" = lib.mkMerge [
+    {
+      sopsFile = mySecrets + "/www/proteus_server.priv.pem.sops";
+      format = "binary";
+    }
+    (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+      owner = config.systemd.services.traefik.serviceConfig.User;
+      restartUnits = [ "traefik.service" ];
+    })
+  ];
   services.traefik = {
     enable = true;
     # Static configuration handles entrypoints (ports) and global settings

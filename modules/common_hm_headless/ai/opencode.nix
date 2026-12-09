@@ -39,7 +39,7 @@
           if osConfig.networking.hostName == "Proteus-MBP14M4P" then
             "http://127.0.0.1:8080/v1"
           else
-            "http://${const.networking.allHostAddrs.Proteus-MBP14M4P.easytier.ipv4NoCidr}:8080/v1";
+            "https://llama.${const.domain}/v1";
         apiKey = "{file:${config.sops.secrets.llama-server_api_token.path}}";
       };
       models."gpt-oss-20b" = {

@@ -34,7 +34,7 @@
                 }
               }
               -a gpt-oss-20b # API model alias (/v1/models, matched by opencode.nix)
-              --host 0.0.0.0 --port 8080 # listen on localhost + EasyTier
+              --host 127.0.0.1 --port 8080 # loopback only; Traefik terminates TLS on :443
               --api-key-file ${config.sops.secrets.llama-server_api_token.path} # bearer token from sops
               -ngl 99 # offload all 24 MoE layers to Metal GPU
               -c 131072 # full native 128K context (3.0 GiB KV at unquantized f16)
