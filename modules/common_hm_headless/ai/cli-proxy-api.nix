@@ -45,18 +45,21 @@ in
         plugins = {
           enabled = true;
           dir = "${stateDir}/plugins";
-          configs.commandcode-bridge.enabled = true;
+          configs.commandcode-studio.enabled = true;
         };
         management.secret-key = config.sops.placeholder.cpa_management_password;
       };
     };
 
     # CPA only loads regular files from its plugin dir and silently skips
-    # symlinks, so copy the shared library instead of linking it.
-    home.activation.commandcode-bridge-plugin = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    # symlinks, so copy the shared library instead of linking it. Both
+    # plugins provide the `commandcode` provider, so drop every copy of the
+    # old bridge and any store-installed copy before installing this one.
+    home.activation.commandcode-studio-plugin = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       run mkdir -p "${stateDir}/plugins"
-      run rm -f "${stateDir}/plugins/commandcode-bridge.so"
-      run install -m755 ${mypkg.commandcode-bridge}/lib/commandcode-bridge.so "${stateDir}/plugins/commandcode-bridge.so"
+      run rm -f "${stateDir}/plugins/commandcode-studio"*.so
+      run rm -f "${stateDir}/plugins/"*/*/commandcode-studio*.so
+      run install -m755 ${mypkg.commandcode-studio}/lib/commandcode-studio.so "${stateDir}/plugins/commandcode-studio-v${mypkg.commandcode-studio.version}.so"
     '';
   };
 }
