@@ -97,6 +97,7 @@
           (with inputs; [ noctalia-greeter.nixosModules.default ])
           ++ map mylib.relToRoot [
             "${gui}/bluetooth.nix"
+            "${gui}/chromium.nix"
             "${gui}/peripherals.nix"
             "${gui}/pipewire.nix"
             "${gui}/security.nix"

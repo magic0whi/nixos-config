@@ -13,7 +13,11 @@
     commandLineArgs = [
       "--ozone-platform-hint=auto"
       "--enable-wayland-ime" # Make it use text-input-v1, which works for kwin 5.27 and weston
+      "--enable-features=HappyEyeballsV3" # chrome://flags/#happy-eyeballs-v3
       # "--enable-features=Vulkan" # Enable hardware acceleration - vulkan api
     ];
+
+    # WARN: HM cannot manage google chrome policies/extension, Google Chrome only loads
+    # external extensions from system-managed directorie
   };
 }
