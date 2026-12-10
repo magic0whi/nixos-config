@@ -50,9 +50,10 @@ in
         apiKeyHelper = "cat ${config.sops.secrets.cpa_token.path}";
         env = rec {
           ANTHROPIC_BASE_URL = "http://127.0.0.1:8317";
+          ANTHROPIC_DEFAULT_FABLE_MODEL = "gemini-4-carbon";
           ANTHROPIC_DEFAULT_OPUS_MODEL = "MiniMaxAI/MiniMax-M3";
           ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek/deepseek-v4.1-flash";
-          ANTHROPIC_DEFAULT_HAIKU_MODEL = "deepseek/deepseek-v4.1-flash";
+          ANTHROPIC_DEFAULT_HAIKU_MODEL = "gemini-4-hydrogen";
           CLAUDE_CODE_MAX_CONTEXT_TOKENS = "1048576";
           CLAUDE_CODE_MAX_OUTPUT_TOKENS = "128000";
           # Unknown-model max output default is 32000

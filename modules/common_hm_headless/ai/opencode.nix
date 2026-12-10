@@ -32,9 +32,11 @@
     context = builtins.readFile (agent-skills + "/AGENTS.md");
     skills = agent-skills + "/skills";
     cli.debug.turn_tokens = "verbose";
-    # V2 `providers` (custom OpenAI-compatible) next to the legacy V1 `provider`
-    # block below; the schema accepts both, and `cpa_token` is the same client key
-    # the gateway itself is rendered with.
+    # V2 `providers` next to the legacy V1 `provider` block above; the schema
+    # accepts both, and `cpa_token` is the same client key the gateway itself is
+    # rendered with. CPA fronts a Command Code account, so point the catalog's
+    # `commandcode` provider at it and inherit its model list from models.dev
+    # instead of naming every CPA model here.
     settings = lib.mkMerge [
       {
         provider.llama-server = {
@@ -64,21 +66,9 @@
       {
         providers.cpa = {
           name = "CLIProxyAPI";
-          env = [ "CPA_API_KEY" ];
-          package = "@opencode/ai/providers/openai-compatible";
           settings = {
             baseURL = "http://127.0.0.1:8317/v1";
             apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
-          };
-          models = {
-            "deepseek-v4.1-flash" = {
-              name = "DeepSeek V4.1 Flash";
-              modelID = "deepseek/deepseek-v4.1-flash";
-            };
-            "minimax-m3" = {
-              name = "MiniMax M3";
-              modelID = "MiniMaxAI/MiniMax-M3";
-            };
           };
         };
       }
