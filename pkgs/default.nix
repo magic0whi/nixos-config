@@ -147,7 +147,7 @@
   paperless-rapidocr = pkgs.callPackage ./paperless-rapidocr { pythonPackages = pkgs.paperless-ngx.python.pkgs; };
   cpa-commandcode-studio = pkgs.callPackage ./cpa-commandcode-studio { };
   cpa-gemini-web2api = pkgs.callPackage ./cpa-gemini-web2api { };
-  opencode-go-oauth = pkgs.callPackage ./opencode-go-oauth { };
+  cpa-opencode-go-oauth = pkgs.callPackage ./cpa-opencode-go-oauth { };
 
   rge = pkgs.writeShellApplication {
     name = "rge";
