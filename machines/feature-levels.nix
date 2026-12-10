@@ -161,9 +161,11 @@
 
             "${gui}/agy.nix"
             "${gui}/anki.nix"
-            "${gui}/mpv.nix"
-            "${gui}/misc.nix"
+            "${gui}/chrome.nix"
+            "${gui}/firefox.nix"
             "${gui}/ghostty.nix"
+            "${gui}/misc.nix"
+            "${gui}/mpv.nix"
             "${gui}/packages.nix"
             "${gui}/pdf-reader.nix"
           ];
