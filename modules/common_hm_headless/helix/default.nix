@@ -28,6 +28,7 @@
           "cpp"
           "css"
           "csv"
+          "diff"
           "git-rebase"
           "gitcommit"
           "html"
