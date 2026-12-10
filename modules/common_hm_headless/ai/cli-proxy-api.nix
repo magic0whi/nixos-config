@@ -20,6 +20,15 @@ let
       run rm -f "${stateDir}/plugins/"*/*/${name}*.so
       run install -m755 ${so_path} "${stateDir}/plugins/${name}.so"
     '';
+
+  # Upstream installs the shared library under a Go OS/arch-specific subdir.
+  cpa-reductant-plugin =
+    let
+      inherit (pkgs.stdenv) hostPlatform;
+    in
+    "${pkgs.cpa-reductant}/lib/cliproxyapi/plugins"
+    + "/${hostPlatform.go.GOOS}/${hostPlatform.go.GOARCH}"
+    + "/cpa-reductant${hostPlatform.extensions.sharedLibrary}";
 in
 {
   options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
@@ -63,6 +72,10 @@ in
               enabled = true;
               data_dir = "${stateDir}/gemini-web2api";
             };
+            cpa-reductant = {
+              enabled = true;
+              model.enabled = true;
+            };
           };
         };
         management.secret-key = config.sops.placeholder.cpa_management_password;
@@ -82,5 +95,7 @@ in
     home.activation.cpa-gemini-web2api-plugin = mk_activation_script "gemini-web2api" (
       mypkg.cpa-gemini-web2api + "/lib/gemini-web2api.so"
     );
+
+    home.activation.cpa-reductant-plugin = mk_activation_script "cpa-reductant" cpa-reductant-plugin;
   };
 }
