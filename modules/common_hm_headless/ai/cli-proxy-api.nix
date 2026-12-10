@@ -99,8 +99,8 @@ in
 
     home.activation.cpa-reductant-plugin = mk_activation_script "cpa-reductant" cpa-reductant-plugin;
 
-    home.activation.opencode-go-oauth-plugin = mk_activation_script "opencode-go-oauth" (
-      mypkg.opencode-go-oauth + "/lib/opencode-go-oauth.so"
+    home.activation.cpa-opencode-go-oauth-plugin = mk_activation_script "opencode-go-oauth" (
+      mypkg.cpa-opencode-go-oauth + "/lib/opencode-go-oauth.so"
     );
   };
 }
