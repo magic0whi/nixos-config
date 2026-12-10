@@ -100,13 +100,6 @@
     config.common.default = [ "gtk" ]; # Use xdg-desktop-portal-gtk for every portal interface
   };
   ## END xdg.nix
-  ## BEGIN security.nix
-  # Security with gnome-kering
-  services.gnome.gnome-keyring.enable = lib.mkDefault true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-  # Secret portal is handled by gnome-keyring
-  xdg.portal.config.common."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-  ## END security.nix
   ## BEGIN misc.nix
   programs.dconf.enable = true;
   # Persist app state (virt-manager, blueman, ...)

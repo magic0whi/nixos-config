@@ -1,6 +1,7 @@
 {
   config,
   const,
+  lib,
   mylib,
   pkgs,
   ...
@@ -19,4 +20,10 @@
   # shipped by home-manager is invisible, which breaks KeePassXC's Quick Unlock ("Polkit authorisation failed").
   # Installing KeePassXC via environment.systemPackages fixes this.
   environment.systemPackages = [ pkgs.keepassxc ]; # Offline password manager, provides both CLI and GUI
+
+  services.gnome.gnome-keyring.enable = lib.mkDefault true;
+  programs.seahorse.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+  # Secret portal is handled by gnome-keyring
+  xdg.portal.config.common."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
 }
