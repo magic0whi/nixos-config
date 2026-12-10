@@ -54,11 +54,13 @@
         # The substituter will be appended to the default substituters when fetching packages.
         extra-substituters = [
           const.nixCache.url
+          "https://cache.numtide.com"
           "https://hyprland.cachix.org"
           "https://noctalia.cachix.org"
         ];
         extra-trusted-public-keys = [
           const.nixCache.publicKey
+          "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
         ];
