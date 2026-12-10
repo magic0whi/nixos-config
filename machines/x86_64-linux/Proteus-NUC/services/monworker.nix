@@ -48,7 +48,7 @@ in
           "monworker-igpu"
         ]
       )
-      (path: {
+      (_: {
         d = {
           user = const.username;
           group = "storage";
