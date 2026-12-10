@@ -34,9 +34,7 @@
     cli.debug.turn_tokens = "verbose";
     # V2 `providers` next to the legacy V1 `provider` block above; the schema
     # accepts both, and `cpa_token` is the same client key the gateway itself is
-    # rendered with. CPA fronts a Command Code account, so point the catalog's
-    # `commandcode` provider at it and inherit its model list from models.dev
-    # instead of naming every CPA model here.
+    # rendered with.
     settings = lib.mkMerge [
       {
         provider.llama-server = {
@@ -64,7 +62,20 @@
         };
       }
       {
-        providers.cpa = {
+        # CPA fronts a Command Code account, so key the provider by
+        # the catalog ID `commandcode`: OpenCode then inherits its model list from
+        # models.dev instead of naming every CPA model here.
+        providers.commandcode = {
+          name = "CLIProxyAPI";
+          settings = {
+            baseURL = "http://127.0.0.1:8317/v1";
+            apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
+          };
+        };
+        # CPA aggregates several upstreams and reports each model's
+        # `owned_by` in `/v1/models`; OpenCode only inherits a catalog for
+        # providers keyed by that catalog's ID.
+        providers.opencode-go = {
           name = "CLIProxyAPI";
           settings = {
             baseURL = "http://127.0.0.1:8317/v1";
