@@ -10,7 +10,16 @@
 }:
 let
   cfg = config.services.cliProxyAPI;
-  stateDir = config.xdg.stateHome + "/.cli-proxy-api";
+  stateDir = config.xdg.stateHome + "/cli-proxy-api";
+
+  mk_activation_script =
+    name: so_path:
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      run mkdir -p "${stateDir}/plugins"
+      run rm -f "${stateDir}/plugins/${name}"*.so
+      run rm -f "${stateDir}/plugins/"*/*/${name}*.so
+      run install -m755 ${so_path} "${stateDir}/plugins/${name}.so"
+    '';
 in
 {
   options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
@@ -45,7 +54,16 @@ in
         plugins = {
           enabled = true;
           dir = "${stateDir}/plugins";
-          configs.commandcode-studio.enabled = true;
+          configs = {
+            commandcode-studio.enabled = true;
+            # Keep the plugin state inside the already-persisted CLIProxyAPI
+            # directory; its account credentials are still synced to
+            # `~/.cli-proxy-api/gemini-web2api-*.json`.
+            gemini-web2api = {
+              enabled = true;
+              data_dir = "${stateDir}/gemini-web2api";
+            };
+          };
         };
         management.secret-key = config.sops.placeholder.cpa_management_password;
       };
@@ -55,11 +73,14 @@ in
     # symlinks, so copy the shared library instead of linking it. Both
     # plugins provide the `commandcode` provider, so drop every copy of the
     # old bridge and any store-installed copy before installing this one.
-    home.activation.commandcode-studio-plugin = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      run mkdir -p "${stateDir}/plugins"
-      run rm -f "${stateDir}/plugins/commandcode-studio"*.so
-      run rm -f "${stateDir}/plugins/"*/*/commandcode-studio*.so
-      run install -m755 ${mypkg.commandcode-studio}/lib/commandcode-studio.so "${stateDir}/plugins/commandcode-studio-v${mypkg.commandcode-studio.version}.so"
-    '';
+    home.activation.cpa-commandcode-studio-plugin = mk_activation_script "commandcode-studio" (
+      mypkg.cpa-commandcode-studio + "/lib/commandcode-studio.so"
+    );
+
+    # The release was installed by hand first; replace it with the store copy.
+    # Keep the plain filename so CPA derives the `gemini-web2api` plugin ID.
+    home.activation.cpa-gemini-web2api-plugin = mk_activation_script "gemini-web2api" (
+      mypkg.cpa-gemini-web2api + "/lib/gemini-web2api.so"
+    );
   };
 }
