@@ -76,6 +76,7 @@ in
               enabled = true;
               model.enabled = true;
             };
+            opencode-go-oauth.enabled = true;
           };
         };
         management.secret-key = config.sops.placeholder.cpa_management_password;
@@ -97,5 +98,9 @@ in
     );
 
     home.activation.cpa-reductant-plugin = mk_activation_script "cpa-reductant" cpa-reductant-plugin;
+
+    home.activation.opencode-go-oauth-plugin = mk_activation_script "opencode-go-oauth" (
+      mypkg.opencode-go-oauth + "/lib/opencode-go-oauth.so"
+    );
   };
 }
