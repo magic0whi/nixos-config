@@ -1,5 +1,4 @@
 {
-  deploy-rs,
   lib,
   mypkg,
   pkgs,
@@ -35,6 +34,7 @@
 
       just # A command runner like make, but simpler
 
+      deploy-rs.deploy-rs
       # Misc
       # cowsay
       # gnumake
@@ -93,12 +93,6 @@
         nix-output-monitor # Command `nom`, works just like `nix` with more fancy output
         nix-tree # A TUI to visualize the dependency graph of a nix derivation, ref: https://github.com/utdemir/nix-tree
       ]
-    )
-    ++ (
-      if pkgs.stdenv.hostPlatform.isRiscV64 then
-        [ pkgs.deploy-rs ]
-      else
-        [ deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.deploy-rs ]
     )
     ++ (with mypkg; [
       flatten-symlinks # Replace symlinks to from `/nix/store` to editable files for debugging

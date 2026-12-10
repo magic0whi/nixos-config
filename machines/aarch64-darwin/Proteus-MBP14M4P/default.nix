@@ -7,7 +7,6 @@
   mypkg,
 
   agent-skills,
-  deploy-rs,
   nix-darwin,
   nixos-secrets,
   nixvim,
@@ -30,7 +29,6 @@ let
       specialArgs = {
         inherit
           agent-skills
-          deploy-rs
           nixvim
           ;
         mySecrets = nixos-secrets;
