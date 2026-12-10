@@ -7,7 +7,6 @@
 
   NixVirt,
   agent-skills,
-  deploy-rs,
   i915-sriov-dkms,
   nixos-secrets,
   nixpkgs,
@@ -38,7 +37,6 @@ let
         inherit
           NixVirt
           agent-skills
-          deploy-rs
           nixvim
           ;
         mySecrets = nixos-secrets;

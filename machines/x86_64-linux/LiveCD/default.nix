@@ -4,7 +4,6 @@
   const,
   features,
 
-  deploy-rs,
   impermanence,
   nixos-secrets,
   nixpkgs,
@@ -23,7 +22,6 @@ let
         ;
       machinePath = ./.;
       specialArgs = {
-        inherit deploy-rs;
         mySecrets = nixos-secrets;
       };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
