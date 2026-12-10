@@ -145,8 +145,8 @@
 
   paperless-mcp = pkgs.callPackage ./paperless-mcp { };
   paperless-rapidocr = pkgs.callPackage ./paperless-rapidocr { pythonPackages = pkgs.paperless-ngx.python.pkgs; };
-  cpa-commandcode-studio = pkgs.callPackage ./commandcode-studio { };
-  cpa-gemini-web2api = pkgs.callPackage ./gemini-web2api { };
+  cpa-commandcode-studio = pkgs.callPackage ./cpa-commandcode-studio { };
+  cpa-gemini-web2api = pkgs.callPackage ./cpa-gemini-web2api { };
 
   rge = pkgs.writeShellApplication {
     name = "rge";
