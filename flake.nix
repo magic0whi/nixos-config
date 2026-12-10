@@ -136,6 +136,14 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    # Pinned as of 2026-12-10
+    cpa-reductant = {
+      url = "github:Moraxyc/cpa-reductant/v0.1.10";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
   };
   outputs =
     inputs@{ meta-flake, flake-parts, ... }:

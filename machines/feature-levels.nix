@@ -20,8 +20,11 @@
         helix.overlays.default
         llm-agents.overlays.shared-nixpkgs
         deploy-rs.overlays.default
-        # Take sing-box from a newer nixpkgs
-        # (_: prev: { inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box; })
+        (_final: prev: {
+          inherit (cpa-reductant.packages.${prev.stdenv.hostPlatform.system}) cpa-reductant;
+          # Take sing-box from a newer nixpkgs
+          # inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box;
+        })
       ];
       seat = map mylib.relToRoot [
         "${common}/fonts.nix"
