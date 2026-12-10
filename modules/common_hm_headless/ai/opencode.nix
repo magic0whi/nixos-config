@@ -62,26 +62,26 @@
         };
       }
       {
-        # CPA fronts a Command Code account, so key the provider by
-        # the catalog ID `commandcode`: OpenCode then inherits its model list from
-        # models.dev instead of naming every CPA model here.
-        providers.commandcode = {
-          name = "CLIProxyAPI";
-          settings = {
-            baseURL = "http://127.0.0.1:8317/v1";
-            apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
+        # Key each CPA provider by its models.dev catalog ID so OpenCode
+        # inherits that catalog's models
+        providers =
+          let
+            shared_cfg = {
+              name = "CLIProxyAPI";
+              settings = {
+                baseURL = "http://127.0.0.1:8317/v1";
+                apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
+              };
+            };
+          in
+          {
+            commandcode = shared_cfg;
+            # CPA aggregates upstream catalogs (see `owned_by` in /v1/models):
+            # match the catalog ID to inherit models.
+            # NOTE: Console credentials override `apiKey` if signed in,
+            # run `opencode auth logout` to logout
+            opencode-go = shared_cfg;
           };
-        };
-        # CPA aggregates several upstreams and reports each model's
-        # `owned_by` in `/v1/models`; OpenCode only inherits a catalog for
-        # providers keyed by that catalog's ID.
-        providers.opencode-go = {
-          name = "CLIProxyAPI";
-          settings = {
-            baseURL = "http://127.0.0.1:8317/v1";
-            apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
-          };
-        };
       }
     ];
   };
