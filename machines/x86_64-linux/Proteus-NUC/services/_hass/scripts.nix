@@ -56,19 +56,17 @@ lib: {
       };
     sequence = [
       {
-        variables.kelvin = builtins.concatStringsSep " " [
+        variables.kelvin = lib.concatStrings [
           # Delimiters in Jinja:
           # {% ... %} statements/tags (`set`, `if` `for`, `macro`, ...). They execute but produce no output
           # {{ ... }} expressions, The value is rendered into the output
           # {# ... #} comments
           #
-          # float() fallback to 0 if input are None or other invalid values
-          "{% set elev = state_attr('sun.sun', 'elevation') | float() %}"
-          "{% set night_elev = -6 %}" # End of civil twilight
-          "{% set day_elev = 10 %}" # Sun comfortably above the horizon
-          "{% set sun_pct = clamp(((elev - night_elev) / (day_elev - night_elev)), 0, 1) %}"
-          # `round([precision])` -> float, default precision 0
-          "{{ (warm_kelvin + sun_pct * (cool_kelvin - warm_kelvin)) | round | int }}"
+          # float(0) fallback to 0 if input are None or other invalid values
+          "{% set elev = state_attr('sun.sun', 'elevation') | float(0) %}"
+          # -6 is end of civil twilight; 10 is sun comfortably above the horizon
+          # `round([precision])` -> float, default precision 0 and return int type
+          "{{ remap(elev, -6, 10, warm_kelvin, cool_kelvin, edges='clamp') | round }}"
         ];
       }
       {
