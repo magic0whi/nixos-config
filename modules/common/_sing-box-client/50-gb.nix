@@ -99,6 +99,8 @@ let
         "instantbankpay.co" # TrueLayer Instant Bank Pay gateway
         "truelayer.com"
         "yapily.com"
+
+        "loqbox.com"
       ];
     }
     { rule_set = [ "geosite-squareup" ]; }
