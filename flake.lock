@@ -24,11 +24,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796731335,
-        "narHash": "sha256-0gIu+cPKYCpVFHp/Qbxni03yjYESCUzvpNJqzv9OxDs=",
+        "lastModified": 1796883971,
+        "narHash": "sha256-oKAKuYvhhfXJzfMJ7VTtkIwddLI4nGFPb4gpFFDtyAM=",
         "ref": "refs/heads/main",
-        "rev": "1eebfc794790555419efebb167aa1bd7bcef7b1c",
-        "revCount": 1557,
+        "rev": "dbccbbfd1fc13c5684818d7f2f131b34b6625c41",
+        "revCount": 1558,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/agent-skills"
       },
@@ -625,11 +625,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796877266,
-        "narHash": "sha256-CctcTNqiSROY3PnHUJSZlgeAJ9YJ9VhnFww+DHSWA1s=",
+        "lastModified": 1796983103,
+        "narHash": "sha256-TruNNTKBcEvTWg+K3tO7LJzJJ7etRgrTeDkj2I9UzGQ=",
         "ref": "refs/heads/main",
-        "rev": "34b8e9d5f537d6cb9939f508d9810d0ac36a7095",
-        "revCount": 244,
+        "rev": "85f2c7857dd8c3195da38f3720f617dc4968113b",
+        "revCount": 246,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       },

@@ -44,6 +44,7 @@ in
         cpa_token = { inherit sopsFile; };
         cpa_management_password = { inherit sopsFile; };
         cpa_nvidia_token = { inherit sopsFile; };
+        cpa_amd_token = { inherit sopsFile; };
       };
 
     # https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.18/config.example.yaml
