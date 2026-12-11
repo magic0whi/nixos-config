@@ -30,6 +30,7 @@ let
         "tampermonkey.net" # TLS reset in CN
         "nsa.gov" # 403 CN IP
         "dreamfree.spac"
+        "priceai.cc"
 
         "braze-images.com" # Braze: in-app message image CDN
 
