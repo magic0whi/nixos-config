@@ -27,23 +27,7 @@ in
       DontCheckDefaultBrowser = true;
       OfferToSaveLogins = false;
       ExtensionSettings = lib.attrsets.listToAttrs (
-        lib.mapAttrsToList (slug: ids: mkAddon slug ids.firefox) const.browser_exts
-        ++ [
-          (mkAddon "clearurls" "{74145f27-f039-47ce-a470-a662b129930a}") # ClearURLs
-          (mkAddon "search-by-image" "{2e5ff8c8-32fe-46d0-9fc8-6b8986621f3c}") # Search by Image
-          # Only in the previous TODO list, not installed yet
-          (mkAddon "darkreader" "addon@darkreader.org") # darkreader (not installed)
-          (mkAddon "decentraleyes" "jid1-BoFifL9Vbdl2zQ@jetpack") # decentraleyes (not installed)
-          (mkAddon "i-dont-care-about-cookies" "jid1-KKzOGWgsW3Ao4Q@jetpack") # i-dont-care-about-cookies (not installed)
-          # Previously disabled in the live profile
-          (mkAddon "languagetool" "languagetool-webextension@languagetool.org") # AI Grammar Checker & Paraphraser – LanguageTool
-          (mkAddon "augmented-steam" "{1be309c5-3e4f-4b99-927d-bb500eb4fa88}") # Augmented Steam
-          (mkAddon "cookies-txt" "{12cf650b-1822-40aa-bff0-996df6948878}") # cookies.txt
-          (mkAddon "foxyproxy-standard" "foxyproxy@eric.h.jung") # FoxyProxy
-          (mkAddon "header-editor" "headereditor-amo@addon.firefoxcn.net") # Header Editor
-          (mkAddon "return-youtube-dislikes" "{762f9885-5a13-4abd-9c77-433dcd38b8fd}") # Return YouTube Dislike
-          (mkAddon "steam-database" "firefox-extension@steamdb.info") # SteamDB
-        ]
+        lib.mapAttrsToList (slug: id: mkAddon slug id) const.browser_exts.firefox
       );
     };
 
