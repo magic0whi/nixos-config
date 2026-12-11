@@ -212,7 +212,7 @@ lib: [
         "light.yeelink_mbulb3_39ee_light_2" # Light 3
         "light.yeelink_mbulb3_1bbe_light" # Light 4
         "light.yeelink_mbulb3_98cf_light" # Light 5
-        "light.yeelink_mbulb3_a167_light" # Light 6
+        "light.yeelink_mbulb3_4eed_light" # Light 6
         "light.yeelink_mbulb3_4176_light" # Light 7
         "light.yeelink_mbulb3_8d5b_light" # Light 8
         "light.yeelink_mbulb3_a167_light" # Light 9
