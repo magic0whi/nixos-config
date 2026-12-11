@@ -15,7 +15,7 @@ let
 
   mk_activation_script =
     name: so_path:
-    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" ] ''
       run mkdir -p "${stateDir}/plugins"
       run rm -f "${stateDir}/plugins/${name}"*.so
       run rm -f "${stateDir}/plugins/"*/*/${name}*.so
@@ -113,10 +113,30 @@ in
               ];
               model.enabled = true;
             };
-            opencode-go-oauth.enabled = true;
           };
         };
       };
+    };
+
+    # HM's sops module has no `restartUnits`, so restart via sd-switch when the
+    # rendered template changes. Ordering after sops-nix ensures the config
+    # exists before the first start.
+    systemd.user.services.cli-proxy-api = {
+      Unit = {
+        Description = "CLIProxyAPI gateway";
+        After = [ "sops-nix.service" ];
+        # TODO: find other services that should auto restart
+        X-Restart-Triggers = [
+          config.sops.templates."cli-proxy-api-config.yaml".file
+          mypkg.cpa-commandcode-studio
+          mypkg.cpa-gemini-web2api
+          pkgs.cpa-reductant
+        ];
+      };
+      Service.ExecStart = "${lib.getExe pkgs.llm-agents.cli-proxy-api} --config ${
+        config.sops.templates."cli-proxy-api-config.yaml".path
+      }";
+      Install.WantedBy = [ "default.target" ];
     };
 
     # NOTE: CPA only loads regular files from its plugin dir and silently skips
