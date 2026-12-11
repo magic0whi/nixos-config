@@ -43,20 +43,6 @@ in
       ln -sf $CREDENTIALS_DIRECTORY/hass_secrets.yaml ${config.services.home-assistant.configDir}/secrets.yaml
     '';
   };
-  # HA falls into recovery mode (which skips custom components like auth_oidc) if they're missing on the first run
-  systemd.tmpfiles.settings."10-home-assistant-ui-includes" =
-    let
-      inherit (config.services.home-assistant) configDir;
-      f = {
-        mode = "0644";
-        user = "hass";
-        group = "hass";
-      };
-    in
-    {
-      "${configDir}/automations.yaml" = { inherit f; };
-      "${configDir}/scripts.yaml" = { inherit f; };
-    };
   hardware.bluetooth.enable = true;
   services.home-assistant = {
     enable = true;
@@ -91,9 +77,8 @@ in
           internal_url = url;
         };
       logger.default = "info";
-      # https://wiki.nixos.org/wiki/Home_Assistant#Automations,_Scenes,_and_Scripts_from_the_UI
-      "automation ui" = "!include automations.yaml";
-      "script ui" = "!include scripts.yaml";
+      automation = import ./_hass/automations.nix lib;
+      script = import ./_hass/scripts.nix lib;
       sensor = lib.singleton {
         platform = "filter";
         name = "NUC CPU Package Temp Smoothed";
