@@ -20,16 +20,7 @@
       "ie={inputEncoding}"
     ];
 
-    extensions = lib.mapAttrsToList (_: ids: ids.chrome) const.browser_exts ++ [
-      "kadocklfjjaaekpjhmpbkbjkhloacing" # WebGPU Fingerprint Defender
-      "niphfcamineobpiggefmngniahlpipah" # ClientRects Fingerprint Defender
-
-      "kpbnombpnpcffllnianjibmpadjolanh" # ACG Helper
-      "mpkodccbngfoacfalldjimigbofkhgjn" # Aria2 Explorer
-      "cclelndahbckbenkjhflpdbgdldlbecc" # Get cookies.txt LOCALLY
-      "iidnbdjijdkbmajdffnidomddglmieko" # Quillbot
-    ];
-
+    extensions = const.browser_exts.chrome;
     extraOpts = {
       DefaultSearchProviderName = "Google";
       DefaultSearchProviderKeyword = "google.com";
