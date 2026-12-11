@@ -1,4 +1,4 @@
-{ lib, ... }: {
+{ lib, const, ... }: {
   # Home Manager cannot manage `google-chrome` policies or extensions on Linux;
   programs.chromium = {
     enable = true;
@@ -20,32 +20,14 @@
       "ie={inputEncoding}"
     ];
 
-    # Union of the Web Store extensions installed in the UK/CN/HK/US/DE profiles.
-    extensions = [
-      "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite
-      "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
-      "gfbliohnnapiefjpjlpjnehglfpaknnc" # Surfingkeys
-      "oboonakemofpalcgghocfoadofidjkkk" # KeePassXC-Browser
-      "pkehgijcmpdhfbdbbnkijodmdjhbjlgp" # Privacy Badger
-
-      "ihdobppgelceaoeojmhpmbnaljhhmhlc" # Spoof Geolocation
-      "kcabmhnajflfolhelachlflngdbfhboe" # Spoof Timezone
-
-      "fhkphphbadjkepgfljndicmgdlndmoke" # Font Fingerprint Defender
+    extensions = lib.mapAttrsToList (_: ids: ids.chrome) const.browser_exts ++ [
       "kadocklfjjaaekpjhmpbkbjkhloacing" # WebGPU Fingerprint Defender
-      "lanfdkkpgfjfdikkncbnojekcppdebfp" # Canvas Fingerprint Defender
       "niphfcamineobpiggefmngniahlpipah" # ClientRects Fingerprint Defender
-      "olnbjpaejebpnokblkepbphhembdicik" # WebGL Fingerprint Defender
-      "pcbjiidheaempljdefbdplebgdgpjcbe" # AudioContext Fingerprint Defender
 
       "kpbnombpnpcffllnianjibmpadjolanh" # ACG Helper
-      "jklfcpboamajpiikgkbjcnnnnooefbhh" # pakku
       "mpkodccbngfoacfalldjimigbofkhgjn" # Aria2 Explorer
       "cclelndahbckbenkjhflpdbgdldlbecc" # Get cookies.txt LOCALLY
-      "ecanpcehffngcegjmadlcijfolapggal" # IPvFoo
       "iidnbdjijdkbmajdffnidomddglmieko" # Quillbot
-      "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
-
     ];
 
     extraOpts = {
