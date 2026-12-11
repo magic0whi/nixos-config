@@ -77,6 +77,7 @@ in
           internal_url = url;
         };
       logger.default = "info";
+      # TIP: to test templates go https://hass.proteus.eu.org/config/tools/template
       automation = import ./_hass/automations.nix lib;
       script = import ./_hass/scripts.nix lib;
       sensor = lib.singleton {
