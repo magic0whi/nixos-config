@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  const,
   mylib,
   mypkg,
   config,
@@ -20,15 +21,6 @@ let
       run rm -f "${stateDir}/plugins/"*/*/${name}*.so
       run install -m755 ${so_path} "${stateDir}/plugins/${name}.so"
     '';
-
-  # Upstream installs the shared library under a Go OS/arch-specific subdir.
-  cpa-reductant-plugin =
-    let
-      inherit (pkgs.stdenv) hostPlatform;
-    in
-    "${pkgs.cpa-reductant}/lib/cliproxyapi/plugins"
-    + "/${hostPlatform.go.GOOS}/${hostPlatform.go.GOARCH}"
-    + "/cpa-reductant${hostPlatform.extensions.sharedLibrary}";
 in
 {
   options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
@@ -44,22 +36,58 @@ in
       packages = [ pkgs.llm-agents.cli-proxy-api ];
     };
 
-    sops.secrets = {
-      cpa_token.sopsFile = mySecrets + "/services/cli-proxy-api.sops.yaml";
-      cpa_management_password.sopsFile = mySecrets + "/services/cli-proxy-api.sops.yaml";
-    };
+    sops.secrets =
+      let
+        sopsFile = mySecrets + "/services/cli-proxy-api.sops.yaml";
+      in
+      {
+        cpa_token = { inherit sopsFile; };
+        cpa_management_password = { inherit sopsFile; };
+        cpa_nvidia_token = { inherit sopsFile; };
+      };
 
+    # https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.18/config.example.yaml
     sops.templates."cli-proxy-api-config.yaml" = {
       path = "${config.xdg.configHome}/cli-proxy-api/config.yaml";
       content = mylib.toYAML {
         config-version = 8;
         server = {
-          host = "127.0.0.1"; # Set "" will binds all interfaces
+          host = "127.0.0.1"; # Default "" will bind to all interfaces
           port = 8317;
           server-id = "c985d80e-a775-4ce4-8aef-ac3c1aa3d9ee";
         };
         oauth.auth-dir = stateDir; # where OAuth credentials are stored
         access.api-keys = [ config.sops.placeholder.cpa_token ];
+        management.secret-key = config.sops.placeholder.cpa_management_password;
+        api-keys.openai-compatibility = [
+          {
+            priority = 10;
+            name = "NVIDIA NIM";
+            base-url = "https://integrate.api.nvidia.com/v1";
+            keys = [ { api-key = config.sops.placeholder.cpa_nvidia_token; } ];
+            models = [
+              { name = "minimaxai/minimax-m3.1-flash"; }
+              { name = "moonshotai/kimi-k3.1-pro"; }
+              { name = "thinkingmachines/inkling-2-small"; }
+              { name = "z-ai/glm-5.3-flash"; }
+            ];
+          }
+          {
+            priority = 10;
+            name = "AMD AI";
+            base-url = "https://developer.amd.com.cn/radeon/api/v1";
+            keys = [ { api-key = config.sops.placeholder.cpa_amd_token; } ];
+            models = [
+              {
+                name = "DeepSeek-V4.1-Flash";
+                alias = "deepseek/deepseek-v4.1-flash";
+              }
+              { name = "GLM-5.3-Flash"; }
+              { name = "MiMo-V2.6-Flash"; }
+              { name = "Qwen4-35B-A3B"; }
+            ];
+          }
+        ];
         plugins = {
           enabled = true;
           dir = "${stateDir}/plugins";
@@ -74,33 +102,45 @@ in
             };
             cpa-reductant = {
               enabled = true;
+              allow = builtins.attrValues const.browser_exts.firefox ++ [
+                # Name
+                const.userFullName
+
+                # Keywords
+                "KeePassXC"
+                "HappyEyeballsV3"
+              ];
               model.enabled = true;
             };
             opencode-go-oauth.enabled = true;
           };
         };
-        management.secret-key = config.sops.placeholder.cpa_management_password;
       };
     };
 
-    # CPA only loads regular files from its plugin dir and silently skips
+    # NOTE: CPA only loads regular files from its plugin dir and silently skips
     # symlinks, so copy the shared library instead of linking it. Both
     # plugins provide the `commandcode` provider, so drop every copy of the
     # old bridge and any store-installed copy before installing this one.
-    home.activation.cpa-commandcode-studio-plugin = mk_activation_script "commandcode-studio" (
-      mypkg.cpa-commandcode-studio + "/lib/commandcode-studio.so"
-    );
-
-    # The release was installed by hand first; replace it with the store copy.
-    # Keep the plain filename so CPA derives the `gemini-web2api` plugin ID.
-    home.activation.cpa-gemini-web2api-plugin = mk_activation_script "gemini-web2api" (
-      mypkg.cpa-gemini-web2api + "/lib/gemini-web2api.so"
-    );
-
-    home.activation.cpa-reductant-plugin = mk_activation_script "cpa-reductant" cpa-reductant-plugin;
-
-    home.activation.cpa-opencode-go-oauth-plugin = mk_activation_script "opencode-go-oauth" (
-      mypkg.cpa-opencode-go-oauth + "/lib/opencode-go-oauth.so"
-    );
+    home.activation = {
+      cpa-plug-commandcode-studio = mk_activation_script "commandcode-studio" (
+        mypkg.cpa-commandcode-studio + "/lib/commandcode-studio.so"
+      );
+      # The release was installed by hand first; replace it with the store copy.
+      # Keep the plain filename so CPA derives the `gemini-web2api` plugin ID.
+      cpa-plug-gemini-web2api = mk_activation_script "gemini-web2api" (mypkg.cpa-gemini-web2api + "/lib/gemini-web2api.so");
+      # Upstream installs the shared library under a Go OS/arch-specific subdir.
+      cpa-plug-reductant =
+        let
+          inherit (pkgs.stdenv) hostPlatform;
+        in
+        mk_activation_script "cpa-reductant" (
+          "${pkgs.cpa-reductant}/lib/cliproxyapi/plugins/${hostPlatform.go.GOOS}/${hostPlatform.go.GOARCH}"
+          + "/cpa-reductant${hostPlatform.extensions.sharedLibrary}"
+        );
+      cpa-plug-opencode-go-oauth = mk_activation_script "opencode-go-oauth" (
+        mypkg.cpa-opencode-go-oauth + "/lib/opencode-go-oauth.so"
+      );
+    };
   };
 }
