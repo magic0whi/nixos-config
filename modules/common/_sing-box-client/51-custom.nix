@@ -40,6 +40,10 @@ let
 
         "cachix.org"
         "backpack.exchange" # TLS reset in CN
+
+        # Services that use AWS CDN (intermittent blocking)
+        "devin.ai"
+        "context7.com"
       ];
     }
     {
@@ -78,10 +82,7 @@ in
         (lib.mkOrder no_sniff_pri (
           mkSbRules out (
             lib.singleton {
-              rule_set = [
-                "asn-amazon-as16509"
-                "geoip-telegram"
-              ];
+              rule_set = [ "geoip-telegram" ];
             }
           )
         ))
@@ -92,10 +93,6 @@ in
         inherit (ruleSetCfg) urlPrefix defaultCfg;
       in
       map (rule_set: defaultCfg // rule_set) [
-        {
-          tag = "asn-amazon-as16509";
-          url = "${urlPrefix}/asn/AS16509.srs";
-        }
         {
           tag = "geoip-telegram";
           url = "${urlPrefix}/geo/geoip/telegram.srs";
