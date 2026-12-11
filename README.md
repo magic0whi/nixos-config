@@ -4,7 +4,10 @@ Personal NixOS and nix-darwin system configurations.
 
 ## Notice: Something that makes this nixos-config a little different
 
-- In order to make NS subdomain declaration molecular. I need a global option that shares across machines. e.g., for [`modules/vars/host-addrs.nix`](./modules/variables/host-addrs.nix), the implementation [`const/networking.nix`](./const/networking.nix) utilize `lib.evalModules` to merge all options `config.vars.hostAddrs.*` under `nixosConfigurations.*` (and `darwinConfigurations.*`)
+- In order to make NS subdomain declaration molecular. I need a global option that shares across machines. e.g., for
+  [`modules/vars/host-addrs.nix`](./modules/variables/host-addrs.nix), the implementation
+  [`const/networking.nix`](./const/networking.nix) utilize `lib.evalModules` to merge all options
+  `config.vars.hostAddrs.*` under `nixosConfigurations.*` (and `darwinConfigurations.*`)
 
 ## Installation
 
@@ -51,7 +54,8 @@ nix run nixpkgs#nixos-anywhere -- -f .#$Machine --phases reboot root@$IP
 systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 /dev/disk/by-partlabel/disk-main-root
 ```
 
-_If meet error when formatting, try `sgdisk --zap-all /dev/<disk>`; For luks wipe the fs header `sudo wipefs -a /dev/disk/by-partlabel/xxx`_
+_If meet error when formatting, try `sgdisk --zap-all /dev/<disk>`; For luks wipe the fs header
+`sudo wipefs -a /dev/disk/by-partlabel/xxx`_
 
 ## Tips
 
@@ -87,6 +91,37 @@ Or find the specific machine:
 ```bash
 nix-repl> (builtins.elemAt _DEBUG.nixos_systems.x86_64-linux._DEBUG.machines 1)._DEBUG.name
 "Proteus-NUC"
+```
+
+#### Home Manager topoSort
+
+Visualize the relationship on activation scripts:
+
+```bash
+nix eval --impure --raw --expr '
+let
+  flake = builtins.getFlake (toString ./.);
+  topoSort = flake.inputs.home-manager.lib.hm.dag.topoSort;
+  # DAG (directed acyclic graph)
+  dag = flake.outputs.nixosConfigurations.Proteus-NUC.config.home-manager.users.proteus.home.activation;
+  # Find all activation script before of a specific script
+  effective =
+    let
+      before_of = name: builtins.filter (m: builtins.elem name dag.${m}.after) (builtins.attrNames dag);
+    in
+    name: dag.${name}.after ++ before_of name;
+  sorted = (topoSort dag).result;
+  fmt =
+    i:
+    let
+      e = builtins.elemAt sorted i;
+      name = e.name;
+      deps = effective name;
+    in
+    "${toString (i + 1)}. ${name}  <-  ${if deps == [ ] then "(root)" else builtins.concatStringsSep ", " deps}";
+in
+builtins.concatStringsSep "\n" (builtins.genList fmt (builtins.length sorted))
+'
 ```
 
 ## References
