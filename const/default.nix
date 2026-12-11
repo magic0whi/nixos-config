@@ -143,38 +143,33 @@ rec {
   browser_exts =
     let
       exts = {
+        # Privacy
         audioctx-fingerprint-defender = {
-          firefox = "{ab0ae774-f22f-479b-9b1b-6aff11bf6f5c}";
           chrome = "pcbjiidheaempljdefbdplebgdgpjcbe";
+          firefox = "{ab0ae774-f22f-479b-9b1b-6aff11bf6f5c}";
         };
         canvas-fingerprint-defender = {
-          firefox = "{94249bf3-29a3-4bb5-aa30-013883e8f2f4}";
           chrome = "lanfdkkpgfjfdikkncbnojekcppdebfp";
-        };
-        enhancer-for-youtube = {
-          firefox = "enhancerforyoutube@maximerf.addons.mozilla.org";
-          chrome = "ponfpcnoihfmfllpaingbgckeeldkhle";
+          firefox = "{94249bf3-29a3-4bb5-aa30-013883e8f2f4}";
         };
         font-fingerprint-defender = {
-          firefox = "{96ef5869-e3ba-4d21-b86e-21b163096400}";
           chrome = "fhkphphbadjkepgfljndicmgdlndmoke";
+          firefox = "{96ef5869-e3ba-4d21-b86e-21b163096400}";
         };
-        ipvfoo = {
-          firefox = "ipvfoo@pmarks.net";
-          chrome = "ecanpcehffngcegjmadlcijfolapggal";
+        webgl-fingerprint-defender = {
+          firefox = "{2cf5dbed-78fe-4bd5-9524-38fdf837be98}";
+          chrome = "olnbjpaejebpnokblkepbphhembdicik";
         };
-        keepassxc-browser = {
-          firefox = "keepassxc-browser@keepassxc.org";
-          chrome = "oboonakemofpalcgghocfoadofidjkkk";
-        };
-        pakkujs = {
-          firefox = "{646d57f4-d65c-4f0d-8e80-5800b92cfdaa}";
-          chrome = "jklfcpboamajpiikgkbjcnnnnooefbhh";
-        };
+
         privacy-badger17 = {
           firefox = "jid1-MnnxcxisBPnSXQ@jetpack";
           chrome = "pkehgijcmpdhfbdbbnkijodmdjhbjlgp";
         };
+        ublock-origin = {
+          firefox = "uBlock0@raymondhill.net";
+          chrome = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+        };
+
         spoof-geolocation = {
           firefox = "{61173a74-ece7-4ef3-86a7-525538b78430}";
           chrome = "ihdobppgelceaoeojmhpmbnaljhhmhlc";
@@ -183,42 +178,84 @@ rec {
           firefox = "{55f61747-c3d3-4425-97f9-dfc19a0be23c}";
           chrome = "kcabmhnajflfolhelachlflngdbfhboe";
         };
+
+        i-dont-care-about-cookies = {
+          chrome = "fihnjjcciajhdojfnbdddfaoknhalnja";
+          firefox = "jid1-KKzOGWgsW3Ao4Q@jetpack";
+        };
+        decentraleyes = {
+          chrome = "ldpochfccmkkmhdbclfhpagapcfdljkj";
+          firefox = "jid1-BoFifL9Vbdl2zQ@jetpack";
+        };
+
+        # Enhancement
+        augmented-steam = {
+          chrome = "dnhpnfgdlenaccegplpojghhmaamnnfp";
+          firefox = "{1be309c5-3e4f-4b99-927d-bb500eb4fa88}";
+        };
+        enhancer-for-youtube = {
+          chrome = "ponfpcnoihfmfllpaingbgckeeldkhle";
+          firefox = "enhancerforyoutube@maximerf.addons.mozilla.org";
+        };
+        pakkujs = {
+          chrome = "jklfcpboamajpiikgkbjcnnnnooefbhh";
+          firefox = "{646d57f4-d65c-4f0d-8e80-5800b92cfdaa}";
+        };
+        return-youtube-dislikes = {
+          chrome = "gebbhagfogifgggkldgodflihgfeippi";
+          firefox = "{762f9885-5a13-4abd-9c77-433dcd38b8fd}";
+        };
+        steam-database = {
+          chrome = "kdbmhfkmnlmbkgbabkdealhhbfhlmmon";
+          firefox = "firefox-extension@steamdb.info";
+        };
+
+        # Tools
+        aria2-explorer = {
+          chrome = "mpkodccbngfoacfalldjimigbofkhgjn";
+          firefox = "nicong@aspect.dev";
+        };
+        ipvfoo = {
+          chrome = "ecanpcehffngcegjmadlcijfolapggal";
+          firefox = "ipvfoo@pmarks.net";
+        };
+        keepassxc-browser = {
+          chrome = "oboonakemofpalcgghocfoadofidjkkk";
+          firefox = "keepassxc-browser@keepassxc.org";
+        };
         surfingkeys_ff = {
-          firefox = "{a8332c60-5b6d-41ee-bfc8-e9bb331d34ad}";
           chrome = "gfbliohnnapiefjpjlpjnehglfpaknnc";
+          firefox = "{a8332c60-5b6d-41ee-bfc8-e9bb331d34ad}";
         };
         tampermonkey = {
-          firefox = "firefox@tampermonkey.net";
           chrome = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
+          firefox = "firefox@tampermonkey.net";
         };
-        ublock-origin = {
-          firefox = "uBlock0@raymondhill.net";
-          chrome = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+        get-cookies-txt-locally = {
+          chrome = "cclelndahbckbenkjhflpdbgdldlbecc";
+          firefox = "{ac87cfd8-47b1-4401-b32e-f033af5ed96b}";
         };
-        webgl-fingerprint-defender = {
-          firefox = "{2cf5dbed-78fe-4bd5-9524-38fdf837be98}";
-          chrome = "olnbjpaejebpnokblkepbphhembdicik";
+        search-by-image = {
+          chrome = "cnojnbdhbhnkbcieeekonklommdnndci";
+          firefox = "{2e5ff8c8-32fe-46d0-9fc8-6b8986621f3c}";
         };
+        header-editor-lite = {
+          chrome = "eningockdidmgiojffjmkdblpjocbhgh?hl=ja";
+          firefox = "headereditor-v3-amo@addon.firefoxcn.net";
+        };
+        foxyproxy-standard = {
+          chrome = "gcknhkkoolaabfmlnjonogaaifnjlfnp";
+          firefox = "foxyproxy@eric.h.jung";
+        };
+
         # Firefox-only extensions
         clearurls.firefox = "{74145f27-f039-47ce-a470-a662b129930a}";
-        search-by-image.firefox = "{2e5ff8c8-32fe-46d0-9fc8-6b8986621f3c}";
-        augmented-steam.firefox = "{1be309c5-3e4f-4b99-927d-bb500eb4fa88}";
-        cookies-txt.firefox = "{12cf650b-1822-40aa-bff0-996df6948878}";
-        # foxyproxy-standard.firefox = "foxyproxy@eric.h.jung";
-        header-editor.firefox = "headereditor-amo@addon.firefoxcn.net";
-        return-youtube-dislikes.firefox = "{762f9885-5a13-4abd-9c77-433dcd38b8fd}";
-        steam-database.firefox = "firefox-extension@steamdb.info";
-        # Only in the previous TODO list, not installed yet
-        darkreader.firefox = "addon@darkreader.org";
-        decentraleyes.firefox = "jid1-BoFifL9Vbdl2zQ@jetpack";
-        i-dont-care-about-cookies.firefox = "jid1-KKzOGWgsW3Ao4Q@jetpack";
 
         # Chrome-only extensions
         webgpu-fingerprint-defender.chrome = "kadocklfjjaaekpjhmpbkbjkhloacing";
         clientrects-fingerprint-defender.chrome = "niphfcamineobpiggefmngniahlpipah";
+
         acg-helper.chrome = "kpbnombpnpcffllnianjibmpadjolanh";
-        aria2-explorer.chrome = "mpkodccbngfoacfalldjimigbofkhgjn";
-        get-cookies-txt-locally.chrome = "cclelndahbckbenkjhflpdbgdldlbecc";
         quillbot.chrome = "iidnbdjijdkbmajdffnidomddglmieko";
       };
       filter = browser: lib.filterAttrs (_: ext: ext ? "${browser}");
