@@ -221,7 +221,7 @@ rec {
         get-cookies-txt-locally.chrome = "cclelndahbckbenkjhflpdbgdldlbecc";
         quillbot.chrome = "iidnbdjijdkbmajdffnidomddglmieko";
       };
-      filter = browser: lib.filterAttrs (_: ext: ext ? browser);
+      filter = browser: lib.filterAttrs (_: ext: ext ? "${browser}");
     in
     {
       firefox = lib.mapAttrs (_: browser: browser.firefox) (filter "firefox" exts);
