@@ -51,8 +51,8 @@ in
         env = rec {
           ANTHROPIC_BASE_URL = "http://127.0.0.1:8317";
           ANTHROPIC_DEFAULT_FABLE_MODEL = "gemini-4-carbon";
-          ANTHROPIC_DEFAULT_OPUS_MODEL = "MiniMaxAI/MiniMax-M3";
-          ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek/deepseek-v4.1-flash";
+          ANTHROPIC_DEFAULT_OPUS_MODEL = "moonshotai/kimi-k3.1-pro";
+          ANTHROPIC_DEFAULT_SONNET_MODEL = "DeepSeek-V4.1-Flash";
           ANTHROPIC_DEFAULT_HAIKU_MODEL = "beam-contributor";
           CLAUDE_CODE_MAX_CONTEXT_TOKENS = "1048576";
           CLAUDE_CODE_MAX_OUTPUT_TOKENS = "128000";
