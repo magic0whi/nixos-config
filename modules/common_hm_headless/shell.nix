@@ -7,7 +7,10 @@
   ...
 }:
 {
-  home.persistence."/persistent".directories = [ "${xdgRel.cacheHome}/tealdeer" ];
+  home.persistence."/persistent".directories = [
+    "${xdgRel.cacheHome}/tealdeer"
+    "${xdgRel.dataHome}/atuin"
+  ];
   home.packages = with pkgs; [
     # tlrc # Official tldr written in Rust
     tealdeer # tldr written in Rust
