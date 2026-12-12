@@ -103,9 +103,13 @@ in
             };
             cpa-reductant = {
               enabled = true;
+              # Whitelist
               allow = builtins.attrValues const.browser_exts.firefox ++ [
                 # Name
                 const.userFullName
+
+                # Email
+                const.email
 
                 # Keywords
                 "KeePassXC"
