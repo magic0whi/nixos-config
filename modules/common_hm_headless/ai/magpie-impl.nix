@@ -12,7 +12,19 @@ in
 {
   options.services.magpie = {
     enable = lib.mkEnableOption "The magpie gateway";
-    systemd.enable = lib.mkEnableOption "The user service that runs the gateway";
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = pkgs.magpie-cli;
+      defaultText = lib.literalExpression "pkgs.magpie-cli";
+      example = lib.literalExpression "pkgs.magpie";
+      description = ''
+        The magpie package to install, the terminal build by default. Set it to the desktop app (`pkgs.magpie`) on
+        machines with a GUI. Both provide `bin/magpie`, so only one of them can be installed. The services always run
+        the terminal build.
+      '';
+    };
+    systemd.enable = lib.mkEnableOption "The systemd user service that runs the gateway";
+    launchd.enable = lib.mkEnableOption "The launchd agent that runs the gateway";
     mutableSettings = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -58,7 +70,7 @@ in
     lib.mkIf cfg.enable {
       home = {
         persistence."/persistent".directories = [ "${xdgRel.configHome}/magpie" ];
-        packages = [ pkgs.magpie-cli ];
+        packages = [ cfg.package ];
 
         file = lib.mkIf (!cfg.mutableSettings) (
           lib.mapAttrs' (name: source: lib.nameValuePair "${xdgRel.configHome}/magpie/${name}" { inherit source; }) declaredFiles
@@ -90,6 +102,21 @@ in
           Restart = "on-failure";
         };
         Install.WantedBy = [ "default.target" ];
+      };
+
+      launchd.agents.magpie = lib.mkIf cfg.launchd.enable {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            (lib.getExe pkgs.magpie-cli)
+            "serve"
+            "--web"
+          ];
+          RunAtLoad = true;
+          KeepAlive.SuccessfulExit = false; # Restart on failure, like `Restart=on-failure`
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/magpie/stdout.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/magpie/stderr.log";
+        };
       };
     };
 }

@@ -137,7 +137,7 @@
       };
     };
     magpie = {
-      url = "github:asnk-dev/magpie";
+      url = "github:yetone/magpie-releases";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-12-10
