@@ -3,6 +3,7 @@
   agent-skills,
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -28,6 +29,7 @@ in
 
   programs.claude-code = {
     enable = true;
+    package = pkgs.llm-agents.claude-code;
     enableMcpIntegration = true;
     context = builtins.readFile (agent-skills + "/AGENTS.md"); # ~/.claude/CLAUDE.md
     skills = agent-skills + "/skills";
