@@ -6,11 +6,11 @@
   ...
 }:
 let
-  useCPA = config.services.cliProxyAPI.enable;
+  cpaCfg = config.services.cliProxyAPI;
 in
 {
-  sops.secrets.claude-code_token.sopsFile = lib.mkIf useCPA (mySecrets + "/services/claude-code.sops.yaml");
-  programs.zsh.initContent = lib.mkIf (!useCPA) (
+  sops.secrets.claude-code_token.sopsFile = lib.mkIf cpaCfg.enable (mySecrets + "/services/claude-code.sops.yaml");
+  programs.zsh.initContent = lib.mkIf (!cpaCfg.enable) (
     lib.mkAfter ''
       if [[ -r ${config.sops.secrets.claude-code_token.path} ]]; then
         export CLAUDE_CODE_OAUTH_TOKEN="$(<"${config.sops.secrets.claude-code_token.path}")"
@@ -45,11 +45,11 @@ in
           DISABLE_TELEMETRY = "1";
         };
       }
-      (lib.mkIf useCPA {
+      (lib.mkIf cpaCfg.enable {
         # Dynamically retrieve the api key, note this is different than the CLAUDE_CODE_OAUTH_TOKEN
         apiKeyHelper = "cat ${config.sops.secrets.cpa_token.path}";
         env = rec {
-          ANTHROPIC_BASE_URL = "http://127.0.0.1:8317";
+          ANTHROPIC_BASE_URL = cpaCfg.url;
           ANTHROPIC_DEFAULT_FABLE_MODEL = "gemini-4-carbon";
           ANTHROPIC_DEFAULT_OPUS_MODEL = "moonshotai/kimi-k3.1-pro";
           ANTHROPIC_DEFAULT_SONNET_MODEL = "DeepSeek-V4.1-Flash";
