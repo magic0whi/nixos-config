@@ -52,6 +52,7 @@ in
       key = config.sops.secrets."${hostname}/syncthing.priv.pem".path;
       cert = "${mySecrets + "/${hostname}/syncthing.pub.pem"}";
       settings = {
+        options.urAccepted = -1; # Decline anonymous usage reporting (-1 = declined, 0 = undecided, >0 = accepted version)
         options.stunServers = map (h: "${h}:3478") const.networking.stunServers.udp;
         devices = device.mobiles // device.desktops // device.servers;
         folders =
