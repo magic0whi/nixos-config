@@ -17,7 +17,12 @@
         # https://github.com/nix-community/home-manager/blob/5f5abf5eb8de62d954232f3797b5bf4505656b91/modules/programs/keepassxc.nix#L26-L32
         UpdateBinaryPath = false;
       };
-      FdoSecrets.Enabled = true; # Act as the Secret Service provider (the keyring)
+      FdoSecrets = {
+        Enabled = true; # Act as the Secret Service provider (the keyring)
+        # Don't ask on every retrieval (e.g. Chrome Safe Storage on each launch)
+        ConfirmAccessItem = false;
+        ShowNotification = false;
+      };
       GUI = {
         ApplicationTheme = "auto";
         ColorPasswords = true;
