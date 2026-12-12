@@ -54,14 +54,9 @@ in
     '';
   };
 
-  environment.persistence."/persistent".users.${const.username}.directories = [
-    "${
-      let
-        hm_cfg = config.home-manager.users.${const.username};
-      in
-      (mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome
-    }/sunshine"
-  ];
+  environment.persistence."/persistent".users = lib.mapAttrs (_: hm_cfg: {
+    directories = [ "${(mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome}/sunshine" ];
+  }) config.home-manager.users;
 
   services.sunshine = {
     enable = true;

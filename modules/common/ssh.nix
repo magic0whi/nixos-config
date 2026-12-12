@@ -1,11 +1,18 @@
 {
   config,
-  lib,
   const,
+  lib,
   pkgs,
   ...
 }:
 {
+  environment.persistence."/persistent".users = lib.mapAttrs (_: _: {
+    directories = lib.singleton {
+      directory = ".ssh";
+      mode = "0700";
+    };
+  }) config.home-manager.users;
+
   programs.ssh = lib.mkMerge [
     ## BEGIN Common
     {

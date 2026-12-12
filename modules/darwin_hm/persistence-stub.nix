@@ -1,4 +1,4 @@
-# No-op stand-in for impermanence's `home.persistence`, which only exists when the NixOS impermanence module injects it.
+# No-op
 { lib, ... }:
 {
   options.home.persistence = lib.mkOption {

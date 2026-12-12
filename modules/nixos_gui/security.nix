@@ -1,20 +1,27 @@
 {
   config,
-  const,
   lib,
   mylib,
   pkgs,
   ...
 }:
 {
-  environment.persistence."/persistent".users.${const.username}.directories =
+  environment.persistence."/persistent".users = lib.mapAttrs (
+    _: hm_cfg:
     let
-      hm_cfg = config.home-manager.users.${const.username};
-      xdg = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
+      xdgRel = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
     in
-    [
-      "${xdg.configHome}/keepassxc"
-    ];
+    {
+      directories = [
+        "${xdgRel.configHome}/keepassxc"
+        # gnome-keyring: holds Chrome's cookie/password encryption key, losing it logs out every site
+        {
+          directory = "${xdgRel.dataHome}/keyrings";
+          mode = "0700";
+        }
+      ];
+    }
+  ) config.home-manager.users;
 
   # polkitd only reads actions from the system profile (`/run/current-system/sw/share/polkit-1/actions`), so the one
   # shipped by home-manager is invisible, which breaks KeePassXC's Quick Unlock ("Polkit authorisation failed").
