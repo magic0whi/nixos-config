@@ -34,6 +34,7 @@
   home.sessionVariables.NIXOS_OZONE_WL = "1";
   ## END browsers.nix
   ## START game.nix
+  home.persistence."/persistent".directories = [ "${xdgRel.dataHome}/wine" ];
   programs.lutris.enable = true;
   ## END game.nix
   ## START cursor.nix

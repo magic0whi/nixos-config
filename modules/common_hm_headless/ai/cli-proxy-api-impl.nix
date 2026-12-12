@@ -76,6 +76,7 @@ in
     home = {
       persistence."/persistent".directories = [
         "${xdgRel.configHome}/cli-proxy-api"
+        "${xdgRel.stateHome}/cli-proxy-api"
         ".cli-proxy-api"
       ];
       packages = [ pkgs.llm-agents.cli-proxy-api ];
