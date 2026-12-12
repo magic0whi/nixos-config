@@ -23,9 +23,6 @@ in
         NOTE: Removing a declaration does not remove it from the file. Switching
         back to immutable settings requires backing up or removing the writable
         file.
-
-        This does not manage the providers, keys and sign-ins in the app's other
-        files; `providers.json` is always merged, since the app writes to it.
       '';
     };
     settings = lib.mkOption {
@@ -33,27 +30,29 @@ in
       default = { };
       description = "JSON configuration for magpie `settings.json`";
     };
-    groups = lib.mkOption {
-      inherit (jsonFormat) type;
+    plugins = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
       default = [ ];
+      example = [ "@scope/opencode-foo-auth@latest" ];
       description = ''
-        Routing groups; replaces the `groups` list in `providers.json` on activation.
-        Providers and keys in that file stay app-managed.
+        npm specs of the plugins to add, written to `plugins.json`. Follows
+        `mutableSettings`: a read-only link when off, otherwise merged, where the
+        declared list replaces the existing `plugins` array.
       '';
     };
   };
 
   config =
     let
-      hasSettings = cfg.settings != { };
-      # Files merged into on activation, by name under the app's config dir.
-      # `providers.json` always merges: it holds the app-managed credentials.
-      mutableFiles =
-        lib.optionalAttrs (cfg.mutableSettings && hasSettings) {
+      # Declared files, by name under the app's config dir.
+      declaredFiles =
+        lib.optionalAttrs (cfg.settings != { }) {
           "settings.json" = jsonFormat.generate "magpie-settings.json" cfg.settings;
         }
-        // lib.optionalAttrs (cfg.groups != [ ]) {
-          "providers.json" = jsonFormat.generate "magpie-providers.json" { inherit (cfg) groups; };
+        // lib.optionalAttrs (cfg.plugins != [ ]) {
+          "plugins.json" = jsonFormat.generate "magpie-plugins.json" {
+            plugins = map (spec: { inherit spec; }) cfg.plugins;
+          };
         };
     in
     lib.mkIf cfg.enable {
@@ -61,11 +60,11 @@ in
         persistence."/persistent".directories = [ "${xdgRel.configHome}/magpie" ];
         packages = [ pkgs.magpie-cli ];
 
-        file = lib.mkIf (!cfg.mutableSettings && hasSettings) {
-          "${xdgRel.configHome}/magpie/settings.json".source = jsonFormat.generate "magpie-settings.json" cfg.settings;
-        };
+        file = lib.mkIf (!cfg.mutableSettings) (
+          lib.mapAttrs' (name: source: lib.nameValuePair "${xdgRel.configHome}/magpie/${name}" { inherit source; }) declaredFiles
+        );
 
-        activation.magpie = lib.mkIf (mutableFiles != { }) (
+        activation.magpie = lib.mkIf cfg.mutableSettings (
           lib.hm.dag.entryAfter [ "linkGeneration" ] (
             lib.concatLines (
               lib.mapAttrsToList (
@@ -78,7 +77,7 @@ in
                   empty = "{}";
                   mode = "600";
                 }
-              ) mutableFiles
+              ) declaredFiles
             )
           )
         );

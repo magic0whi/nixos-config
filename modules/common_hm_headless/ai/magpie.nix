@@ -17,14 +17,13 @@
         "magpie"
         "cliproxyapi"
         "cli-proxy-api"
+        "HappyEyeballsV3"
       ];
       tray = "window";
     };
-    groups = [
-      {
-        id = "claude";
-        bestInFamily = true;
-      }
+    plugins = [
+      "@magpie-community/opencode-commandcode-auth@latest"
+      "@magpie-community/opencode-cloudflare-workers-ai-auth@latest"
     ];
   };
 }
