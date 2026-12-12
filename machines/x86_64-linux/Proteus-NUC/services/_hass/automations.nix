@@ -185,13 +185,15 @@ lib: [
                 fan_max = 14;
                 t_min = 50;
                 t_max = 90;
-                level = lib.concatStrings [
-                  "{% set lv = remap(trigger.to_state.state | float, t_min, t_max, 0, fan_max, steps=fan_max, edges='clamp') | round %}"
-                  # `int(0)` default to 0, otherwise raise error
-                  "{% set floor = states('input_number.purifier_min_fan_level') | int(0) %}"
-                  "{{ clamp(lv, floor, fan_max) }}"
-                ];
               };
+            }
+            {
+              variables.level = lib.concatStrings [
+                "{% set lv = remap(trigger.to_state.state | float, t_min, t_max, 0, fan_max, steps=fan_max, edges='clamp') | round %}"
+                # `int(0)` default to 0, otherwise raise error
+                "{% set floor = states('input_number.purifier_min_fan_level') | int(0) %}"
+                "{{ clamp(lv, floor, fan_max) }}"
+              ];
             }
             # If not already current level
             { condition = "{{ level != states('number.zhimi_ma4_4baf_favorite_fan_level_2') | int(-1) }}"; }
