@@ -181,9 +181,6 @@ in
           "${pkgs.cpa-reductant}/lib/cliproxyapi/plugins/${hostPlatform.go.GOOS}/${hostPlatform.go.GOARCH}"
           + "/cpa-reductant${hostPlatform.extensions.sharedLibrary}"
         );
-      cpa-plug-opencode-go-oauth = mk_activation_script "opencode-go-oauth" (
-        mypkg.cpa-opencode-go-oauth + "/lib/opencode-go-oauth.so"
-      );
     };
   };
 }
