@@ -132,4 +132,15 @@ rec {
   mkDefaultResticCfg = import ./restic.nix lib username backupTimes.restic;
 
   browserExts = import ./browser.nix lib;
+
+  agyModels = lib.concatStringsSep "," [
+    "gemini-4-carbon-low"
+    "gemini-4-carbon-medium"
+    "gemini-4-carbon-high"
+    "gemini-4-neon-medium"
+    "gemini-4-hydrogen-medium"
+    "gemini-3.8-flash-tiered"
+    "claude-sonnet-5-5-medium"
+    "claude-opus-5-5-medium"
+  ];
 }

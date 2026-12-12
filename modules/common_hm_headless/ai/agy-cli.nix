@@ -1,9 +1,30 @@
-{ agent-skills, ... }: {
+{
+  agent-skills,
+  config,
+  const,
+  lib,
+  ...
+}:
+let
+  cpaCfg = config.services.cliProxyAPI;
+in
+{
   home.persistence."/persistent".directories = [ ".gemini" ];
   home.file.".gemini/antigravity-cli/settings.json".force = true;
+
+  # Gateway mode replaces the built-in catalog with AGY_LLM_GATEWAY_MODELS, so
+  # `model` has to name one of those IDs. `modelProvider` must stay unset:
+  # when present agy takes the direct Gemini API path and ignores the gateway.
+  home.sessionVariables = lib.mkIf cpaCfg.enable {
+    AGY_LLM_GATEWAY_URL = cpaCfg.url;
+    AGY_LLM_GATEWAY_WIRE_PROTOCOL = "genai";
+    AGY_LLM_GATEWAY_MODELS = const.agyModels;
+  };
+
   programs.antigravity-cli = {
     enable = true;
     enableMcpIntegration = true;
+    # NOTE: Telemetry is an account-level preference configured via /config.
     settings = {
       allowNonWorkspaceAccess = true;
       context.fileName = [ "AGENTS.md" ];
@@ -26,8 +47,10 @@
       toolPermission = "always-proceed";
 
       showFeedbackSurvey = false;
-      # NOTE: Telemetry is an account-level preference configured via /config.
+
+      model = "gemini-4-hydrogen-medium";
     };
+
     context.AGENTS = builtins.readFile (agent-skills + "/AGENTS.md");
     skills = agent-skills + "/skills";
     permissions.allow = [
@@ -36,7 +59,6 @@
       "command(git st)"
       "command(gitdf)"
       "command(git ls)"
-
     ];
   };
 }
