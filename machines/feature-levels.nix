@@ -167,6 +167,7 @@
             "${gui}/firefox.nix"
             "${gui}/ghostty.nix"
             "${gui}/keepassxc.nix"
+            "${gui}/magpie.nix"
             "${gui}/misc.nix"
             "${gui}/mpv.nix"
             "${gui}/packages.nix"
