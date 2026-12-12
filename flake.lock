@@ -541,16 +541,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797015746,
-        "narHash": "sha256-ZWiBdTWSA/PyaLsJAwjcN1V9Z0WbhGnMSDIhzWMvGVk=",
-        "owner": "asnk-dev",
-        "repo": "magpie",
-        "rev": "39ee184c224c64d97b896e1daa08ef0368f097f1",
+        "lastModified": 1797067236,
+        "narHash": "sha256-fTdaYcOls+B/H1eBjEpmyhThZx1HdeNqFgE4Q2Rx11w=",
+        "owner": "yetone",
+        "repo": "magpie-releases",
+        "rev": "34a2c93cddf6ada84263a65059d63c3538c60411",
         "type": "github"
       },
       "original": {
-        "owner": "asnk-dev",
-        "repo": "magpie",
+        "owner": "yetone",
+        "repo": "magpie-releases",
         "type": "github"
       }
     },

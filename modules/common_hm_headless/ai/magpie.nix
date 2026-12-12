@@ -1,7 +1,9 @@
+{ pkgs, ... }:
 {
   services.magpie = {
     enable = true;
-    systemd.enable = true;
+    systemd.enable = !pkgs.stdenv.hostPlatform.isDarwin;
+    launchd.enable = pkgs.stdenv.hostPlatform.isDarwin;
     mutableSettings = true;
     settings = {
       noAutoDownload = true;
