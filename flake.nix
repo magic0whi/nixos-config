@@ -124,6 +124,10 @@
       url = "git+ssh://forgejo@git.proteus.eu.org/proteus/agent-skills";
       flake = false;
     };
+    marimo-skills = {
+      url = "github:marimo-team/marimo-pair";
+      flake = false;
+    };
     nixos-secrets = {
       url = "git+ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets";
       # url = "path:/home/proteus/Proteus/Projects/OSS/nixos-secrets";

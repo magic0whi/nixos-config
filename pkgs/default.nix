@@ -1,5 +1,16 @@
-{ pkgs }:
+{ pkgs, inputs }:
 {
+  # NOTE: Use `.outPath`: a bare derivation is an attrset and would match the
+  # `attrsOf` branch of the agents' `skills` option types, while the store-path
+  # string takes the path branch
+  agent-skills = pkgs.symlinkJoin {
+    name = "agent-skills";
+    paths = [
+      (inputs.agent-skills + "/skills")
+      (inputs.marimo-skills + "/skills")
+    ];
+  };
+
   fetch-authelia-token = pkgs.writeShellApplication {
     name = "fetch-authelia-token";
     runtimeInputs = with pkgs; [

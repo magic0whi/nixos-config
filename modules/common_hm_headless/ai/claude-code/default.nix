@@ -1,6 +1,7 @@
 {
+  inputs,
   mySecrets,
-  agent-skills,
+  mypkg,
   config,
   lib,
   pkgs,
@@ -31,8 +32,8 @@ in
     enable = true;
     package = pkgs.llm-agents.claude-code;
     enableMcpIntegration = true;
-    context = builtins.readFile (agent-skills + "/AGENTS.md"); # ~/.claude/CLAUDE.md
-    skills = agent-skills + "/skills";
+    context = builtins.readFile (inputs.agent-skills + "/AGENTS.md"); # ~/.claude/CLAUDE.md
+    skills = mypkg.agent-skills.outPath;
 
     # ~/.claude/settings.json
     mutableSettings = config.services.magpie.enable;
@@ -42,11 +43,6 @@ in
         effortLevel = "high";
         feedbackSurveyRate = 0;
         tui = "fullscreen";
-        enabledPlugins."marimo-pair@marimo-pair" = true;
-        extraKnownMarketplaces.marimo-pair.source = {
-          source = "github";
-          repo = "marimo-team/marimo-pair";
-        };
         env = {
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
           DISABLE_TELEMETRY = "1";

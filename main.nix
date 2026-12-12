@@ -7,7 +7,7 @@
 }:
 let
   ## BEGIN Functions
-  mk_mypkg = pkgs: import ./pkgs { inherit pkgs; };
+  mk_mypkg = pkgs: import ./pkgs { inherit pkgs inputs; };
   # The args given to machines
   mk_machine_args =
     system:
@@ -15,9 +15,9 @@ let
       pkgs = inputs.nixpkgs.legacyPackages.${system};
       mypkg = mk_mypkg pkgs;
     in
-    inputs
-    // {
+    {
       inherit
+        inputs
         lib
         system
         mypkg
@@ -40,7 +40,7 @@ let
         mylib
         // mylib_pkg_funcs
         // {
-          mkOsConfiguration = mylib_pkg_funcs.mkOsConfiguration_unwrapped inputs.home-manager;
+          mkOsConfiguration = mylib_pkg_funcs.mkOsConfiguration_unwrapped inputs;
           mkDeployNode = mylib.mkDeployNode_unwrapped inputs.deploy-rs.lib;
         };
 
