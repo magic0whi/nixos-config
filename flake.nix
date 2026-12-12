@@ -136,6 +136,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    magpie = {
+      url = "github:asnk-dev/magpie";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Pinned as of 2026-12-10
     cpa-reductant = {
       url = "github:Moraxyc/cpa-reductant/v0.1.10";
