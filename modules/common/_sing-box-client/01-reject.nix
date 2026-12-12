@@ -7,21 +7,22 @@
 }:
 let
   pri = 0.01;
+  httpdns_pri = 0.529;
   realip_pri = pri * const.sb.dnsFakeIpPri;
   # fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
   no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
+  mk_sniff_pri = builtins.mul ((2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri);
+  sniff_pri = mk_sniff_pri pri;
 
   defCfg.action = "reject";
   rules = [
     {
       domain_suffix = [
+        # Mining pools
         "2miners.com"
         "donate.v2.xmrig"
         "supportxmr.com"
       ];
-    }
-    {
       # HTTPDNS missing from geosite-httpdns-cn
       domain = [
         # Alibaba / Taobao / Amap AMDC
@@ -46,6 +47,7 @@ let
 
         # Wechat
         "dns.wechat.com"
+        "dns.weixin.qq.com.cn"
       ];
       domain_regex = [
         # ByteDance TNC (Traffic Network Control / HTTPDNS)
@@ -74,42 +76,6 @@ in
               process_name = [
                 "xmrig"
                 "xmrig.exe"
-              ];
-            }
-            {
-              # IP-literal HTTPDNS & IP-cert endpoints (no domain SNI even after sniffing)
-              ip_cidr = [
-                # Aliyun HTTPDNS
-                "203.107.1.0/24"
-
-                # Baidu HTTPDNS
-                "180.76.76.112/32"
-                "180.76.76.200/32"
-
-                # Tencent DNSPod HTTPDNS
-                "119.28.28.98/32"
-                "119.29.29.98/32"
-                "119.29.29.99/32"
-
-                # OKX hardcoded IP-cert endpoints (CN & HK Alibaba Cloud)
-                "8.210.73.205/32"
-                "47.97.124.22/32"
-                "47.98.188.132/32"
-                "47.99.54.158/32"
-                "47.242.92.56/32"
-              ];
-            }
-            {
-              # Public CN DNS IPs also used for HTTPDNS/DoH/DoT; keep port 53 for hijack-dns
-              ip_cidr = [
-                "119.28.28.28/32"
-                "119.29.29.29/32"
-                "182.254.116.116/32"
-              ];
-              port = [
-                80
-                443
-                853
               ];
             }
           ]
@@ -160,6 +126,38 @@ in
               }
             ]
           )
+        ))
+        # Reject bare-IP connections (no FakeIP, reverse-mapped or sniffed domain) to common web ports.
+        (lib.mkOrder (mk_sniff_pri httpdns_pri) (
+          mkSbRules' defCfg [
+            {
+              type = "logical";
+              mode = "and";
+              rules = [
+                # NOTE: Wechat will randomly pick port to perform HTTPDNS queries
+                # Ports utilized by Wechat's HTTPDNS
+                # {
+                #   port = [
+                #     80
+                #     443
+                #     853
+                #     8053
+                #     8080
+                #     8443
+                #   ];
+                # }
+                # Selects bare-IP connections
+                {
+                  invert = true;
+                  domain_regex = [ ".+" ];
+                }
+                {
+                  invert = true;
+                  ip_is_private = true;
+                }
+              ];
+            }
+          ]
         ))
       ];
     rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [

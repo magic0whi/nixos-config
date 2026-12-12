@@ -5,6 +5,7 @@
   mylib,
   ruleSetCfg,
   isDarwin,
+  isRouter,
   ...
 }:
 let
@@ -58,39 +59,26 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder no_sniff_pri (
-          mkSbRules out (
-            lib.singleton {
-              type = "logical";
-              mode = "and";
-              rules = [
-                { rule_set = [ "geoip-cn" ]; }
-                {
-                  # Let Alibaba/Alipay CN IPs fall through to sniff so hardcoded-IP HTTPDNS (e.g. amdc.alipay.com,
-                  # amdc.m.taobao.com) and ads still hit domain rules
-                  invert = true;
-                  rule_set = [ "asn-alibaba-as37963" ];
-                }
-              ]
-              # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
-              ++ lib.optional isDarwin {
-                invert = true;
-                ip_cidr = builtins.head config.networking.dns;
-              };
-            }
+        # Many CN services use HTTPDNS, block them to get real domain. Remove
+        # geoip-cn since router already set final to Direct
+        (lib.mkIf (!isRouter) (
+          lib.mkOrder no_sniff_pri (
+            mkSbRules out (
+              lib.singleton {
+                type = "logical";
+                mode = "and";
+                rules =
+                  lib.singleton { rule_set = [ "geoip-cn" ]; }
+                  # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
+                  ++ lib.optional isDarwin {
+                    invert = true;
+                    ip_cidr = builtins.head config.networking.dns;
+                  };
+              }
+            )
           )
         ))
-
-        (lib.mkOrder sniff_pri (
-          mkSbRules out (
-            lib.singleton {
-              rule_set = [
-                "geosite-cn"
-                "geoip-cn"
-              ];
-            }
-          )
-        ))
+        (lib.mkOrder sniff_pri (mkSbRules out (lib.singleton { rule_set = [ "geosite-cn" ]; })))
       ];
   };
 }
