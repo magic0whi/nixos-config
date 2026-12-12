@@ -13,9 +13,9 @@
   ];
   programs.vscode = {
     enable = true;
-    # Use gnome-keyring as password store
     package =
       if (!pkgs.stdenv.hostPlatform.isDarwin) then
+        # gnome-libsecret works on KeePassXC's secret service
         pkgs.vscode.override { commandLineArgs = [ "--password-store=gnome-libsecret" ]; }
       else
         pkgs.vscode;

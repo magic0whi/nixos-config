@@ -31,6 +31,7 @@
   };
   xdg = {
     enable = true;
+    autostart.enable = true;
     configFile."mimeapps.list".force = true;
 
     cacheHome = "${config.home.homeDirectory}/.cache";

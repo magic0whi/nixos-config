@@ -8,6 +8,38 @@
     enable = true;
     # https://github.com/NixOS/nixpkgs/issues/241103#issuecomment-7109669782
     # If you have Developer Subscription: https://github.com/tjni/nix-darwin-codesign
+    autostart = !pkgs.stdenv.hostPlatform.isDarwin; # For keyring
+    # NOTE: This makes `keepassxc.ini` a read-only symlink into the Nix store, so changes made in the settings dialog
+    # are not saved. Edit them here instead.
+    settings = {
+      Browser = {
+        Enabled = true;
+        # https://github.com/nix-community/home-manager/blob/5f5abf5eb8de62d954232f3797b5bf4505656b91/modules/programs/keepassxc.nix#L26-L32
+        UpdateBinaryPath = false;
+      };
+      FdoSecrets.Enabled = true; # Act as the Secret Service provider (the keyring)
+      GUI = {
+        ApplicationTheme = "auto";
+        ColorPasswords = true;
+        CompactMode = false;
+        MinimizeOnClose = true;
+        ShowTrayIcon = true;
+        TrayIconAppearance = "monochrome-light";
+      };
+      PasswordGenerator = {
+        AdditionalChars = "_";
+        AdvancedMode = false;
+        Length = 15;
+        LowerCase = true;
+        SpecialChars = true;
+        UpperCase = true;
+      };
+      Security = {
+        IconDownloadFallback = true;
+        LockDatabaseIdleSeconds = 1800;
+        PasswordsHidden = false;
+      };
+    };
     package =
       if pkgs.stdenv.hostPlatform.isDarwin then
         pkgs.stdenv.mkDerivation rec {

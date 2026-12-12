@@ -166,6 +166,7 @@
             "${gui}/chrome.nix"
             "${gui}/firefox.nix"
             "${gui}/ghostty.nix"
+            "${gui}/keepassxc.nix"
             "${gui}/misc.nix"
             "${gui}/mpv.nix"
             "${gui}/packages.nix"
