@@ -1,8 +1,8 @@
 {
-  agent-skills,
   config,
   const,
   lib,
+  mypkg,
   pkgs,
   xdgRel,
   ...
@@ -34,7 +34,9 @@ in
           pkgs.antigravity-hub
       )
     ];
-    file.".gemini/config/skills.json".text = builtins.toJSON { entries = [ { path = agent-skills + "/skills"; } ]; };
+    file.".gemini/config/skills.json".text = builtins.toJSON {
+      entries = [ { path = mypkg.agent-skills.outPath; } ];
+    };
   };
   xdg.mimeApps.defaultApplications."x-scheme-handler/antigravity" = [ "antigravity-hub.desktop" ];
 }

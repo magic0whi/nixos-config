@@ -554,6 +554,22 @@
         "type": "github"
       }
     },
+    "marimo-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796321024,
+        "narHash": "sha256-PfXzQu1EMIRlq580BTvF548ZiYRRp4kQMXIrBlnzw10=",
+        "owner": "marimo-team",
+        "repo": "marimo-pair",
+        "rev": "f7b86bdceddbeb868cdde3343cf964762438117e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "marimo-team",
+        "repo": "marimo-pair",
+        "type": "github"
+      }
+    },
     "meta-flake": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -843,6 +859,7 @@
         ],
         "llm-agents": "llm-agents",
         "magpie": "magpie",
+        "marimo-skills": "marimo-skills",
         "meta-flake": "meta-flake",
         "niks3": "niks3",
         "nix-darwin": "nix-darwin",

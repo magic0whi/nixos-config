@@ -1,8 +1,9 @@
 {
-  agent-skills,
   config,
   const,
+  inputs,
   lib,
+  mypkg,
   mySecrets,
   osConfig,
   pkgs,
@@ -31,8 +32,8 @@
     # symlinks with regular files; the next switch then fails backing them up.
     # So avoid operations like toggle sidebar
     enableMcpIntegration = true;
-    context = builtins.readFile (agent-skills + "/AGENTS.md");
-    skills = agent-skills + "/skills";
+    context = builtins.readFile (inputs.agent-skills + "/AGENTS.md");
+    skills = mypkg.agent-skills.outPath;
     cli.debug.turn_tokens = "verbose";
     mutableSettings = config.services.magpie.enable;
     settings = lib.mkMerge [

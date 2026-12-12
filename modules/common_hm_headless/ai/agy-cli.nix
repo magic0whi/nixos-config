@@ -1,8 +1,9 @@
 {
-  agent-skills,
   config,
   const,
+  inputs,
   lib,
+  mypkg,
   pkgs,
   ...
 }:
@@ -59,8 +60,8 @@ in
       model = "gemini-4-hydrogen-medium";
     };
 
-    context.AGENTS = builtins.readFile (agent-skills + "/AGENTS.md");
-    skills = agent-skills + "/skills";
+    context.AGENTS = builtins.readFile (inputs.agent-skills + "/AGENTS.md");
+    skills = mypkg.agent-skills.outPath;
     permissions.allow = [
       "mcp(*)"
       "command(git diff)"
