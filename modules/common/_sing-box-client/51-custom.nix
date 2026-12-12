@@ -48,6 +48,7 @@ let
         # Domains that use AWS CDN (intermittent blocking)
         "context7.com"
         "devin.ai"
+        "openbankingtracker.com"
       ];
     }
     {
