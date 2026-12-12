@@ -55,6 +55,7 @@ let
 
         # Misc
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
+        "analytics.avcdn.net" # Avast: product analytics (bare avcdn.net serves AV updates, so don't block the apex)
         "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
