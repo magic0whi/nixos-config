@@ -102,15 +102,20 @@
   ## END xdg.nix
   ## BEGIN misc.nix
   programs.dconf.enable = true;
-  # Persist app state (virt-manager, blueman, ...)
-  environment.persistence."/persistent".users.${const.username}.directories = [
-    "${
-      let
-        hm_cfg = config.home-manager.users.${const.username};
-      in
-      (mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome
-    }/dconf"
-  ];
+  # Persist app state (virt-manager, ...)
+  environment.persistence."/persistent".users = lib.mapAttrs (
+    _: hm_cfg:
+    let
+      xdgRel = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
+    in
+    {
+      directories = [
+        "${xdgRel.configHome}/dconf"
+        # xdg-desktop-portal permission store: remembers the screencast restore token (selected monitor)
+        "${xdgRel.dataHome}/flatpak/db"
+      ];
+    }
+  ) config.home-manager.users;
   services = {
     gvfs.enable = true; # Mount, trash, and other functionalities
     tumbler.enable = true; # Thumbnail support for images

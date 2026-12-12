@@ -20,7 +20,6 @@
 {
   config,
   lib,
-  const,
   ...
 }:
 let
@@ -44,20 +43,18 @@ in
     ];
     files = [ "/etc/machine-id" ];
 
-    users = lib.mkIf hm_enabled {
-      # The following directories will be passed to /persistent/home/$USER
-      ${const.username}.directories = [
-        {
-          directory = ".ssh";
-          mode = "0700";
-        }
-        ".pki"
+    # The following directories will be passed to /persistent/home/$USER
+    users = lib.mkIf hm_enabled (
+      lib.mapAttrs (_: _: {
+        directories = [
+          ".pki" # NSS-based programs. Chrome keeps user-imported CA certs here
 
-        # TODO: Try emacs
-        # doom-emacs
-        # ".config/emacs"
-      ];
-      # files = [".wakatime.cfg"];
-    };
+          # TODO: Try emacs
+          # doom-emacs
+          # ".config/emacs"
+        ];
+        # files = [".wakatime.cfg"];
+      }) config.home-manager.users
+    );
   };
 }

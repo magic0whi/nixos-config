@@ -1,19 +1,14 @@
 {
   config,
-  const,
+  lib,
   mylib,
   pkgs,
   ...
 }:
 {
-  environment.persistence."/persistent".users.${const.username}.directories = [
-    "${
-      let
-        hm_cfg = config.home-manager.users.${const.username};
-      in
-      (mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome
-    }/pulse"
-  ];
+  environment.persistence."/persistent".users = lib.mapAttrs (_: hm_cfg: {
+    directories = [ "${(mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome}/pulse" ];
+  }) config.home-manager.users;
 
   environment.systemPackages = [
     pkgs.pulseaudio # Provides `pactl`, which is required by some apps (e.g. sonic-pi)
