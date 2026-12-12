@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, xdgRel, ... }:
 {
-  home.persistence."/persistent".directories = [ ".tor project" ];
+  home.persistence."/persistent".directories = [
+    ".tor project"
+    "${xdgRel.dataHome}/TelegramDesktop"
+  ];
 
   home.packages = with pkgs; [
     brightnessctl
