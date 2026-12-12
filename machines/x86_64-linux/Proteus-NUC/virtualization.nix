@@ -3,7 +3,7 @@
   lib,
   const,
   pkgs,
-  NixVirt,
+  inputs,
   ...
 }:
 let
@@ -226,16 +226,16 @@ in
           # https://github.com/AshleyYakeley/NixVirt/blob/6d213ab42f72ba41c2eb4e6bdb97581c0642d942/generate-xml/network.nix
           definition =
             let
-              inherit (NixVirt.lib.network) writeXML;
-              # inherit (NixVirt.lib.network.templates) bridge;
+              inherit (inputs.NixVirt.lib.network) writeXML;
+              # inherit (inputs.NixVirt.lib.network.templates) bridge;
             in
             writeXML net_cfg;
         };
         # https://github.com/AshleyYakeley/NixVirt/blob/6d213ab42f72ba41c2eb4e6bdb97581c0642d942/generate-xml/pool.nix
         pools =
           let
-            inherit (NixVirt.lib.pool) writeXML;
-            # inherit (NixVirt.lib.network.templates) bridge;
+            inherit (inputs.NixVirt.lib.pool) writeXML;
+            # inherit (inputs.NixVirt.lib.network.templates) bridge;
           in
           [
             {

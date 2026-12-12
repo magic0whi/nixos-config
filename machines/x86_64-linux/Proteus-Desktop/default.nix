@@ -1,19 +1,16 @@
 {
+  inputs,
   machineConfigs,
   mylib,
   mypkg,
   const,
   features,
 
-  niks3,
-  nixpkgs,
-  dns-nix,
-  nixos-secrets,
   ...
 }:
 let
   name = baseNameOf ./.;
-  nixosCfg = nixpkgs.lib.nixosSystem (
+  nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -23,15 +20,11 @@ let
         const
         ;
       machinePath = ./.;
-      specialArgs = {
-        inherit dns-nix;
-        mySecrets = nixos-secrets;
-      };
       overlays = (with features; common.baseOverlays);
       modules =
         (with features.common; base)
         ++ (with features.nixos; base)
-        ++ [ niks3.nixosModules.niks3 ]
+        ++ [ inputs.niks3.nixosModules.niks3 ]
         ++ (map mylib.relToRoot (
           let
             common = "modules/common";

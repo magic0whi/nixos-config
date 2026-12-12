@@ -1,21 +1,17 @@
 {
   # system,
+  inputs,
   const,
   features,
   machineConfigs,
   mylib,
   mypkg,
 
-  agent-skills,
-  nix-darwin,
-  nixos-secrets,
-  nixvim,
-  omniwm-nix,
   ...
 }:
 let
   name = baseNameOf ./.;
-  darwin_system = nix-darwin.lib.darwinSystem (
+  darwin_system = inputs.nix-darwin.lib.darwinSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -26,14 +22,6 @@ let
         ;
       overlays = with features; common.baseOverlays;
       machinePath = ./.;
-      specialArgs = {
-        inherit
-          agent-skills
-          nixvim
-          ;
-        mySecrets = nixos-secrets;
-        omniwmLib = omniwm-nix.lib;
-      };
       modules =
         (with features.common; base ++ seat) ++ features.darwin ++ map mylib.relToRoot [ "modules/services/traefik.nix" ];
       hmModules = (with features.hm.common; base ++ seat) ++ features.hm.darwin;

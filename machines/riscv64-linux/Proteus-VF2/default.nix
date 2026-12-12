@@ -1,11 +1,9 @@
 {
+  inputs,
   lib,
   mylib,
   mypkg,
   const,
-  nixos-hardware,
-  nixpkgs,
-  disko,
   ...
 }:
 let
@@ -30,7 +28,7 @@ let
     # "modules/nixos_headless/systemd-resolved.nix"
     # "modules/nixos_headless/traffic-quota.nix"
   ];
-  nixosCfg = nixpkgs.lib.nixosSystem (
+  nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -41,8 +39,8 @@ let
       modules =
         modules
         ++ [
-          disko.nixosModules.disko
-          nixos-hardware.nixosModules.starfive-visionfive-2
+          inputs.disko.nixosModules.disko
+          inputs.nixos-hardware.nixosModules.starfive-visionfive-2
         ]
         ++ [
           {
@@ -71,7 +69,7 @@ let
       machinePath = ./.;
     }
   );
-  nixos_sd_image = nixpkgs.lib.nixosSystem (
+  nixos_sd_image = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -86,7 +84,7 @@ let
           # nixpkgs.buildPlatform = "x86_64-linux";
           # Or add `boot.binfmt.emulatedSystems = ["riscv64-linux"];` to your NixOS configurations
           # disko.enableConfig = false; # nixpkgs' sd-image.nix use its built-in ext4
-          imports = [ "${nixos-hardware}/starfive/visionfive/v2/sd-image-installer.nix" ];
+          imports = [ "${inputs.nixos-hardware}/starfive/visionfive/v2/sd-image-installer.nix" ];
           sdImage.compressImage = false;
 
           users.users.nixos.password = "test123";
