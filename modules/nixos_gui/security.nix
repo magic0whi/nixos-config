@@ -13,9 +13,6 @@
     in
     {
       directories = [
-        "${xdgRel.configHome}/keepassxc"
-        # Recently opened databases and last-used state (`keepassxc.ini`) live in the cache dir since KeePassXC 2.7
-        "${xdgRel.cacheHome}/keepassxc"
         # gnome-keyring: holds Chrome's cookie/password encryption key, losing it logs out every site
         {
           directory = "${xdgRel.dataHome}/keyrings";
