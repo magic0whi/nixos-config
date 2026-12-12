@@ -153,8 +153,9 @@ in
 
         // Screenshots
         Print       hotkey-overlay-title="Screenshot to Clipboard"   { spawn ${noctalia_prefix} "screenshot-region"; }
-        Shift+Print hotkey-overlay-title="Annotate Screenshot"       { spawn "nirishot" "--annotate"; }
+        Shift+Print hotkey-overlay-title="Annotate Screenshot"       { spawn ${noctalia_prefix} "screenshot-annotate"; }
         Ctrl+Print  hotkey-overlay-title="Screenshot Fullscreen"     { spawn ${noctalia_prefix} "screenshot-fullscreen"; }
+        // NOTE: Noctalia's window capture is not available on niri
         Alt+Print   hotkey-overlay-title="Screenshot Focused Window" { spawn ${noctalia_prefix} "screenshot-window"; }
 
         // Window Resize
