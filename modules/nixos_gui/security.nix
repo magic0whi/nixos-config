@@ -27,9 +27,14 @@
   # Installing KeePassXC via environment.systemPackages fixes this.
   environment.systemPackages = [ pkgs.keepassxc ]; # Offline password manager, provides both CLI and GUI
 
-  services.gnome.gnome-keyring.enable = lib.mkDefault true;
-  programs.seahorse.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-  # Secret portal is handled by gnome-keyring
-  xdg.portal.config.common."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+  # Let D-Bus start KeePassXC on demand when an app asks for `org.freedesktop.secrets`, so the secret service doesn't
+  # depend on the autostart having already run (e.g. Chrome starting first). The provider must be enabled in KeePassXC
+  # (Settings > Secret Service Integration), and only one provider can own the name at a time.
+  services.dbus.packages = [
+    (pkgs.writeTextDir "share/dbus-1/services/org.freedesktop.secrets.service" ''
+      [D-BUS Service]
+      Name=org.freedesktop.secrets
+      Exec=${lib.getExe pkgs.keepassxc}
+    '')
+  ];
 }
