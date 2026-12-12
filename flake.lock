@@ -534,6 +534,26 @@
         "type": "github"
       }
     },
+    "magpie": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797015746,
+        "narHash": "sha256-ZWiBdTWSA/PyaLsJAwjcN1V9Z0WbhGnMSDIhzWMvGVk=",
+        "owner": "asnk-dev",
+        "repo": "magpie",
+        "rev": "39ee184c224c64d97b896e1daa08ef0368f097f1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "asnk-dev",
+        "repo": "magpie",
+        "type": "github"
+      }
+    },
     "meta-flake": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -822,6 +842,7 @@
           "lix-module"
         ],
         "llm-agents": "llm-agents",
+        "magpie": "magpie",
         "meta-flake": "meta-flake",
         "niks3": "niks3",
         "nix-darwin": "nix-darwin",

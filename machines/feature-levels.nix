@@ -19,6 +19,7 @@
       baseOverlays = with inputs; [
         helix.overlays.default
         llm-agents.overlays.shared-nixpkgs
+        magpie.overlays.default
         deploy-rs.overlays.default
         (_final: prev: {
           inherit (cpa-reductant.packages.${prev.stdenv.hostPlatform.system}) cpa-reductant;
