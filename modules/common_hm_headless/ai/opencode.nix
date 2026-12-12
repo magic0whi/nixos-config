@@ -69,7 +69,7 @@
             shared_cfg = {
               name = "CLIProxyAPI";
               settings = {
-                baseURL = "http://127.0.0.1:8317/v1";
+                baseURL = config.services.cliProxyAPI.url + "/v1";
                 apiKey = "{file:${config.sops.secrets.cpa_token.path}}";
               };
             };

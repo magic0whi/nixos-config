@@ -23,8 +23,27 @@ let
     '';
 in
 {
-  options.services.cliProxyAPI.enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
-    default = true;
+  options.services.cliProxyAPI = {
+    enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
+      default = true;
+    };
+    host = lib.mkOption {
+      type = lib.types.str;
+      default = "127.0.0.1";
+      description = ''
+        Address the gateway binds to. Empty binds all interfaces.
+      '';
+    };
+    port = lib.mkOption {
+      type = lib.types.port;
+      default = 8317;
+      description = "Port the gateway listens on.";
+    };
+    url = lib.mkOption {
+      readOnly = true;
+      type = lib.types.str;
+      default = "http://${cfg.host}:${toString cfg.port}";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -53,8 +72,7 @@ in
       content = mylib.toYAML {
         config-version = 8;
         server = {
-          host = "127.0.0.1"; # Default "" will bind to all interfaces
-          port = 8317;
+          inherit (cfg) host port;
           server-id = "c985d80e-a775-4ce4-8aef-ac3c1aa3d9ee";
         };
         oauth.auth-dir = stateDir; # where OAuth credentials are stored
