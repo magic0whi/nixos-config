@@ -38,6 +38,7 @@ let
         "cloudfront.net"
 
         "cachix.org"
+        "numtide.com"
         "backpack.exchange" # TLS reset in CN
 
         # Domains that use Cloudflare CDN
