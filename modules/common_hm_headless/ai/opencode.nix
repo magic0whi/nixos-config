@@ -5,6 +5,7 @@
   lib,
   mySecrets,
   osConfig,
+  pkgs,
   xdgRel,
   ...
 }:
@@ -24,6 +25,7 @@
 
   programs.opencode = {
     enable = true;
+    package = pkgs.llm-agents.opencode;
     # NOTE:
     # OpenCode 2 rewrites cli.json/opencode.json from the TUI, replacing the managed
     # symlinks with regular files; the next switch then fails backing them up.

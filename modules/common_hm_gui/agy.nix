@@ -21,7 +21,7 @@ in
         if cpaCfg.enable then
           (pkgs.symlinkJoin {
             name = "antigravity-hub-gateway";
-            paths = [ pkgs.antigravity-hub ];
+            paths = [ pkgs.llm-agents.antigravity-hub ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
             postBuild = ''
               wrapProgram $out/bin/antigravity \

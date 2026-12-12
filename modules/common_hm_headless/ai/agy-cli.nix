@@ -3,6 +3,7 @@
   config,
   const,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -28,6 +29,7 @@ in
 
   programs.antigravity-cli = {
     enable = true;
+    package = pkgs.llm-agents.antigravity-cli;
     enableMcpIntegration = true;
     mutableSettings = config.services.magpie.enable;
     # NOTE: Telemetry is an account-level preference configured via /config.
