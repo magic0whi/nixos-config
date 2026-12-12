@@ -1,7 +1,7 @@
 {
-  agent-skills,
   config,
   const,
+  inputs,
   lib,
   mySecrets,
   mypkg,
@@ -111,10 +111,13 @@ in
           env.FORGEJO_ACCESS_TOKEN.file = config.sops.secrets.mcp_forgejo_token.path;
         };
 
+        # OAuth-authenticated; each client runs its own sign-in flow (e.g. `/mcp` in Claude Code)
+        ibkr.url = "https://api.ibkr.com/v1/api/mcp-public";
+
         paperless = {
           command = lib.getExe pkgs.nodejs_24;
           args = [
-            (agent-skills + "/scripts/paperless-mcp-masked.mjs")
+            (inputs.agent-skills + "/scripts/paperless-mcp-masked.mjs")
             (lib.getExe mypkg.paperless-mcp)
           ];
           env = {
