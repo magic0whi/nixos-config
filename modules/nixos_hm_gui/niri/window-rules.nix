@@ -20,6 +20,7 @@ let
         # libsecret prompt
         ''match app-id=r#"^org\.keepassxc\.KeePassXC$"# title=r#"^KeePassXC - +Access Request$"#''
         ''match app-id=r#"^(com\.gabm\.)?satty$"#'' # Screenshot annotation (nirishot)
+        ''match app-id="wechat" title="Photos and Videos"'' # Media preview
       ];
     }
 
