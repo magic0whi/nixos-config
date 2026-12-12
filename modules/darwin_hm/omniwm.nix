@@ -1,13 +1,15 @@
 {
   config,
   const,
+  inputs,
   lib,
   options,
-  omniwmLib,
   pkgs,
   ...
 }:
 let
+  omniwmLib = inputs.omniwm-nix.lib;
+
   ctrl = "Control";
   mod = "Command";
   alt = "Option";
@@ -57,20 +59,24 @@ in
       keyboardModes.pauseTimeoutSeconds = 1.0;
 
       gaps.size = 8.0;
-      borders = {
-        width = 4.0;
-        color = omniwmLib.colors.fromHex "#89b4fa";
-        gradient = {
-          enabled = true;
-          direction = "topLeftToBottomRight";
-          # niri fakes a rainbow with "oklch longer hue", which walks the long
-          # way round the hue wheel. OmniWM lerps sRGB between two stops, so
-          # nearby hues read as one flat colour; pick two far enough color to
-          # show the travel.
-          start = omniwmLib.colors.fromHex "#89b4fa";
-          end = omniwmLib.colors.fromHex "#f5c2e7";
+      borders =
+        let
+          inherit (omniwmLib.colors) fromHex;
+        in
+        {
+          width = 4.0;
+          color = fromHex "#89b4fa";
+          gradient = {
+            enabled = true;
+            direction = "topLeftToBottomRight";
+            # niri fakes a rainbow with "oklch longer hue", which walks the long
+            # way round the hue wheel. OmniWM lerps sRGB between two stops, so
+            # nearby hues read as one flat colour; pick two far enough color to
+            # show the travel.
+            start = fromHex "#89b4fa";
+            end = fromHex "#f5c2e7";
+          };
         };
-      };
 
       workspaceBar.enabled = false;
       workspaces = omniwmLib.workspaces (
@@ -82,6 +88,7 @@ in
 
       appRules =
         let
+          inherit (omniwmLib) appRule;
           to_ws =
             ws_name:
             let
@@ -92,32 +99,32 @@ in
         in
         [
           # 1terminal
-          (omniwmLib.appRule "com.mitchellh.ghostty" { assignToWorkspace = to_ws "1terminal"; })
+          (appRule "com.mitchellh.ghostty" { assignToWorkspace = to_ws "1terminal"; })
 
           # 2browser
-          (omniwmLib.appRule "org.mozilla.firefox" { assignToWorkspace = to_ws "2browser"; })
-          (omniwmLib.appRule "com.google.Chrome" { assignToWorkspace = to_ws "2browser"; })
+          (appRule "org.mozilla.firefox" { assignToWorkspace = to_ws "2browser"; })
+          (appRule "com.google.Chrome" { assignToWorkspace = to_ws "2browser"; })
 
           # 3chat - niri matches Telegram by title because its Linux app-id differs
-          (omniwmLib.appRule "ru.keepcoder.Telegram" { assignToWorkspace = to_ws "3chat"; })
-          (omniwmLib.appRule "com.tencent.xinWeChat" { assignToWorkspace = to_ws "3chat"; })
-          (omniwmLib.appRule "com.tencent.qq" { assignToWorkspace = to_ws "3chat"; })
+          (appRule "ru.keepcoder.Telegram" { assignToWorkspace = to_ws "3chat"; })
+          (appRule "com.tencent.xinWeChat" { assignToWorkspace = to_ws "3chat"; })
+          (appRule "com.tencent.qq" { assignToWorkspace = to_ws "3chat"; })
 
           # 4gaming
-          (omniwmLib.appRule "com.valvesoftware.steam" { assignToWorkspace = to_ws "4gaming"; })
-          (omniwmLib.appRule "com.heroicgameslauncher.hgl" { assignToWorkspace = to_ws "4gaming"; })
+          (appRule "com.valvesoftware.steam" { assignToWorkspace = to_ws "4gaming"; })
+          (appRule "com.heroicgameslauncher.hgl" { assignToWorkspace = to_ws "4gaming"; })
 
           # 5music
-          (omniwmLib.appRule "org.jeffvli.feishin" { assignToWorkspace = to_ws "5music"; })
+          (appRule "org.jeffvli.feishin" { assignToWorkspace = to_ws "5music"; })
 
           # 6file
-          (omniwmLib.appRule "net.ankiweb.dtop" { assignToWorkspace = to_ws "6file"; })
+          (appRule "net.ankiweb.dtop" { assignToWorkspace = to_ws "6file"; })
 
           # 7design
-          (omniwmLib.appRule "com.super-productivity.app" { assignToWorkspace = to_ws "7design"; })
+          (appRule "com.super-productivity.app" { assignToWorkspace = to_ws "7design"; })
 
           # 8vm - the macOS counterparts of qemu and virt-manager
-          (omniwmLib.appRule "com.utmapp.UTM" { assignToWorkspace = to_ws "8vm"; })
+          (appRule "com.utmapp.UTM" { assignToWorkspace = to_ws "8vm"; })
 
           # 0other
         ];

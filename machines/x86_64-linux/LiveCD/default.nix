@@ -1,18 +1,15 @@
 {
+  inputs,
   mylib,
   mypkg,
   const,
   features,
 
-  impermanence,
-  nixos-secrets,
-  nixpkgs,
-  noctalia-greeter,
   ...
 }:
 let
   name = baseNameOf ./.;
-  nixos_system = nixpkgs.lib.nixosSystem (
+  nixos_system = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -21,9 +18,6 @@ let
         const
         ;
       machinePath = ./.;
-      specialArgs = {
-        mySecrets = nixos-secrets;
-      };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
       modules =
         let
@@ -40,12 +34,12 @@ let
         ]
         ++ [
           # Shared modules declare persistent dirs; keep the option but mount nothing on the live ISO
-          impermanence.nixosModules.default
+          inputs.impermanence.nixosModules.default
           {
             environment.persistence."/persistent".enable = false;
             home-manager.sharedModules = [ { home.persistence."/persistent".enable = false; } ];
           }
-          noctalia-greeter.nixosModules.default
+          inputs.noctalia-greeter.nixosModules.default
         ]
         ++ map mylib.relToRoot [
           "${headless}/fhs.nix"

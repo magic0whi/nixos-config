@@ -1,7 +1,7 @@
 # LSP progress UI
-{ nixvim, ... }:
+{ inputs, ... }:
 let
-  inherit (nixvim.lib.nixvim) mkRaw;
+  inherit (inputs.nixvim.lib.nixvim) mkRaw;
 in
 {
   programs.nixvim.plugins.fidget = {

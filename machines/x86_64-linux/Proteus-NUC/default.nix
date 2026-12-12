@@ -1,21 +1,16 @@
 {
+  inputs,
   const,
   features,
   machineConfigs,
   mylib,
   mypkg,
 
-  NixVirt,
-  agent-skills,
-  i915-sriov-dkms,
-  nixos-secrets,
-  nixpkgs,
-  nixvim,
   ...
 }:
 let
   name = baseNameOf ./.;
-  nixosCfg = nixpkgs.lib.nixosSystem (
+  nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
         name
@@ -33,20 +28,12 @@ let
         dGpuPciIds = "0000:01:00.0";
       };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
-      specialArgs = {
-        inherit
-          NixVirt
-          agent-skills
-          nixvim
-          ;
-        mySecrets = nixos-secrets;
-      };
       modules =
         (with features.common; base ++ seat)
         ++ (with features.nixos; base ++ seat.tui ++ seat.gui)
         ++ [
-          i915-sriov-dkms.nixosModules.default
-          NixVirt.nixosModules.default
+          inputs.i915-sriov-dkms.nixosModules.default
+          inputs.NixVirt.nixosModules.default
         ]
         ++ map mylib.relToRoot (
           let

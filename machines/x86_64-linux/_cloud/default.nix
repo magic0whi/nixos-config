@@ -1,11 +1,10 @@
 {
+  inputs,
   machineConfigs,
   mylib,
   mypkg,
   const,
   features,
-  nixpkgs,
-  nixos-secrets,
   ...
 }:
 groupDir:
@@ -15,7 +14,7 @@ let
     let
       gen_nixos_system =
         name:
-        nixpkgs.lib.nixosSystem (
+        inputs.nixpkgs.lib.nixosSystem (
           mylib.mkOsConfiguration {
             inherit
               name
@@ -25,7 +24,6 @@ let
               machineConfigs
               ;
             machinePath = groupDir + "/${name}";
-            specialArgs.mySecrets = nixos-secrets;
             overlays = with features; common.baseOverlays;
             modules =
               (with features; common.base ++ common.services ++ nixos.base)

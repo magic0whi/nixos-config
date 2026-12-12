@@ -163,7 +163,7 @@ in
 
     # Args to generate nixosSystem/darwinSystem
     mkOsConfiguration_unwrapped =
-      home-manager:
+      inputs:
       {
         name,
         machineConfigs ? (throw "Are you forget to import `machineConfigs` in the machine's apex config?"),
@@ -180,11 +180,13 @@ in
       let
         special_args = {
           inherit
+            inputs
             machineConfigs
             mylib
             mypkg
             const
             ;
+          mySecrets = inputs.nixos-secrets;
         }
         // specialArgs;
       in
@@ -203,7 +205,7 @@ in
             }
           ]
           ++ (lib.optionals ((lib.length hmModules) > 0) [
-            home-manager.${if pkgs.stdenv.hostPlatform.isDarwin then "darwinModules" else "nixosModules"}.home-manager
+            inputs.home-manager.${if pkgs.stdenv.hostPlatform.isDarwin then "darwinModules" else "nixosModules"}.home-manager
             {
               home-manager.backupFileExtension = "home-manager.backup";
               home-manager.extraSpecialArgs = special_args;
