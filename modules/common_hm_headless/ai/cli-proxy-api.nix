@@ -104,7 +104,7 @@ in
             cpa-reductant = {
               enabled = true;
               # Whitelist
-              allow = builtins.attrValues const.browser_exts.firefox ++ [
+              allow = builtins.attrValues const.browserExts.firefox ++ [
                 # Name
                 const.userFullName
 

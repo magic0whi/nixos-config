@@ -26,9 +26,7 @@ in
       DisablePocket = true;
       DontCheckDefaultBrowser = true;
       OfferToSaveLogins = false;
-      ExtensionSettings = lib.attrsets.listToAttrs (
-        lib.mapAttrsToList (slug: id: mkAddon slug id) const.browser_exts.firefox
-      );
+      ExtensionSettings = lib.attrsets.listToAttrs (lib.mapAttrsToList (slug: id: mkAddon slug id) const.browserExts.firefox);
     };
 
     profiles.default = {

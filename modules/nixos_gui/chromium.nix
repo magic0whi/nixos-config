@@ -20,7 +20,7 @@
       "ie={inputEncoding}"
     ];
 
-    extensions = const.browser_exts.chrome;
+    extensions = const.browserExts.chrome;
     extraOpts = {
       DefaultSearchProviderName = "Google";
       DefaultSearchProviderKeyword = "google.com";
