@@ -21,7 +21,6 @@
   config,
   lib,
   const,
-  mylib,
   ...
 }:
 let
@@ -45,31 +44,20 @@ in
     ];
     files = [ "/etc/machine-id" ];
 
-    users =
-      let
-        hm_cfg = config.home-manager.users.${const.username};
-        xdg = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
-      in
-      lib.mkIf hm_enabled {
-        # The following directories will be passed to /persistent/home/$USER
-        ${const.username}.directories = [
-          {
-            directory = ".ssh";
-            mode = "0700";
-          }
-          ".pki"
+    users = lib.mkIf hm_enabled {
+      # The following directories will be passed to /persistent/home/$USER
+      ${const.username}.directories = [
+        {
+          directory = ".ssh";
+          mode = "0700";
+        }
+        ".pki"
 
-          # TODO: Try emacs
-          # doom-emacs
-          # ".config/emacs"
-
-          # neovim / flatpak / ...
-          # `$XDG_DATA_HOME/Trash` is usually `~/.local/share/Trash` and programs following
-          # freedesktop.org trash spec refuse to trash files that are not coverd by impermanence
-          xdg.dataHome
-          xdg.stateHome
-        ];
-        # files = [".wakatime.cfg"];
-      };
+        # TODO: Try emacs
+        # doom-emacs
+        # ".config/emacs"
+      ];
+      # files = [".wakatime.cfg"];
+    };
   };
 }

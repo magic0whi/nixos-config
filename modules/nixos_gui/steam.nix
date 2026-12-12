@@ -1,10 +1,20 @@
 {
+  config,
   const,
+  mylib,
   pkgs,
   ...
 }:
 {
-  environment.persistence."/persistent".users.${const.username}.directories = [ ".steam" ];
+  environment.persistence."/persistent".users.${const.username}.directories =
+    let
+      hm_cfg = config.home-manager.users.${const.username};
+      xdgRel = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
+    in
+    [
+      ".steam"
+      "${xdgRel.dataHome}/Steam"
+    ];
   programs.steam = {
     enable = true;
     # This also enables programs.gamescope.enable
