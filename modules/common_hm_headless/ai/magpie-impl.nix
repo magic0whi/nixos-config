@@ -98,7 +98,7 @@ in
       systemd.user.services.magpie = lib.mkIf cfg.systemd.enable {
         Unit.Description = "magpie gateway";
         Service = {
-          ExecStart = "${lib.getExe pkgs.magpie-cli} serve --web";
+          ExecStart = "${lib.getExe cfg.package} serve --web";
           Restart = "on-failure";
         };
         Install.WantedBy = [ "default.target" ];
@@ -108,7 +108,7 @@ in
         enable = true;
         config = {
           ProgramArguments = [
-            (lib.getExe pkgs.magpie-cli)
+            (lib.getExe cfg.package)
             "serve"
             "--web"
           ];
