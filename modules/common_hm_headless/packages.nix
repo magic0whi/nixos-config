@@ -25,6 +25,7 @@
       dust # A more intuitive version of `du` in rust
       ncdu # Analyzer your disk usage Interactively, via TUI (replacement of `du`)
       gdu # Disk usage analyzer(replacement of `du`)
+      choose # A human-friendly and fast alternative to `cut` (and sometimes `awk`)
 
       ## Nix related
       hydra-check # Check hydra (nix's build farm) for the build status of a package
