@@ -53,6 +53,13 @@ let
         "survicate.com"
         "survicate-cdn.com"
 
+        # WeChat Channels (视频号): feed API, video CDN and live-stream CDN. `video.qq.com` also serves Tencent Video
+        "channels.weixin.qq.com"
+        "sni.cdn.weixin.qq.com"
+        "video.qq.com"
+        "wxlivecdn.com"
+        "wxqcloud.qq.com"
+
         # Misc
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
         "analytics.avcdn.net" # Avast: product analytics (bare avcdn.net serves AV updates, so don't block the apex)
