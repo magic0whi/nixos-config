@@ -18,6 +18,9 @@ let
   rules = [
     {
       domain_suffix = [
+        # Student Verification
+        "sheerid.com"
+
         # Adobe Launch / DTM: tag manager (blocking can break banking portals; e.g. Nationwide)
         "adobedtm.com"
 

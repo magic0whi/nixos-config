@@ -23,14 +23,13 @@ let
         "repology.org"
       ];
       domain_suffix = [
-        "altstore.io" # Slow
-        "redteago.com" # Restricted
-        "sheerid.com"
-        "shuzijumin.com"
-        "tampermonkey.net" # TLS reset in CN
-        "nsa.gov" # 403 CN IP
-        "dreamfree.spac"
-        "priceai.cc"
+        # Restricted Service
+        "redteago.com"
+        "shuzijumin.com" # Code 451
+
+        # 403 CN IP
+        "nsa.gov"
+        "gitguardian.com"
 
         "braze-images.com" # Braze: in-app message image CDN
 
@@ -41,9 +40,13 @@ let
         "cachix.org"
         "backpack.exchange" # TLS reset in CN
 
-        # Services that use AWS CDN (intermittent blocking)
-        "devin.ai"
+        # Domains that use Cloudflare CDN
+        "altstore.io"
+        "priceai.cc"
+
+        # Domains that use AWS CDN (intermittent blocking)
         "context7.com"
+        "devin.ai"
       ];
     }
     {
