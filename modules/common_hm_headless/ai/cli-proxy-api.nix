@@ -25,7 +25,7 @@ in
 {
   options.services.cliProxyAPI = {
     enable = lib.mkEnableOption "the CLIProxyAPI gateway" // {
-      default = true;
+      default = false; # superseded by services.magpie; kept until removal
     };
     host = lib.mkOption {
       type = lib.types.str;

@@ -17,7 +17,7 @@
     "${xdgRel.stateHome}/opencode"
   ];
 
-  xdg.configFile = {
+  xdg.configFile = lib.mkIf (!config.programs.opencode.mutableSettings) {
     "opencode/cli.json".force = true;
     "opencode/opencode.json".force = true;
   };
@@ -32,9 +32,7 @@
     context = builtins.readFile (agent-skills + "/AGENTS.md");
     skills = agent-skills + "/skills";
     cli.debug.turn_tokens = "verbose";
-    # V2 `providers` next to the legacy V1 `provider` block above; the schema
-    # accepts both, and `cpa_token` is the same client key the gateway itself is
-    # rendered with.
+    mutableSettings = config.services.magpie.enable;
     settings = lib.mkMerge [
       {
         provider.llama-server = {
@@ -61,7 +59,8 @@
           };
         };
       }
-      {
+      (lib.mkIf config.services.cliProxyAPI.enable {
+        # V2 `providers`; the schema accepts both.
         # Key each CPA provider by its models.dev catalog ID so OpenCode
         # inherits that catalog's models
         providers =
@@ -82,7 +81,7 @@
             # run `opencode auth logout` to logout
             opencode-go = shared_cfg;
           };
-      }
+      })
     ];
   };
 }

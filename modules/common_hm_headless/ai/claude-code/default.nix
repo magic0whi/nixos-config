@@ -7,10 +7,14 @@
 }:
 let
   cpaCfg = config.services.cliProxyAPI;
+  magpieCfg = config.services.magpie;
+  useClaudeCodeToken = !(cpaCfg.enable || magpieCfg.enable);
 in
 {
-  sops.secrets.claude-code_token.sopsFile = lib.mkIf cpaCfg.enable (mySecrets + "/services/claude-code.sops.yaml");
-  programs.zsh.initContent = lib.mkIf (!cpaCfg.enable) (
+  sops.secrets = lib.mkIf useClaudeCodeToken {
+    claude-code_token.sopsFile = mySecrets + "/services/claude-code.sops.yaml";
+  };
+  programs.zsh.initContent = lib.mkIf useClaudeCodeToken (
     lib.mkAfter ''
       if [[ -r ${config.sops.secrets.claude-code_token.path} ]]; then
         export CLAUDE_CODE_OAUTH_TOKEN="$(<"${config.sops.secrets.claude-code_token.path}")"
@@ -29,6 +33,7 @@ in
     skills = agent-skills + "/skills";
 
     # ~/.claude/settings.json
+    mutableSettings = config.services.magpie.enable;
     settings = lib.mkMerge [
       {
         model = "sonnet";
