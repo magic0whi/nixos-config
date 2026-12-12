@@ -24,11 +24,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796883971,
-        "narHash": "sha256-oKAKuYvhhfXJzfMJ7VTtkIwddLI4nGFPb4gpFFDtyAM=",
+        "lastModified": 1797077613,
+        "narHash": "sha256-ePJF8xdPoTPhiE87Vv4lGcHaHCw4HStz7Pq8xgOsQ6E=",
         "ref": "refs/heads/main",
-        "rev": "dbccbbfd1fc13c5684818d7f2f131b34b6625c41",
-        "revCount": 1558,
+        "rev": "3f398424fc100cf95d9711abbc2d535b30e31c96",
+        "revCount": 1561,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/agent-skills"
       },
@@ -562,11 +562,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796167779,
-        "narHash": "sha256-DBpNd2bz0vnmhXuy5CSMZctO5oJRpFY1Qtp0vkKqBic=",
+        "lastModified": 1797077178,
+        "narHash": "sha256-FgTmd/5axdByVSLKfRA07HTyVTJDdNc/2KIIrMGp1B8=",
         "ref": "refs/heads/main",
-        "rev": "1e7a70a86023965fb14a443485193184543407e6",
-        "revCount": 6,
+        "rev": "8f452c3199e7f5f63f7c8c2f02603085b3156157",
+        "revCount": 7,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/meta-flake"
       },
