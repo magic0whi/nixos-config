@@ -1,30 +1,17 @@
 {
   config,
-  const,
   inputs,
   lib,
   mypkg,
   pkgs,
   ...
 }:
-let
-  cpaCfg = config.services.cliProxyAPI;
-in
 {
   home = {
     persistence."/persistent".directories = [ ".gemini" ];
 
     file = lib.mkIf (!config.programs.antigravity-cli.mutableSettings) {
       ".gemini/antigravity-cli/settings.json".force = true;
-    };
-
-    # Gateway mode replaces the built-in catalog with AGY_LLM_GATEWAY_MODELS, so
-    # `model` has to name one of those IDs. `modelProvider` must stay unset:
-    # when present agy takes the direct Gemini API path and ignores the gateway.
-    sessionVariables = lib.mkIf cpaCfg.enable {
-      AGY_LLM_GATEWAY_URL = cpaCfg.url;
-      AGY_LLM_GATEWAY_WIRE_PROTOCOL = "genai";
-      AGY_LLM_GATEWAY_MODELS = const.agyModels;
     };
   };
 

@@ -21,8 +21,7 @@
         llm-agents.overlays.shared-nixpkgs
         magpie.overlays.default
         deploy-rs.overlays.default
-        (_final: prev: {
-          inherit (cpa-reductant.packages.${prev.stdenv.hostPlatform.system}) cpa-reductant;
+        (_final: _prev: {
           # Take sing-box from a newer nixpkgs
           # inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box;
         })
