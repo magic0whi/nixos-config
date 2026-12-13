@@ -6,7 +6,7 @@
     clients = lib.singleton {
       client_id = "firecrawl-mcp";
       client_name = "Firecrawl MCP";
-      client_secret = "$pbkdf2-sha512$310000$5yFlgtqrQL4HqBKlNT1rdQ$mVnY7vLe/G1wYWzgVX75Jg8L6vlOaQmDZ1Ipcc6KN1JvX4.Dnu8v0FxPUgqNyG/QQ1iCC3O2.k3WZUTd3/ifng";
+      client_secret = const.hashes.authelia.oidc.firecrawl-mcp;
       grant_types = [ "client_credentials" ];
       scopes = [ "authelia.bearer.authz" ];
       # The MCP should requests this URL with the RFC 8707 `resource` parameter, not `audience`:

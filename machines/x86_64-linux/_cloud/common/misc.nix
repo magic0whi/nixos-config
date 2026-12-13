@@ -11,7 +11,7 @@
   # Configurations only apply to vmWithDisko
   virtualisation.vmVariantWithDisko = {
     # https://github.com/nix-community/disko/issues/1157#issuecomment-3559146597
-    users.users.${const.username}.initialHashedPassword = const.initial_hashed_password;
+    users.users.${const.username}.initialHashedPassword = const.hashes.initial_hashed_password;
     virtualisation.fileSystems = {
       "/home".neededForBoot = true;
       "/persistent".neededForBoot = lib.mkForce true;

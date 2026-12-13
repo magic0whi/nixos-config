@@ -6,7 +6,7 @@
   services.authelia.instances.main.settings.identity_providers.oidc.clients = lib.singleton {
     client_id = "homebox";
     client_name = "HomeBox";
-    client_secret = "$pbkdf2-sha512$310000$94K/tFC1BtCkEEkASPmnzg$PHiafbx3pREdza5D3rwbgiNV69HXIKW0XrPWFlMuSefKKrRtvgPfKqsYleRsFN4qU8RX/lwqAwFtFqytk2h.HA";
+    client_secret = const.hashes.authelia.oidc.homebox;
     require_pkce = true;
     pkce_challenge_method = "S256";
     redirect_uris = [ "https://homebox.${const.domain}/api/v1/users/login/oidc/callback" ];

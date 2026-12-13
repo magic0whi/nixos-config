@@ -27,6 +27,7 @@ let
         inputs.meta-flake.const
         // import ./const {
           inherit
+            inputs
             pkgs
             mylib
             lib

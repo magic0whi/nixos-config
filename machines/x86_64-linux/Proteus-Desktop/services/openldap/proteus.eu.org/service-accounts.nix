@@ -27,7 +27,7 @@ in
   # loginShell: ${pkgs.shadow}/bin/nologin
   # homeDirectory: /var/empty
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$2/qpzCZL/QW5fczhx60Bwg$64zn/anj0LiNqsupuKnr5UA7B+Ejm3H+JL29NgSqwVs
+  userPassword: ${const.hashes.ldap.service.atuin}
 
   dn: uid=postgres,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -39,7 +39,7 @@ in
   cn: PostgreSQL Database Auth Service
   sn: Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$gAW72T0XdGEPASN6Lw93pw$IoCTZ5kgwFaGAAt92SBp36hglEn/oU3BvY4et8xRY68
+  userPassword: ${const.hashes.ldap.service.postgres}
 
   dn: uid=immich,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -51,7 +51,7 @@ in
   cn: Immich Database Auth Service
   sn: Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$OEpAKFVxRbsfk8djqOY2yg$scRgt8huwIp6bmRTbKxHdf5YzDqbc+sv5O6FdnF59+s
+  userPassword: ${const.hashes.ldap.service.immich}
 
   dn: uid=paperless,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -63,7 +63,7 @@ in
   sn: Service
   cn: Paperless Database Auth Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$ZCKwwHl/8qfXSbgipXXHww$XJWgXYKm8jy4WxhITOkBDLWZi0GhfCLYwpSrgtkhMus
+  userPassword: ${const.hashes.ldap.service.paperless}
 
   dn: uid=${machine_config.authelia.services.authelia.instances.main.user},ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -75,7 +75,7 @@ in
   sn: Service
   cn: Authelia Service & Authelia Database Auth Service
   description: Dedicated LDAP account for Authelia to query the directory & authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$FO5I3Wn6CsduQpv15iZBXQ$B3LtuuB/+5kcJ8gl6ikcN2XgBUK+qdzLNA1Yp93QonM
+  userPassword: ${const.hashes.ldap.service.authelia}
 
   dn: uid=nextcloud,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -87,7 +87,7 @@ in
   sn: Service
   cn: Nextcloud Database Auth Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$KW1J9YdPNePdvjKAr07C3Q$QvyeZxYPF4BBNJGU4/lJuY2ecV1zBQ5RSjz0gxDzKAg
+  userPassword: ${const.hashes.ldap.service.nextcloud}
 
   dn: uid=sssd,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -99,7 +99,7 @@ in
   sn: Service
   cn: SSSD Service
   description: Dedicated LDAP account for SSSD to query the directory
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$I71nfOU2bdoCUvbHZ6lcaA$uCcQtwCSNYzjnx8KlyaU6nb0zDZQHiL2Cf9IGLskr8M
+  userPassword: ${const.hashes.ldap.service.sssd}
 
   dn: uid=forgejo,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -111,7 +111,7 @@ in
   sn: Service
   cn: Forgejo Database Auth Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$Lk6YxoylMGkd2YaTXwYl2g$D/13/TdjrjezdOg3zhEgeI6UJvH9BMZb/xjNPcg17BE
+  userPassword: ${const.hashes.ldap.service.forgejo}
 
   dn: uid=niks3,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -123,7 +123,7 @@ in
   sn: Service
   cn: Niks3 Database Auth Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$P2vBvDvBSv852DZE6hK+KQ$Mx9X6tARLOFI/r8mDnyN9ib6xEXj+XtRY3kLYaXrxqs
+  userPassword: ${const.hashes.ldap.service.niks3}
 
   dn: uid=grafana,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -135,7 +135,7 @@ in
   cn: Metric Service
   sn: Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$JQgfWUpO29+6dRxSw4ubiQ$rOHob39QO18/4PIxhmvHOpMOo1bBdDrMMgB7NP7NvLY
+  userPassword: ${const.hashes.ldap.service.grafana}
 
   dn: uid=prometheus,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -147,7 +147,7 @@ in
   cn: Metric Service
   sn: Service
   description: Dedicated LDAP account for Prometheus Basic Auth
-  userPassword: {PBKDF2-SHA512}10000$JpJRRCT43wqR.HZ.qmJwSg$7gig7HwjF7kZoIlTSX7YpC6QeDlkzZenNu1g332B9SFeZK77uzoezop7hi.o0F0yPVSLQAofadREbkkBusFPRA
+  userPassword: ${const.hashes.ldap.service.prometheus}
 
   dn: uid=homebox,ou=ServiceAccounts,${baseDN}
   objectClass: top
@@ -159,5 +159,5 @@ in
   cn: HomeBox Service
   sn: Service
   description: Dedicated LDAP account for authenticating database user
-  userPassword: {ARGON2}$argon2id$v=19$m=65536,t=2,p=1$7fLGsnCsOSYaTvXmyPXx/A$ubur7NKWnRltGJOXs4GpFEgUuvkoy6kJpv/wEyHwdfI
+  userPassword: ${const.hashes.ldap.service.homebox}
 ''

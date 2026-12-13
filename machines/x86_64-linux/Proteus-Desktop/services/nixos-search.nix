@@ -85,16 +85,16 @@ let
         };
         aWVSALXpZv = {
           # mkpasswd -m bcrypt
-          hash = "$2y$12$VstyWtAiIsDOOQJYhbgJju37W12oyOPRL7iI4XFUn.7WSGZ83d1JW";
+          hash = const.hashes.nixos-search.search;
           reserved = false;
           description = "You Know, for Search";
         };
         flake-info = {
-          hash = "$2b$05$Jf88fBHj.b3me96NjfKdCeoqnWpkX8UJ5HNEEJx6xfZA82j98vWkG";
+          hash = const.hashes.nixos-search.flake-info;
           reserved = false;
         };
         kibanaserver = {
-          hash = "$2b$05$.WcUOSIvwcP41tmzwfMS6O2V6sdhG3yH3ubL7rlF6GOchCOxgu5ei";
+          hash = const.hashes.nixos-search.kibanaserver;
           reserved = true;
           description = "Dashboards service user";
         };
