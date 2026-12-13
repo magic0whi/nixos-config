@@ -31,6 +31,7 @@
           "diff"
           "git-rebase"
           "gitcommit"
+          "hcl" # Terraform
           "html"
           "javascript"
           "jsdoc"
