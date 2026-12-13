@@ -1,5 +1,7 @@
 {
   config,
+  const,
+  lib,
   mylib,
   mySecrets,
   pkgs,
@@ -9,6 +11,12 @@
   sops = {
     secrets.magpie_web_key.sopsFile = mySecrets + "/services/magpie.sops.yaml";
     templates."magpie.env".content = mylib.toEnv { MAGPIE_WEB_KEY = config.sops.placeholder.magpie_web_key; };
+  };
+
+  # Wait for the secrets: `sops-nix.service` is only wanted by `graphical-session-pre.target` (see const/syncthing.nix)
+  systemd.user.services.magpie.Unit = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    After = [ "sops-nix.service" ];
+    Wants = [ "sops-nix.service" ];
   };
 
   services.magpie = {
