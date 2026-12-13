@@ -33,10 +33,7 @@
       groups.plugdev = { };
       # root user are heavily used for remote NixOS deployment
       users = {
-        root = {
-          # initialHashedPassword = config.users.users."${const.username}".initialHashedPassword;
-          openssh.authorizedKeys.keys = config.users.users."${const.username}".openssh.authorizedKeys.keys;
-        };
+        root.openssh.authorizedKeys.keys = config.users.users."${const.username}".openssh.authorizedKeys.keys;
         ${const.username} = {
           description = const.userFullName;
           uid = if pkgs.stdenv.hostPlatform.isDarwin then 501 else 1000;
@@ -72,13 +69,9 @@
         ];
       };
     })
-    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      users.${const.username} = {
-        # nix-darwin doesn't have `users.defaultUserShell`. If this don't work, try
-        # `chsh -s /run/current-system/sw/bin/zsh`
-        shell = pkgs.zsh;
-      };
-    })
+    # nix-darwin lacks `users.defaultUserShell`. If this does not work, try
+    # `chsh -s /run/current-system/sw/bin/zsh`
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin { users.${const.username}.shell = pkgs.zsh; })
   ];
   ## END users.nix
 }
