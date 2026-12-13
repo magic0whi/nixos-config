@@ -84,7 +84,8 @@ in
           mkSbRules' defCfg (
             rules
             ++ [
-              # Block DoH used by apps (e.g. OKX) to bypass FakeIP, while still allowing local `doggo` queries
+              # Block DoH (:443) used by apps (e.g. OKX) to bypass FakeIP,
+              # while still allowing DoT (port 853) and local `doggo` queries
               {
                 type = "logical";
                 mode = "and";
@@ -92,6 +93,7 @@ in
                   {
                     domain = [ "dns.google" ];
                     domain_suffix = [ "cloudflare-dns.com" ];
+                    port = [ 443 ];
                   }
                   {
                     invert = true;
