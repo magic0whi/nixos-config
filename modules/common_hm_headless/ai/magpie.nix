@@ -51,6 +51,7 @@
         "cli-proxy-api"
         "HappyEyeballsV3"
       ];
+      inherit (const) timeZone; # magpie fallback to GMT in systemd
       tray = "window";
     };
     plugins = [
