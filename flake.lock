@@ -24,11 +24,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797077613,
-        "narHash": "sha256-ePJF8xdPoTPhiE87Vv4lGcHaHCw4HStz7Pq8xgOsQ6E=",
+        "lastModified": 1797124841,
+        "narHash": "sha256-4Tx768Vqs++FKWr4Gu9GO4CirN7DRK+LcYNaiBSWQOo=",
         "ref": "refs/heads/main",
-        "rev": "3f398424fc100cf95d9711abbc2d535b30e31c96",
-        "revCount": 1561,
+        "rev": "123ab1bea3ae90d6a1e62b369ba0945c56fc94f6",
+        "revCount": 1563,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/agent-skills"
       },
@@ -451,11 +451,13 @@
     "lix": {
       "flake": false,
       "locked": {
-        "lastModified": 1794334490,
-        "narHash": "sha256-e3NYnUZrELIXz1k51j940H3wlHq0j0ULM/vcUrvoA80=",
-        "rev": "202b739704a2d3a8e7dfb4cdd53435adbac3d889",
-        "type": "tarball",
-        "url": "https://git.lix.systems/api/v1/repos/lix-project/lix/archive/202b739704a2d3a8e7dfb4cdd53435adbac3d889.tar.gz?rev=202b739704a2d3a8e7dfb4cdd53435adbac3d889"
+        "lastModified": 1796060990,
+        "narHash": "sha256-KHe9MFIjHAhexn2E+D+FZmr8BCVyxr9Gykx9GuL5Pc0=",
+        "ref": "release-2.96",
+        "rev": "1a4493eca125f7f57225dfaab32db7ef9f43f8d9",
+        "revCount": 19581,
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/lix"
       },
       "original": {
         "type": "tarball",
@@ -476,12 +478,14 @@
         "lastModified": 1791014283,
         "narHash": "sha256-7KBL8PF28zweSpAAb62Dxo1oznqGUiXLu4807aAFw4s=",
         "rev": "9311ca94aac0ff3378ab4eea887284d11de94158",
-        "type": "tarball",
-        "url": "https://git.lix.systems/api/v1/repos/lix-project/nixos-module/archive/9311ca94aac0ff3378ab4eea887284d11de94158.tar.gz?rev=9311ca94aac0ff3378ab4eea887284d11de94158"
+        "revCount": 189,
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/nixos-module"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://git.lix.systems/lix-project/nixos-module/archive/9311ca94aac0ff3378ab4eea887284d11de94158.tar.gz"
+        "rev": "9311ca94aac0ff3378ab4eea887284d11de94158",
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/nixos-module"
       }
     },
     "llm-agents": {
@@ -553,11 +557,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797077178,
-        "narHash": "sha256-FgTmd/5axdByVSLKfRA07HTyVTJDdNc/2KIIrMGp1B8=",
+        "lastModified": 1797122430,
+        "narHash": "sha256-6SnOtnVKUll/4x2lRMNwPZRDlQEC8UbOZcYHge8YrcI=",
         "ref": "refs/heads/main",
-        "rev": "8f452c3199e7f5f63f7c8c2f02603085b3156157",
-        "revCount": 7,
+        "rev": "bf11570b2a2a84e70d07244e4a4a4528057eb19b",
+        "revCount": 8,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/meta-flake"
       },
