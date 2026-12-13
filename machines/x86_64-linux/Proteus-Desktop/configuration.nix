@@ -42,6 +42,7 @@ in
   environment.systemPackages = [ pkgs.smartmontools ];
   ## END hardware.nix
   ## BEGIN sing-box-client.nix
+  networking.firewall.allowedTCPPorts = [ 2080 ];
   services.resolved.settings.Resolve.DNSStubListenerExtra = [ config.vars.hostAddrs.${hostname}.wire.ipv4NoCidr ]; # for split DNS
   # lib.mkForce to prevent merge
   # services.sing-box.settings = lib.mkForce {

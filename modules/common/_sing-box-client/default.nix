@@ -48,6 +48,8 @@ let
   };
 
   http_client = const.sb.ruleSetCfg.defaultCfg.http_client;
+
+  inherit (config.sops) secrets;
 in
 lib.mkMerge (
   [
@@ -137,7 +139,7 @@ lib.mkMerge (
         type = "api";
         inherit (const.sb.api) listen;
         listen_port = const.sb.api.port;
-        secret._secret = config.sops.secrets.sing-box_api_secret.path;
+        secret._secret = secrets.sing-box_api_secret.path;
         dashboard =
           if isMobile then
             {
@@ -149,10 +151,14 @@ lib.mkMerge (
       };
       inbounds = [
         {
-          listen = "127.0.0.1";
+          listen = if isRouter then "0.0.0.0" else "127.0.0.1";
           listen_port = 2080;
           tag = "Mixed";
           type = "mixed";
+          users = lib.singleton {
+            username._secret = secrets.sing-box_socks5_user.path;
+            password._secret = secrets.sing-box_socks5_password.path;
+          };
         }
         (lib.mkMerge [
           # darwin only allow naming of the form "utun*"
