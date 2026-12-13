@@ -75,7 +75,7 @@ in
             # or `slappasswd -o module-load=pw-pbkdf2.la -h '{PBKDF2-SHA512}'``
             # To verify:
             # `systemd-ask-password -n | nix run nixpkgs#libargon2 -- "$(echo -n 'jIm9hSEdZYbgTAjqXx85IQ' | base64 -d)" -id -v 13 -m 16 -t 2 -p 1`
-            olcRootPW = "{ARGON2}$argon2id$v=19$m=65536,t=2,p=1$jIm9hSEdZYbgTAjqXx85IQ$ugObSc6CHpUPirGXr5v1DFFm29ux7HH1AGtOFN//XaQ";
+            olcRootPW = const.hashes.ldap.root;
             olcDbDirectory = "/var/lib/openldap/openldap-data";
             olcDbIndex = [
               "objectClass eq"

@@ -25,7 +25,7 @@
       clients = lib.singleton {
         client_id = "nextcloud";
         client_name = "Nextcloud";
-        client_secret = "$pbkdf2-sha512$310000$Nf0RYQUukNM3r/FVDi/YDA$RCvY0zSeZFvJgr4F4bubUdBfWbMiL2rQe7oKjoj0995XQNaDrzl4ZfVBDoyBjVipQIVgIvTCcSRN2Ak6Vv7jfQ";
+        client_secret = const.hashes.authelia.oidc.nextcloud;
         require_pkce = true;
         pkce_challenge_method = "S256";
         claims_policy = "nextcloud_userinfo_policy";

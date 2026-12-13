@@ -6,7 +6,7 @@
 }:
 {
   # DEBUG
-  boot.initrd.systemd.emergencyAccess = const.initial_hashed_password;
+  boot.initrd.systemd.emergencyAccess = const.hashes.initial_hashed_password;
 
   # boot.initrd.systemd.extraBin.btrfs = "${pkgs.btrfs-progs}/bin/btrfs"; # Ensure btrfs tool is available in initrd
   # https://github.com/LFour86/nixos-lf/blob/f3f6e5d09f4a04b696e906313f338ee8736cccac/system/programs/systemd.nix

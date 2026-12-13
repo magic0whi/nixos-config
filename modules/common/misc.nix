@@ -59,7 +59,7 @@
       defaultUserShell = if config.programs.zsh.enable then pkgs.zsh else "/bin/sh";
       mutableUsers = false; # Don't allow mutate users outside the config
       users.${const.username} = {
-        # initialHashedPassword = const.initial_hashed_password;
+        # initialHashedPassword = const.hashes.initial_hashed_password;
         isNormalUser = true;
         extraGroups = [
           "input"
