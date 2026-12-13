@@ -25,6 +25,14 @@ in
     };
     systemd.enable = lib.mkEnableOption "The systemd user service that runs the gateway";
     launchd.enable = lib.mkEnableOption "The launchd agent that runs the gateway";
+    environmentFiles = lib.mkOption {
+      type = lib.types.listOf lib.types.path;
+      default = [ ];
+      example = [ "/run/secrets/magpie.env" ];
+      description = ''
+        Files to load as environment variables for the magpie gateway service.
+      '';
+    };
     mutableSettings = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -99,6 +107,7 @@ in
         Unit.Description = "magpie gateway";
         Service = {
           ExecStart = "${lib.getExe cfg.package} serve --web";
+          EnvironmentFile = cfg.environmentFiles;
           Restart = "on-failure";
         };
         Install.WantedBy = [ "default.target" ];
@@ -107,11 +116,21 @@ in
       launchd.agents.magpie = lib.mkIf cfg.launchd.enable {
         enable = true;
         config = {
-          ProgramArguments = [
-            (lib.getExe cfg.package)
-            "serve"
-            "--web"
-          ];
+          ProgramArguments =
+            lib.concatMap (
+              f:
+              let
+                fStr = toString f;
+                optional = lib.hasPrefix "-" fStr;
+                path = if optional then lib.removePrefix "-" fStr else fStr;
+              in
+              [ "${pkgs.execline}/bin/envfile" ] ++ lib.optional optional "-I" ++ [ path ]
+            ) cfg.environmentFiles
+            ++ [
+              (lib.getExe cfg.package)
+              "serve"
+              "--web"
+            ];
           RunAtLoad = true;
           KeepAlive.SuccessfulExit = false; # Restart on failure, like `Restart=on-failure`
           StandardOutPath = "${config.home.homeDirectory}/Library/Logs/magpie/stdout.log";
