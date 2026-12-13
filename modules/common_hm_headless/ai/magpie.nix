@@ -1,9 +1,21 @@
-{ pkgs, ... }:
 {
+  config,
+  mylib,
+  mySecrets,
+  pkgs,
+  ...
+}:
+{
+  sops = {
+    secrets.magpie_web_key.sopsFile = mySecrets + "/services/magpie.sops.yaml";
+    templates."magpie.env".content = mylib.toEnv { MAGPIE_WEB_KEY = config.sops.placeholder.magpie_web_key; };
+  };
+
   services.magpie = {
     enable = true;
     systemd.enable = !pkgs.stdenv.hostPlatform.isDarwin;
     launchd.enable = pkgs.stdenv.hostPlatform.isDarwin;
+    environmentFiles = [ config.sops.templates."magpie.env".path ];
     mutableSettings = true;
     settings = {
       noAutoDownload = true;
