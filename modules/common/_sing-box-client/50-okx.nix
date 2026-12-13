@@ -21,10 +21,13 @@ let
       domain = [ "okg-pri-fra.s3.eu-central-1.amazonaws.com" ];
       domain_suffix = [
         "cnouyi.pizza"
+        "gnmobile1.com" # OKX fallback mirrors, not in geosite-cn
+        "gnmobile2.com"
         "okcoin.com"
         "okg.com"
         "ouyich.biz"
         "ouyizh.co"
+        "yiym1eo.com"
       ];
     }
     { rule_set = "geosite-okx"; }

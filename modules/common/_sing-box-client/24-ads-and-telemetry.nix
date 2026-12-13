@@ -76,7 +76,9 @@ let
         "paypal-ads.com" # PayPal Ads
         "sentry10.bynder.cloud" # Bynder Sentry: error + CSP report ingest
         "singular.net" # Singular: mobile ad attribution / SKAdNetwork (e.g. Yonder)
+        "stun.counterpath.com" # CounterPath (Bria) STUN: WebRTC IP-leak probe (e.g. OKX DE)
         "tanx.com" # Alibaba Tanx: ad exchange
+        "threatcast.guardsquare.com" # Guardsquare ThreatCast: mobile app-protection threat telemetry (e.g. OKX DE)
         "zaius.com" # Optimizely Data Platform (formerly Zaius): CDP / analytics (e.g. HSBC)
       ];
     }

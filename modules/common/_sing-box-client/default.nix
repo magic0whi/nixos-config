@@ -62,7 +62,10 @@ lib.mkMerge (
       dns = {
         final = if isRouter then "Direct" else "Default";
         # Let real-IP connections without SNI (e.g. SSH to proxy nodes) still match domain rules
-        reverse_mapping = isRouter;
+        # Disabled due to CNAME leak: the mapped domain is the last CNAME target, not the queried name. e.g. OKX's mirror
+        # `web3.gihiji.com` CNAMEs to `web3.gihiji.com.eo.dnse4.com` (in geosite-cn), so the flow skips the OKX rule and
+        # goes Direct
+        # reverse_mapping = isRouter;
         servers = lib.mkOrder (0.1 * 2000) (
           lib.optional isFakeIP {
             tag = "FakeIP";
