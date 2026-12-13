@@ -14,6 +14,16 @@
       noUsageStats = true;
       redact = true;
       redactPersonal = true; # Mask personal data
+      redactRules = [
+        {
+          kind = "ITIN";
+          regex = ''9\d{2}-(?:5\d|6[0-5]|7\d|8[0-8]|9[0-2]|9[4-9])-\d{4}'';
+        }
+        {
+          kind = "CARDS_UNIONPAY";
+          regex = ''\b62\d{14,17}\b'';
+        }
+      ];
       redactWordsAnyCase = true; # Case insensitive
       redactWords = [
         "magpie"
