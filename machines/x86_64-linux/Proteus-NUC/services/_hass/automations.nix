@@ -100,16 +100,10 @@ lib: [
       trigger = "time";
       at = "06:30:00";
     };
-    actions = [
-      {
-        action = "light.turn_off";
-        target.entity_id = "light.zhimi_ma4_4baf_indicator_light_2";
-      }
-      {
-        action = "light.turn_on";
-        target.entity_id = "light.zhimi_ma4_4baf_indicator_light_2";
-      }
-    ];
+    actions = lib.singleton {
+      action = "light.turn_on";
+      target.entity_id = "light.zhimi_ma4_4baf_indicator_light_2";
+    };
   }
   {
     id = "1794391415474";
