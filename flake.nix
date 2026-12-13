@@ -128,6 +128,8 @@
       url = "github:marimo-team/marimo-pair";
       flake = false;
     };
+    # NOTE: Problem: Bumping nixos-secrets changed the store path of inputs.nixos-secrets,
+    # that rebuilt nss-cacert and cascaded into every service using it.
     nixos-secrets = {
       url = "git+ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets";
       # url = "path:/home/proteus/Proteus/Projects/OSS/nixos-secrets";
