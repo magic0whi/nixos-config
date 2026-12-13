@@ -38,11 +38,4 @@ in
     nixosCfg = darwin_system;
     isDarwin = true;
   };
-  # deploy_nodes.${name} = {
-  #   ...
-  #   profiles.system = {
-  #     path = deploy-rs.lib.${system}.activate.darwin darwin_system;
-  #     ...
-  #   };
-  # };
 }
