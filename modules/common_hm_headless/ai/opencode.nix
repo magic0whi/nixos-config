@@ -11,7 +11,7 @@
   ...
 }:
 {
-  sops.secrets.llama-server_api_key.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
+  sops.secrets.llama-server_api_key.sopsFile = mySecrets.services."llama-server.sops.yaml";
 
   home.persistence."/persistent".directories = [
     "${xdgRel.configHome}/opencode"

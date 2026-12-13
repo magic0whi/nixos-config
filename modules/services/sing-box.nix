@@ -44,7 +44,7 @@ in
   sops.secrets =
     let
       restartUnits = [ "sing-box.service" ];
-      sopsFile = mySecrets + "/services/sing-box.sops.yaml";
+      sopsFile = mySecrets.services."sing-box.sops.yaml";
     in
     {
       sing-box_anytls_password = { inherit restartUnits sopsFile; };
@@ -52,7 +52,7 @@ in
       # Shared with ddclient (Cloudflare "Edit zone DNS" token), used for ACME DNS-01
       ddclient_cloudflare_password = {
         inherit restartUnits;
-        sopsFile = mySecrets + "/Cloud/ddclient.sops.yaml";
+        sopsFile = mySecrets.Cloud."ddclient.sops.yaml";
       };
     };
   services.sing-box = {

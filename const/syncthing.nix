@@ -34,9 +34,9 @@ in
   sops.secrets."${hostname}/syncthing.priv.pem" = lib.mkMerge [
     (lib.optionalAttrs isNixOSModule { restartUnits = [ "syncthing.service" ]; })
     {
-      sopsFile = mySecrets + "/${hostname}/syncthing.priv.pem.sops";
+      sopsFile = mySecrets.${hostname}."syncthing.priv.pem.sops";
       format = "binary"; # Required when loading raw files instead of yaml/json structures
-      # sops-nix doesn't have restartUnits for home manager
+      # sops-nix does not have restartUnits for home manager
       # https://github.com/ryantm/agenix/issues/84
       # restartUnits = ["syncthing-init.service" "syncthing.service"];
     }
@@ -58,7 +58,7 @@ in
       enable = true;
       # nix run nixpkgs#syncthing -- generate --config myconfig/"
       key = config.sops.secrets."${hostname}/syncthing.priv.pem".path;
-      cert = "${mySecrets + "/${hostname}/syncthing.pub.pem"}";
+      cert = mySecrets.${hostname}."syncthing.pub.pem";
       settings = {
         options.urAccepted = -1; # Decline anonymous usage reporting (-1 = declined, 0 = undecided, >0 = accepted version)
         options.stunServers = map (h: "${h}:3478") const.networking.stunServers.udp;

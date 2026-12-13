@@ -186,7 +186,28 @@ in
             mypkg
             const
             ;
-          mySecrets = inputs.nixos-secrets;
+          # NOTE: Problem: Bumping nixos-secrets changed the store path of inputs.nixos-secrets,
+          # that rebuilt nss-cacert and cascaded into every service using it.
+          # Convert to an attrSet to solve the problem
+          mySecrets =
+            let
+              mk_secret_tree =
+                dir:
+                builtins.mapAttrs (
+                  name: type:
+                  let
+                    full_path = "${dir}/${name}";
+                  in
+                  if type == "directory" then
+                    mk_secret_tree full_path
+                  else
+                    builtins.path {
+                      path = full_path;
+                      name = lib.strings.sanitizeDerivationName name;
+                    }
+                ) (builtins.readDir dir);
+            in
+            mk_secret_tree inputs.nixos-secrets;
         }
         // specialArgs;
       in

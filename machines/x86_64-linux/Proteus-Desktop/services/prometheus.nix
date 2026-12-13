@@ -17,11 +17,11 @@ in
     {
       prometheus-exporter_token = {
         inherit owner;
-        sopsFile = mySecrets + "/services/prometheus-exporter.sops.yaml";
+        sopsFile = mySecrets.services."prometheus-exporter.sops.yaml";
       };
       prometheus_password = {
         inherit owner;
-        sopsFile = mySecrets + "/${hostname}/prometheus.sops.yaml";
+        sopsFile = mySecrets.${hostname}."prometheus.sops.yaml";
       };
     };
 

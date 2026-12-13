@@ -57,7 +57,7 @@ in
       });
 
   sops.secrets.monworker_token = {
-    sopsFile = mySecrets + "/${hostname}/monworker.sops.yaml";
+    sopsFile = mySecrets.${hostname}."monworker.sops.yaml";
     restartUnits = with containers; [
       monworker-cuda.serviceName
       monworker-igpu.serviceName

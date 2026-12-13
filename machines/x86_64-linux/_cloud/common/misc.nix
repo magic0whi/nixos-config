@@ -31,7 +31,7 @@
   sops.secrets =
     let
       sharedCfg = {
-        sopsFile = mySecrets + "/Cloud/ddclient.sops.yaml";
+        sopsFile = mySecrets.Cloud."ddclient.sops.yaml";
         restartUnits = [ "ddclient.service" ];
       };
     in

@@ -9,7 +9,7 @@
 }:
 {
   sops = {
-    secrets.magpie_web_key.sopsFile = mySecrets + "/services/magpie.sops.yaml";
+    secrets.magpie_web_key.sopsFile = mySecrets.services."magpie.sops.yaml";
     templates."magpie.env".content = mylib.toEnv { MAGPIE_WEB_KEY = config.sops.placeholder.magpie_web_key; };
   };
 

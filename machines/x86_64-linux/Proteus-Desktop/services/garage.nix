@@ -9,7 +9,7 @@ in
 {
   sops.secrets =
     let
-      sopsFile = mySecrets + "/${config.networking.hostName}/garage.sops.yaml";
+      sopsFile = mySecrets.${config.networking.hostName}."garage.sops.yaml";
     in
     {
       garage-ui_client_secret = { inherit sopsFile; };

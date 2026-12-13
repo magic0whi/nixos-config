@@ -27,7 +27,7 @@ in
   sops =
     let
       restartUnits = [ "homebox.service" ];
-      sopsFile = mySecrets + "/${hostname}/homebox.sops.yaml";
+      sopsFile = mySecrets.${hostname}."homebox.sops.yaml";
     in
     {
       secrets = {

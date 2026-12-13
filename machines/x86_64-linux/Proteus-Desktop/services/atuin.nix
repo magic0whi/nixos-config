@@ -22,7 +22,7 @@ in
     {
       secrets.atuin_db_password = {
         inherit restartUnits;
-        sopsFile = mySecrets + "/${hostname}/atuin.sops.yaml";
+        sopsFile = mySecrets.${hostname}."atuin.sops.yaml";
       };
       templates."atuin.env" = {
         inherit restartUnits;

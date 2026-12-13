@@ -7,7 +7,7 @@
 }:
 {
   ## BEGIN llama-server.nix
-  sops.secrets.llama-server_api_key.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
+  sops.secrets.llama-server_api_key.sopsFile = mySecrets.services."llama-server.sops.yaml";
 
   # Tuned for 24 GB M4 Pro at GPT-OSS 20B's full native 128K context (OpenCode):
   # ~11.3 GiB weights (native MXFP4 MoE, 3.6B active) + 3.0 GiB f16 KV (12 full-attn

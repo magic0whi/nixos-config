@@ -45,7 +45,7 @@ in
     };
   sops.secrets =
     let
-      sopsFile = mySecrets + "/${hostname}/nextcloud.sops.yaml";
+      sopsFile = mySecrets.${hostname}."nextcloud.sops.yaml";
     in
     {
       nextcloud_db_password = {

@@ -19,7 +19,7 @@ in
     in
     {
       secrets.easytier_network_secret = lib.mkMerge [
-        { sopsFile = mySecrets + "/services/easytier.sops.yaml"; }
+        { sopsFile = mySecrets.services."easytier.sops.yaml"; }
         mkRestartUnits
       ];
       templates."easytier.env" = lib.mkMerge [

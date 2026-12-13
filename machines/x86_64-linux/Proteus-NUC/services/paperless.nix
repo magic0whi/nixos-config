@@ -23,7 +23,7 @@ in
     };
   sops =
     let
-      sopsFile = mySecrets + "/${hostname}/paperless.sops.yaml";
+      sopsFile = mySecrets.${hostname}."paperless.sops.yaml";
       restartUnits = [
         "paperless-scheduler.service"
         "paperless-task-queue.service"
