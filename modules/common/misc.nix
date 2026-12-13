@@ -10,7 +10,7 @@
   system.stateVersion = if pkgs.stdenv.hostPlatform.isDarwin then const.darwinStateVersion else const.nixosStateVersion;
 
   # Add my self-signed CA certificate to the system-wide trust store.
-  security.pki.certificateFiles = [ (mySecrets + "/www/proteus_ca.pub.pem") ];
+  security.pki.certificateFiles = [ mySecrets.www."proteus_ca.pub.pem" ];
 
   nixpkgs.config.allowUnfree = true; # Allow chrome, vscode to install
 

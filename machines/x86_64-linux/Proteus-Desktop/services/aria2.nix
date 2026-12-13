@@ -33,7 +33,7 @@ in
   };
   systemd.services.aria2.unitConfig.RequiresMountsFor = [ mount_path ];
   sops.secrets.aria2_rpc_secret = {
-    sopsFile = mySecrets + "/${hostname}/aria2.sops.yaml";
+    sopsFile = mySecrets.${hostname}."aria2.sops.yaml";
     restartUnits = [ "aria2.service" ];
   };
 

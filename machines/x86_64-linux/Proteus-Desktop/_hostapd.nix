@@ -19,7 +19,7 @@ in
   boot.requiredKernelModules = [ "rtl8812au" ];
 
   sops.secrets.proteus_ap_password = {
-    sopsFile = mySecrets + "/${hostname}/hostapd.sops.yaml";
+    sopsFile = mySecrets.${hostname}."hostapd.sops.yaml";
     restartUnits = [ "hostapd.service" ];
   };
   services.hostapd = {

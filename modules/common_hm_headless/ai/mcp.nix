@@ -28,7 +28,7 @@ in
 {
   sops.secrets =
     let
-      sopsFile = mySecrets + "/services/mcp.sops.yaml";
+      sopsFile = mySecrets.services."mcp.sops.yaml";
     in
     lib.mkMerge [
       (lib.genAttrs
@@ -48,7 +48,7 @@ in
         mcp_firecrawl_client_secret = { inherit sopsFile; };
         mcp_github_token = {
           key = "github_token";
-          sopsFile = lib.mkForce (mySecrets + "/services/github.sops.yaml");
+          sopsFile = lib.mkForce mySecrets.services."github.sops.yaml";
         };
       }
     ];

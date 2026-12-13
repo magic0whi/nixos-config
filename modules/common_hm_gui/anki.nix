@@ -23,7 +23,7 @@ let
 in
 {
   home.persistence."/persistent".directories = [ "${xdgRel.dataHome}/Anki2" ];
-  sops.secrets.anki_sync_key.sopsFile = mySecrets + "/services/anki.sops.yaml";
+  sops.secrets.anki_sync_key.sopsFile = mySecrets.services."anki.sops.yaml";
   # Installed directly until `programs.anki.enable` is switched on below.
   home.packages = lib.optionals (!config.programs.anki.enable) [ anki_pkg ];
 

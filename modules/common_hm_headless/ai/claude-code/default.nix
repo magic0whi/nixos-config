@@ -12,7 +12,7 @@ let
 in
 {
   sops.secrets = lib.mkIf useClaudeCodeToken {
-    claude-code_token.sopsFile = mySecrets + "/services/claude-code.sops.yaml";
+    claude-code_token.sopsFile = mySecrets.services."claude-code.sops.yaml";
   };
   programs.zsh.initContent = lib.mkIf useClaudeCodeToken (
     lib.mkAfter ''

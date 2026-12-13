@@ -48,7 +48,7 @@ in
 
   sops =
     let
-      sopsFile = mySecrets + "/${hostname}/plane.sops.yaml";
+      sopsFile = mySecrets.${hostname}."plane.sops.yaml";
 
       backend_units = with restart_units; [
         plane-api

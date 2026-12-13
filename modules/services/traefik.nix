@@ -34,7 +34,7 @@ in
   };
   sops.secrets."traefik_server.priv.pem" = lib.mkMerge [
     {
-      sopsFile = mySecrets + "/www/proteus_server.priv.pem.sops";
+      sopsFile = mySecrets.www."proteus_server.priv.pem.sops";
       format = "binary";
     }
     (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
@@ -75,7 +75,7 @@ in
     # Dynamic configuration defines routing rules, backend services, and certificate management.
     dynamicConfigOptions =
       let
-        server_pub_crt = mySecrets + "/www/proteus_server.pub.pem";
+        server_pub_crt = mySecrets.www."proteus_server.pub.pem";
       in
       {
         # Establish the default fallback certificate.

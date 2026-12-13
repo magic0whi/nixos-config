@@ -21,7 +21,7 @@ in
     };
   sops =
     let
-      sopsFile = mySecrets + "/${hostname}/forgejo.sops.yaml";
+      sopsFile = mySecrets.${hostname}."forgejo.sops.yaml";
     in
     {
       secrets = {

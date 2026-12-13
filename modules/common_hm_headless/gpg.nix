@@ -15,10 +15,7 @@
     # https://www.gnupg.org/gph/en/manual/x334.html
     publicKeys = [
       {
-        source = builtins.path {
-          path = mySecrets + "/${const.email}.pub.asc"; # email contains illegal character '@'
-          name = "${const.username}.pub.asc";
-        };
+        source = mySecrets."${const.email}.pub.asc";
         trust = 5; # Ultimate trust
       }
     ];

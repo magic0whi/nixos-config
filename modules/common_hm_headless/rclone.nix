@@ -6,7 +6,7 @@
   ...
 }:
 {
-  sops.secrets.rclone_nextcloud_password.sopsFile = mySecrets + "/services/rclone.sops.yaml";
+  sops.secrets.rclone_nextcloud_password.sopsFile = mySecrets.services."rclone.sops.yaml";
 
   programs.rclone = {
     enable = true;

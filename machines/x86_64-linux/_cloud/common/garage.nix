@@ -20,7 +20,7 @@ in
 
   sops.secrets =
     let
-      sopsFile = mySecrets + "/Cloud/garage.sops.yaml";
+      sopsFile = mySecrets.Cloud."garage.sops.yaml";
     in
     {
       garage-ui_client_secret = { inherit sopsFile; };

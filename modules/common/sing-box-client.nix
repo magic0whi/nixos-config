@@ -13,7 +13,7 @@ in
 {
   sops.secrets =
     let
-      sopsFile = mySecrets + "/services/sing-box.sops.yaml";
+      sopsFile = mySecrets.services."sing-box.sops.yaml";
     in
     # Add conditional restartUnits to the secrets
     builtins.mapAttrs
@@ -26,7 +26,7 @@ in
       )
       {
         # "sing-box_config.json" = {
-        #   sopsFile = "${mySecrets + "/sing-box_config.json.sops"}";
+        #   sopsFile = mySecrets."sing-box_config.json.sops";
         #   format = "binary";
         # };
         sing-box_anytls_password = { inherit sopsFile; };

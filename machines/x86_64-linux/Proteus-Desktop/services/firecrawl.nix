@@ -47,7 +47,7 @@ in
 
   sops =
     let
-      sopsFile = mySecrets + "/${hostname}/firecrawl.sops.yaml";
+      sopsFile = mySecrets.${hostname}."firecrawl.sops.yaml";
       postgres_units = [
         "${containers.firecrawl-api.serviceName}.service"
         "${containers.firecrawl-postgres.serviceName}.service"

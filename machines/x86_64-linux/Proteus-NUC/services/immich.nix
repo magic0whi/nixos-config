@@ -25,7 +25,7 @@ in
 
   sops =
     let
-      sopsFile = mySecrets + "/${hostname}/immich.sops.yaml";
+      sopsFile = mySecrets.${hostname}."immich.sops.yaml";
       restartUnits = [
         "immich-machine-learning.service"
         "immich-server.service"
