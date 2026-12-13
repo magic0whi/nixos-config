@@ -200,7 +200,7 @@ in
           "focus.up" = "Unassigned";
         }
         // lib.listToAttrs (
-          lib.concatMap (i: [
+          builtins.concatMap (i: [
             (lib.nameValuePair "switchWorkspace.${i}" "${mod}+${i}")
             (lib.nameValuePair "moveToWorkspace.${i}" "${mod}+Shift+${i}")
             (lib.nameValuePair "moveColumnToWorkspace.${i}" "${ctrl}+${mod}+${i}")

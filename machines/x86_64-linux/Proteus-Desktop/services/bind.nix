@@ -48,10 +48,10 @@ let
         lib.mapAttrsToList (type: concat_map_subs type (if type == "A" then nic.ipv4NoCidr else nic.ipv6NoCidr)) nic.subdomains;
 
       # Traverse hosts' NICs
-      concat_map_nics = host: lib.concatMap concat_map_sub_types (builtins.attrValues host);
+      concat_map_nics = host: builtins.concatMap concat_map_sub_types (builtins.attrValues host);
     in
     # Traverse hosts
-    lib.concatMap concat_map_nics (builtins.attrValues hostAddrs);
+    builtins.concatMap concat_map_nics (builtins.attrValues hostAddrs);
 
   # [ "@" subname1 ] -> [ example.com. subname1.example.com. ]
   gen_ptr_targets =
