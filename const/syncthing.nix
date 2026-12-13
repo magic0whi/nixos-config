@@ -41,6 +41,14 @@ in
       # restartUnits = ["syncthing-init.service" "syncthing.service"];
     }
   ];
+  # The HM `sops-nix.service` is only wanted by `graphical-session-pre.target`, so at login it can lose the race against
+  # `syncthing.service`, whose key-copy step then fails and leaves `syncthing-init.service` (Requires=) dead
+  systemd.user.services = lib.mkIf (!isNixOSModule && pkgs.stdenv.hostPlatform.isLinux) {
+    syncthing.Unit = {
+      After = [ "sops-nix.service" ];
+      Wants = [ "sops-nix.service" ];
+    };
+  };
   services.syncthing = lib.mkMerge [
     (lib.optionalAttrs isNixOSModule {
       openDefaultPorts = true;
