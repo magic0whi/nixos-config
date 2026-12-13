@@ -225,7 +225,7 @@ in
           builtins.concatMap const.networking.findAllHostContains const.networking.forwardAuthServices
         );
       in
-      lib.concatMap (
+      builtins.concatMap (
         _hostname: with const.networking.allHostAddrs.${_hostname}.easytier; [
           ipv4NoCidr
           ipv6NoCidr

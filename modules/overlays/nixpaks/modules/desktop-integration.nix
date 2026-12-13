@@ -28,7 +28,7 @@ in
       # SNI name is <pid>-<Qt tray instance ID>. The PID is from the nixpak
       # namespace and varies with the inner AppImage/FHS startup chain.
       // builtins.listToAttrs (
-        lib.concatMap (
+        builtins.concatMap (
           id:
           map (instance: lib.nameValuePair "org.kde.StatusNotifierItem-${toString id}-${toString instance}" "own") (
             lib.range 1 10
@@ -40,7 +40,7 @@ in
       # Chromium's MPRIS name is lowercase even though its app ID ends in
       # Chromium; retain the full ID and toolkit spelling as well.
       dbus.policies = builtins.listToAttrs (
-        lib.concatMap
+        builtins.concatMap
           (name: [
             (lib.nameValuePair "org.mpris.MediaPlayer2.${name}" "own")
             (lib.nameValuePair "org.mpris.MediaPlayer2.${name}.*" "own")
