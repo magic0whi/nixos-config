@@ -24,11 +24,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797124841,
-        "narHash": "sha256-4Tx768Vqs++FKWr4Gu9GO4CirN7DRK+LcYNaiBSWQOo=",
+        "lastModified": 1797139235,
+        "narHash": "sha256-7bBV9WwQXLmSa3P3ak7he6ndffbtHMX98V9yY78zy1I=",
         "ref": "refs/heads/main",
-        "rev": "123ab1bea3ae90d6a1e62b369ba0945c56fc94f6",
-        "revCount": 1563,
+        "rev": "20814a12707c31fc8709ce48d3558c7456875c59",
+        "revCount": 1564,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/agent-skills"
       },
@@ -602,11 +602,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794473171,
-        "narHash": "sha256-Nf/U2oihVXYM5mhqQJ5sjCKtrZIIPhiTxf4XIk/B4lQ=",
+        "lastModified": 1797136936,
+        "narHash": "sha256-7ifOkvIODAylQYdfX7c6PWolbcrYwLsU6nupq9Vrzbk=",
         "ref": "main",
-        "rev": "60f1c426bab45caf815558a64d2439f4fd5a9329",
-        "revCount": 2445,
+        "rev": "b311cce2a792a65f4188ab28e0aaaa02bb1e6066",
+        "revCount": 2447,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nix-darwin/"
       },
@@ -640,11 +640,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796983103,
-        "narHash": "sha256-TruNNTKBcEvTWg+K3tO7LJzJJ7etRgrTeDkj2I9UzGQ=",
+        "lastModified": 1797137063,
+        "narHash": "sha256-FKcDtbFulOU9sfqmcKcbOrEMwCCCerSyhv5sakDYNr0=",
         "ref": "refs/heads/main",
-        "rev": "85f2c7857dd8c3195da38f3720f617dc4968113b",
-        "revCount": 246,
+        "rev": "f4ee13074f27950e22981318d9672f034578b812",
+        "revCount": 248,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       },
