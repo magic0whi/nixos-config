@@ -18,11 +18,7 @@
       };
     in
     [
-      (mk_client "Desktop" ""
-        const.hashes.authelia.oidc.garage-ui.desktop
-      )
-      (mk_client "GCP" ":8443"
-        const.hashes.authelia.oidc.garage-ui.gcp
-      )
+      (mk_client "Desktop" "" const.hashes.authelia.oidc.garage-ui.desktop)
+      (mk_client "GCP" ":8443" const.hashes.authelia.oidc.garage-ui.gcp)
     ];
 }
