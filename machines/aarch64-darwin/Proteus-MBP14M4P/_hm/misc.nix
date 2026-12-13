@@ -7,7 +7,7 @@
 }:
 {
   ## BEGIN llama-server.nix
-  sops.secrets.llama-server_api_token.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
+  sops.secrets.llama-server_api_key.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
 
   # Tuned for 24 GB M4 Pro at GPT-OSS 20B's full native 128K context (OpenCode):
   # ~11.3 GiB weights (native MXFP4 MoE, 3.6B active) + 3.0 GiB f16 KV (12 full-attn
@@ -35,7 +35,7 @@
               }
               -a gpt-oss-20b # API model alias (/v1/models, matched by opencode.nix)
               --host 127.0.0.1 --port 8080 # loopback only; Traefik terminates TLS on :443
-              --api-key-file ${config.sops.secrets.llama-server_api_token.path} # bearer token from sops
+              --api-key-file ${config.sops.secrets.llama-server_api_key.path} # bearer token from sops
               -ngl 99 # offload all 24 MoE layers to Metal GPU
               -c 131072 # full native 128K context (3.0 GiB KV at unquantized f16)
               -np 1 # single slot so full context stays contiguous

@@ -11,7 +11,7 @@
   ...
 }:
 {
-  sops.secrets.llama-server_api_token.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
+  sops.secrets.llama-server_api_key.sopsFile = mySecrets + "/services/llama-server.sops.yaml";
 
   home.persistence."/persistent".directories = [
     "${xdgRel.configHome}/opencode"
@@ -46,7 +46,7 @@
               "http://127.0.0.1:8080/v1"
             else
               "https://llama.${const.domain}/v1";
-          apiKey = "{file:${config.sops.secrets.llama-server_api_token.path}}";
+          apiKey = "{file:${config.sops.secrets.llama-server_api_key.path}}";
         };
         models."gpt-oss-20b" = {
           name = "GPT-OSS 20B (MXFP4)";
