@@ -33,7 +33,6 @@ in
         sing-box_api_secret = { inherit sopsFile; };
       }
     // {
-      sing-box_socks5_user = { inherit sopsFile; };
       sing-box_socks5_password = { inherit sopsFile; };
     };
 

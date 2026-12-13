@@ -156,7 +156,7 @@ lib.mkMerge (
           tag = "Mixed";
           type = "mixed";
           users = lib.singleton {
-            username._secret = secrets.sing-box_socks5_user.path;
+            username = const.username;
             password._secret = secrets.sing-box_socks5_password.path;
           };
         }
