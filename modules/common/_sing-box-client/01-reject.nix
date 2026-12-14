@@ -1,16 +1,12 @@
 {
-  const,
   lib,
   mylib,
   ruleSetCfg,
+  realIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.01;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  # fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  # no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   defCfg.action = "reject";
   rules = [
@@ -61,9 +57,9 @@ let
   ];
 in
 {
-  dns.rules = lib.mkOrder realip_pri (mylib.mkSbRules' true defCfg rules);
+  dns.rules = lib.mkOrder realIpPri (mylib.mkSbRules' true defCfg rules);
   route = {
-    rules = lib.mkOrder sniff_pri (
+    rules = lib.mkOrder sniffPri (
       mylib.mkSbRules' false defCfg (
         rules
         ++ [

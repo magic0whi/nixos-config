@@ -31,6 +31,7 @@ let
         (import ./11-regions.nix {
           dnsServerCfg = null;
           inherit lib;
+          pri = 114514;
         }).outbounds.content
       );
     };
@@ -257,7 +258,7 @@ lib.mkMerge (
         # other fields
         # Ref: https://sing-box.sagernet.org/configuration/route/rule/#default-fields
         #
-        # IP/process/port rules go before the sniff rule (`no_sniff_pri`), domain rules after it (`sniff_pri`);
+        # IP/process/port rules go before the sniff rule (`noSniffPri`), domain rules after it (`sniffPri`);
         # DNS hijack comes last
         rules = lib.mkMerge [
           # https://sing-box.sagernet.org/configuration/route/sniff/
@@ -301,8 +302,14 @@ lib.mkMerge (
   # NOTE: `args` only has arguments from what this files being imported
   ++ map (
     file:
+    let
+      pri = lib.toIntBase10 (builtins.head (builtins.match "([0-9]+)-.*" (baseNameOf file))) / 100.0;
+    in
     import file (
-      {
+      args
+      // const.sb
+      // shared_cfg
+      // {
         inherit
           isDarwin
           isLinux
@@ -310,11 +317,13 @@ lib.mkMerge (
           isServer
           isRouter
           isFakeIP
+          pri
           ;
+        realIpPri = pri * const.sb.dnsFakeIpPri;
+        fakeIpPri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
+        noSniffPri = pri * const.sb.routeSniffPri;
+        sniffPri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
       }
-      // args
-      // const.sb
-      // shared_cfg
     )
   ) (mylib.scanPath ./.)
 )

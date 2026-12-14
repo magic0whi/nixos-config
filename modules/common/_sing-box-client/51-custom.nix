@@ -1,18 +1,16 @@
 {
-  const,
   lib,
   mylib,
   dnsServerCfg,
   isFakeIP,
   ruleSetCfg,
   selectorCfg,
+  fakeIpPri,
+  noSniffPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.51;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Custom";
   rules = [
@@ -69,7 +67,7 @@ in
         detour = out;
       }
     );
-    rules = lib.mkOrder fakeip_pri (mylib.mkSbRules true out rules);
+    rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
   };
   outbounds = lib.singleton (
     selectorCfg
@@ -84,14 +82,14 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder no_sniff_pri (
+        (lib.mkOrder noSniffPri (
           mkSbRules out (
             lib.singleton {
               rule_set = [ "geoip-telegram" ];
             }
           )
         ))
-        (lib.mkOrder sniff_pri (mkSbRules out rules))
+        (lib.mkOrder sniffPri (mkSbRules out rules))
       ];
     rule_set =
       let

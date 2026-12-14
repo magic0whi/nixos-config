@@ -6,13 +6,12 @@
   mylib,
   ruleSetCfg,
   selectorCfg,
+  realIpPri,
+  fakeIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.50;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "BankHK";
   cn_override_rules = [ (import ./_alipayhk.nix) ];
@@ -57,13 +56,13 @@ in
         mkSbRules = mylib.mkSbRules true;
       in
       lib.mkMerge [
-        (lib.mkOrder realip_pri (
+        (lib.mkOrder realIpPri (
           if isFakeIP then
             builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg
           else
             mkSbRules out cn_override_rules
         ))
-        (lib.mkIf (!isFakeIP) (lib.mkOrder fakeip_pri (mkSbRules out rules)))
+        (lib.mkIf (!isFakeIP) (lib.mkOrder fakeIpPri (mkSbRules out rules)))
       ];
   };
   outbounds = lib.singleton (
@@ -74,7 +73,7 @@ in
     }
   );
   route = {
-    rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out (cn_override_rules ++ rules));
+    rules = lib.mkOrder sniffPri (mylib.mkSbRules false out (cn_override_rules ++ rules));
     rule_set =
       let
         inherit (ruleSetCfg) urlPrefix defaultCfg;

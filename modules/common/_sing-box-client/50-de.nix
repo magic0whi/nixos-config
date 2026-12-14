@@ -1,15 +1,13 @@
 {
-  const,
   isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
+  fakeIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.50;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Germany";
   rules = [
@@ -30,9 +28,9 @@ let
   ];
 in
 {
-  dns.rules = lib.mkIf (!isFakeIP) (lib.mkOrder fakeip_pri (mylib.mkSbRules true out rules));
+  dns.rules = lib.mkIf (!isFakeIP) (lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules));
   route = {
-    rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
+    rules = lib.mkOrder sniffPri (mylib.mkSbRules false out rules);
     rule_set =
       let
         inherit (ruleSetCfg) urlPrefix defaultCfg;

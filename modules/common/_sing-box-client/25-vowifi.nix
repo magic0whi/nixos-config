@@ -1,16 +1,14 @@
 {
-  const,
   dnsServerCfg,
   lib,
   mylib,
   selectorCfg,
+  realIpPri,
+  noSniffPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.25;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "VoWiFi";
   rules = lib.singleton {
@@ -32,7 +30,7 @@ in
         detour = out;
       }
     );
-    rules = lib.mkOrder realip_pri (mylib.mkSbRules true out rules);
+    rules = lib.mkOrder realIpPri (mylib.mkSbRules true out rules);
   };
   outbounds = lib.singleton (
     selectorCfg
@@ -46,7 +44,7 @@ in
       mkSbRules = mylib.mkSbRules false;
     in
     lib.mkMerge [
-      (lib.mkOrder no_sniff_pri (
+      (lib.mkOrder noSniffPri (
         mkSbRules out [
           {
             network = "udp";
@@ -61,6 +59,6 @@ in
           }
         ]
       ))
-      (lib.mkOrder sniff_pri (mkSbRules out rules))
+      (lib.mkOrder sniffPri (mkSbRules out rules))
     ];
 }

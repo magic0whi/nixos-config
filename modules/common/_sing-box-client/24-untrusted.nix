@@ -4,12 +4,12 @@
   mylib,
   ruleSetCfg,
   selectorCfg,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.24;
-  pri_httpdns = 0.529;
-  mk_sniff_pri = pri: pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
+  # TODO: use sniffPri is fine?
+  pri_httpdns = 0.529 * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Untrusted";
 in
@@ -28,7 +28,7 @@ in
       in
       lib.mkMerge [
         # Plain HTTP (detected by sniffing)
-        (lib.mkOrder (mk_sniff_pri pri) (
+        (lib.mkOrder sniffPri (
           mkSbRules out [
             {
               type = "logical";
@@ -57,7 +57,7 @@ in
           ]
         ))
         # Bare-IP connections
-        (lib.mkOrder (mk_sniff_pri pri_httpdns) (
+        (lib.mkOrder pri_httpdns (
           mkSbRules out [
             {
               type = "logical";

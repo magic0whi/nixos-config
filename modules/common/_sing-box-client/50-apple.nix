@@ -1,5 +1,4 @@
 {
-  const,
   dnsServerCfg,
   isFakeIP,
   lib,
@@ -7,13 +6,12 @@
   ruleSetCfg,
   selectorCfg,
   isRouter,
+  fakeIpPri,
+  noSniffPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.50;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Apple";
   super_rules = [
@@ -42,7 +40,7 @@ in
       let
         mkSbRules = mylib.mkSbRules true;
       in
-      lib.mkOrder fakeip_pri (builtins.concatMap (rules: mkSbRules rules.out rules.rules) super_rules);
+      lib.mkOrder fakeIpPri (builtins.concatMap (rules: mkSbRules rules.out rules.rules) super_rules);
   };
   outbounds = map (
     rule:
@@ -59,7 +57,7 @@ in
       in
       lib.mkMerge (
         [
-          (lib.mkOrder no_sniff_pri (
+          (lib.mkOrder noSniffPri (
             mkSbRules out (
               lib.singleton {
                 rule_set =
@@ -73,7 +71,7 @@ in
             )
           ))
         ]
-        ++ (map (rules: lib.mkOrder sniff_pri (mkSbRules rules.out rules.rules)) super_rules)
+        ++ (map (rules: lib.mkOrder sniffPri (mkSbRules rules.out rules.rules)) super_rules)
       );
     rule_set =
       let
