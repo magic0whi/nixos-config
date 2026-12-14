@@ -1,6 +1,39 @@
-{ pkgs, xdgRel, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  mylib,
+  xdgRel,
+  ...
+}:
 {
   home.persistence."/persistent".directories = [ "${xdgRel.configHome}/mozc" ];
+
+  # Rime: toggle 中/英 with Ctrl+F19 (sent by keyd, see nixos_gui/peripherals.nix)
+  xdg.dataFile."fcitx5/rime/default.custom.yaml" = {
+    text = mylib.toYAML {
+      patch = {
+        "ascii_composer/switch_key/Shift_L" = "noop";
+        "ascii_composer/switch_key/Shift_R" = "noop";
+        # Ctrl is required: processors run in order `ascii_composer → recognizer
+        # → key_binder → …`. In ascii mode, ascii_composer returns kRejected for
+        # any plain non-switch key (sending it to the app), so a bare F19 never
+        # reaches key_binder. Keys with Ctrl/Alt/Super get kNoop instead ("possible
+        # key binding"), letting key_binder toggle both ways.
+        # Ref:
+        # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L123-L127
+        # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L129-L133
+        "key_binder/bindings/+" = lib.singleton {
+          when = "always";
+          accept = "Control+F19";
+          toggle = "ascii_mode";
+        };
+      };
+    };
+    # Nix store files have mtime 1, so Rime never sees them as changed and keeps the stale build.
+    # Drop the compiled configs/schemas to force a rebuild on the next deploy
+    onChange = ''rm -f "${config.xdg.dataHome}/fcitx5/rime/build/"*.yaml'';
+  };
 
   i18n.inputMethod = {
     enable = true;
@@ -21,8 +54,8 @@
       fcitx5-gtk # GTK IM module
     ];
     fcitx5.settings = {
-      # Toggle 中/英 with F19, sent by keyd when tapping the Esc key (see peripherals.nix)
-      globalOptions."Hotkey/TriggerKeys"."0" = "F19";
+      # Toggle 中/英 with Ctrl+F19, sent by keyd when tapping the Esc key (see peripherals.nix)
+      globalOptions."Hotkey/TriggerKeys"."0" = "Control+F19";
       addons.classicui.globalSection = {
         "Vertical Candidate List" = false;
         PerScreenDPI = true;
@@ -55,8 +88,7 @@
           "Default Layout" = "us";
           DefaultIM = "rime";
         };
-        "Groups/1/Items/0".Name = "keyboard-us";
-        "Groups/1/Items/1".Name = "rime";
+        "Groups/1/Items/0".Name = "rime";
       };
     };
   };

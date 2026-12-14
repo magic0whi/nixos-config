@@ -15,10 +15,11 @@
         main = {
           # Overloads the CapsLock key to function as both escape (when tapped) and control (when held)
           capslock = "overload(control, esc)";
-          # Mimic macOS: tap to toggle 中/英 (send F19, fcitx5's trigger key), hold for capslock
-          # F19 is a key in F13-F24 that XKB leaves as unmapped
+          # I use F19 to mimic macOS: tap to toggle 中/英, hold for capslock
+          # F19 is a key in F13-F24 that XKB leaves as unmapped. Ctrl is needed for Rime: its ascii_composer rejects
+          # plain keys in ascii mode before key_binder sees them, but passes modified keys through
           # `timeout()` ref: https://github.com/rvaiya/keyd/blob/f564288ac2b19d2305a5b39023c474805ff8fce5/docs/keyd.scdoc#L754
-          esc = "timeout(f19, 300, capslock)";
+          esc = "timeout(C-f19, 300, capslock)";
         };
       };
     };
