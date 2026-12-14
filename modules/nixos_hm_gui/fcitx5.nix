@@ -9,6 +9,14 @@
 {
   home.persistence."/persistent".directories = [ "${xdgRel.configHome}/mozc" ];
 
+  # TIP: Listing available schemas
+  # for p in rime-ice rime-data; do
+  #   d=$(nix build --no-link --print-out-paths nixpkgs#$p)/share/rime-data
+  #   echo "== $p"
+  #   for f in $d/*.schema.yaml; do
+  #     printf '  %-24s %s\n' "$(basename $f .schema.yaml)" "$(rg -m1 -o '^  name: *(.*)' -r '$1' $f)"
+  #   done
+  # done
   xdg.dataFile =
     let
       mk_rime_cfg = name: text: {
@@ -47,7 +55,7 @@
               __include = "rime_ice_suggestion:/";
               schema_list = [
                 { schema = "rime_ice"; } # Pinyin (雾凇拼音)
-                { schema = "bopomofo_tw"; } # Zhuyin with Taiwan-standard characters (注音·臺灣正體), from rime-data
+                { schema = "bopomofo"; } # Zhuyin (注音)
                 { schema = "japanese"; }
               ];
             }
@@ -60,6 +68,9 @@
           ];
         }
       ))
+      # Default the character-form switch [zh_hant, zh_hans, zh_hant_hk, zh_hant_tw]
+      (mk_rime_cfg "bopomofo.custom.yaml" (mylib.toYAML { patch."switches/@2/reset" = 2; }))
+
       # Japanese's key_binder doesn't `import_preset: default`, so it misses the binding above
       (mk_rime_cfg "japanese.custom.yaml" (mylib.toYAML { patch = toggle_ascii_binding; }))
 
