@@ -11,7 +11,7 @@
     # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
     # Pinned as of 2026-11-29, branch: master
     home-manager = {
-      url = "github:nix-community/home-manager/5f5abf5eb8de62d954232f3797b5bf4505656b91";
+      url = "git+https://git.proteus.eu.org/proteus/home-manager";
       # The `follows` keyword in inputs is used for inheritance.
       # Here, `inputs.nixpkgs` of home-manager is kept consistent with the
       # `inputs.nixpkgs` of the current flake, to avoid problems caused by
