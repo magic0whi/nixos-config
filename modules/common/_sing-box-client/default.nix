@@ -249,7 +249,7 @@ lib.mkMerge (
       route = {
         auto_detect_interface = lib.mkDefault true;
         default_domain_resolver = "Bootstrap";
-        final = "Default";
+        final = if isRouter then "Direct" else "Default";
         # The default rule uses the following matching logic:
         # (domain || domain_suffix || domain_keyword || domain_regex || geosite || geoip || ip_cidr || ip_is_private) &&
         # (port || port_range) &&
