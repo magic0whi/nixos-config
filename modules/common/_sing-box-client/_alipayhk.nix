@@ -1,7 +1,4 @@
-# Overseas AlipayHK / Alipay+ / Ant International endpoints (in geosite-cn via
-# alipay.hk, alipay.com, alipayobjects.com, marmot-cloud.com, alibaba.com,
-# alicdn.com); must resolve ahead of 53-cn.nix (`realIpPri`) and be exempted on
-# exit nodes
+# Overseas AlipayHK / Alipay+ / Ant International endpoints
 {
   domain = [
     "ac.alipay.com"
