@@ -116,6 +116,7 @@ in
       launchd.agents.magpie = lib.mkIf cfg.launchd.enable {
         enable = true;
         config = {
+          # NOTE: HM does not have .command/.script options under launchd.*
           ProgramArguments =
             lib.concatMap (
               f:
