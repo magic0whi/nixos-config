@@ -2,6 +2,7 @@
   config,
   const,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -10,27 +11,20 @@ let
     map
       (
         node:
-        (lib.evalModules {
-          modules = lib.singleton {
-            options.nodeCfg = lib.mkOption {
-              type = with lib.types; submodule { freeformType = (pkgs.formats.json { }).type; };
-              default = lib.mkMerge [
-                node
-                {
-                  # Shared config across nodes
-                  type = "naive";
-                  server_port = 443;
-                  username = "proteus";
-                  password._secret = config.sops.secrets.sing-box_anytls_password.path;
-                  tls.enabled = true;
-                  # NOTE: China Mobile heavily throttles QUIC traffic
-                  # quic = true;
-                  udp_over_tcp = true;
-                }
-              ];
-            };
-          };
-        }).config.nodeCfg
+        mylib.evalMerge { type = (pkgs.formats.json { }).type; } [
+          node
+          {
+            # Shared config across nodes
+            type = "naive";
+            server_port = 443;
+            username = "proteus";
+            password._secret = config.sops.secrets.sing-box_anytls_password.path;
+            tls.enabled = true;
+            # NOTE: China Mobile heavily throttles QUIC traffic
+            # quic = true;
+            udp_over_tcp = true;
+          }
+        ]
       )
       (
         map (
