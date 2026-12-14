@@ -1,5 +1,4 @@
 {
-  const,
   lib,
   mylib,
   ruleSetCfg,
@@ -8,9 +7,6 @@
   ...
 }:
 let
-  # TODO: use sniffPri is fine?
-  pri_httpdns = 0.529 * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
-
   out = "Untrusted";
 in
 {
@@ -57,7 +53,7 @@ in
           ]
         ))
         # Bare-IP connections
-        (lib.mkOrder pri_httpdns (
+        (lib.mkOrder sniffPri (
           mkSbRules out [
             {
               type = "logical";
@@ -65,16 +61,16 @@ in
               rules = [
                 # NOTE: Wechat will randomly pick port to perform HTTPDNS queries
                 # Ports utilized by Wechat's HTTPDNS
-                # {
-                #   port = [
-                #     80
-                #     443
-                #     853
-                #     8053
-                #     8080
-                #     8443
-                #   ];
-                # }
+                {
+                  port = [
+                    80
+                    443
+                    853
+                    8053
+                    8080
+                    8443
+                  ];
+                }
                 # Selects bare-IP connections
                 {
                   invert = true;
