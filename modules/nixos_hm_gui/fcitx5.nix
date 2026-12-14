@@ -55,7 +55,12 @@
     ];
     fcitx5.settings = {
       # Toggle 中/英 with Ctrl+F19, sent by keyd when tapping the Esc key (see peripherals.nix)
-      globalOptions."Hotkey/TriggerKeys"."0" = "Control+F19";
+      globalOptions = {
+        "Hotkey/TriggerKeys"."0" = "Control+F19";
+        # Switch IM groups (Default ↔ Rime); the default Super+Space opens noctalia's launcher in niri
+        "Hotkey/EnumerateGroupForwardKeys"."0" = "Control+Alt+space";
+        "Hotkey/EnumerateGroupBackwardKeys"."0" = "Control+Alt+Shift+space";
+      };
       addons.classicui.globalSection = {
         "Vertical Candidate List" = false;
         PerScreenDPI = true;
