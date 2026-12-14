@@ -9,50 +9,115 @@
 {
   home.persistence."/persistent".directories = [ "${xdgRel.configHome}/mozc" ];
 
-  # Rime: toggle 中/英 with Ctrl+F19 (sent by keyd, see nixos_gui/peripherals.nix)
-  xdg.dataFile."fcitx5/rime/default.custom.yaml" = {
-    text = mylib.toYAML {
-      patch = {
-        "ascii_composer/switch_key/Shift_L" = "noop";
-        "ascii_composer/switch_key/Shift_R" = "noop";
-        # Ctrl is required: processors run in order `ascii_composer → recognizer
-        # → key_binder → …`. In ascii mode, ascii_composer returns kRejected for
-        # any plain non-switch key (sending it to the app), so a bare F19 never
-        # reaches key_binder. Keys with Ctrl/Alt/Super get kNoop instead ("possible
-        # key binding"), letting key_binder toggle both ways.
-        # Ref:
-        # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L123-L127
-        # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L129-L133
-        "key_binder/bindings/+" = lib.singleton {
-          when = "always";
-          accept = "Control+F19";
-          toggle = "ascii_mode";
+  xdg.dataFile =
+    let
+      mk_rime_cfg = name: text: {
+        "fcitx5/rime/${name}" = {
+          inherit text;
+          # Nix store files have mtime 1, so Rime never sees them as changed and keeps the stale build.
+          # Drop the compiled configs/schemas to force a rebuild on the next deploy
+          onChange = ''rm -f "${config.xdg.dataHome}/fcitx5/rime/build/"*.yaml'';
         };
       };
-    };
-    # Nix store files have mtime 1, so Rime never sees them as changed and keeps the stale build.
-    # Drop the compiled configs/schemas to force a rebuild on the next deploy
-    onChange = ''rm -f "${config.xdg.dataHome}/fcitx5/rime/build/"*.yaml'';
-  };
+      # Toggle 中/英 with Ctrl+F19 (sent by keyd, see nixos_gui/peripherals.nix)
+      # Ctrl is required: processors run in order `ascii_composer → recognizer
+      # → key_binder → …`. In ascii mode, ascii_composer returns kRejected for
+      # any plain non-switch key (sending it to the app), so a bare F19 never
+      # reaches key_binder. Keys with Ctrl/Alt/Super get kNoop instead ("possible
+      # key binding"), letting key_binder toggle both ways.
+      # Ref:
+      # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L123-L127
+      # - https://github.com/rime/librime/blob/33e78140250125871856cdc5b42ddc6a5fcd3cd4/src/rime/gear/ascii_composer.cc#L129-L133
+      toggle_ascii_binding."key_binder/bindings/+" = lib.singleton {
+        when = "always";
+        accept = "Control+F19";
+        toggle = "ascii_mode";
+      };
+    in
+    lib.mergeAttrsList [
+      (mk_rime_cfg "default.custom.yaml" (
+        mylib.toYAML {
+          patch = mylib.evalMerge { } [
+            # Schema list
+            {
+              # nixpkgs ships rime-ice's default.yaml as rime_ice_suggestion.yaml (see rime-ice's meta.longDescription)
+              __include = "rime_ice_suggestion:/";
+              schema_list = [
+                { schema = "rime_ice"; } # Pinyin (雾凇拼音)
+                { schema = "bopomofo_tw"; } # Zhuyin with Taiwan-standard characters (注音·臺灣正體), from rime-data
+                { schema = "japanese"; }
+              ];
+            }
+            # Esc (Ctrl+F19) toggles 中/英 instead of Shift
+            {
+              "ascii_composer/switch_key/Shift_L" = "noop";
+              "ascii_composer/switch_key/Shift_R" = "noop";
+            }
+            toggle_ascii_binding
+          ];
+        }
+      ))
+      # Japanese's key_binder doesn't `import_preset: default`, so it misses the binding above
+      (mk_rime_cfg "japanese.custom.yaml" (mylib.toYAML { patch = toggle_ascii_binding; }))
+
+      # librime doesn't follow nested `import_tables`
+      # (DictSettings::GetTables only reads this file's own list), so rime_ice.dict.yaml's tables are listed
+      # directly; keep them in sync with its `import_tables`
+      (mk_rime_cfg "rime_ice_ext.dict.yaml" ''
+        # Rime dictionary
+        # encoding: utf-8
+
+        ---
+        ${mylib.toYAML {
+          name = "rime_ice_ext";
+          version = "1.0";
+          sort = "by_weight";
+          import_tables = [
+            "cn_dicts/8105"
+            "cn_dicts/base"
+            "cn_dicts/ext"
+            "cn_dicts/tencent"
+            "cn_dicts/others"
+            "zhwiki"
+            "moegirl"
+          ];
+        }}
+
+        ...
+      '')
+      (mk_rime_cfg "rime_ice.custom.yaml" (
+        mylib.toYAML {
+          patch = {
+            "translator/dictionary" = "rime_ice_ext";
+            "radical_reverse_lookup/dictionary" = "rime_ice_ext";
+          };
+        }
+      ))
+    ];
 
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
     fcitx5.waylandFrontend = true; # Hyprland supports it
-    fcitx5.addons = with pkgs; [
-      qt6Packages.fcitx5-configtool # Requires manually enable rime using configtool
-      qt6Packages.fcitx5-chinese-addons
-      # Chinese Traditional
-      fcitx5-chewing
-      fcitx5-mozc
-      fcitx5-rime
-      # Pinyin Dictionary
-      fcitx5-pinyin-zhwiki
-      fcitx5-pinyin-moegirl
-      fcitx5-pinyin-minecraft
+    fcitx5.addons =
+      (with pkgs; [
+        qt6Packages.fcitx5-configtool # Requires manually enable rime using configtool
+        fcitx5-gtk # GTK IM module
+      ])
+      ++ lib.singleton (
+        with pkgs;
+        fcitx5-rime.override {
+          # Files from earlier packages win on name clashes, so rime-ice's shadow rime-data's
+          rimeDataPkgs = [
+            rime-ice
+            rime-data
+            rime-japanese
 
-      fcitx5-gtk # GTK IM module
-    ];
+            rime-moegirl
+            rime-zhwiki
+          ];
+        }
+      );
     fcitx5.settings = {
       # Toggle 中/英 with Ctrl+F19, sent by keyd when tapping the Esc key (see peripherals.nix)
       globalOptions = {
@@ -77,23 +142,13 @@
         DarkTheme = "catppuccin-mocha-pink"; # catppuccin-nix doesn't set it
       };
       inputMethod = {
-        GroupOrder."0" = "Default";
-        GroupOrder."1" = "Rime";
+        GroupOrder."0" = "Rime";
         "Groups/0" = {
-          Name = "Default";
-          "Default Layout" = "us";
-          DefaultIM = "keyboard-us";
-        };
-        "Groups/0/Items/0".Name = "keyboard-us";
-        "Groups/0/Items/1".Name = "pinyin";
-        "Groups/0/Items/2".Name = "chewing";
-        "Groups/0/Items/3".Name = "mozc";
-        "Groups/1" = {
           Name = "Rime";
           "Default Layout" = "us";
           DefaultIM = "rime";
         };
-        "Groups/1/Items/0".Name = "rime";
+        "Groups/0/Items/0".Name = "rime";
       };
     };
   };
