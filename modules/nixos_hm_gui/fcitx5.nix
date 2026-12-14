@@ -21,6 +21,8 @@
       fcitx5-gtk # GTK IM module
     ];
     fcitx5.settings = {
+      # Toggle 中/英 with F19, sent by keyd when tapping the Esc key (see peripherals.nix)
+      globalOptions."Hotkey/TriggerKeys"."0" = "F19";
       addons.classicui.globalSection = {
         "Vertical Candidate List" = false;
         PerScreenDPI = true;
@@ -53,7 +55,8 @@
           "Default Layout" = "us";
           DefaultIM = "rime";
         };
-        "Groups/1/Items/0".Name = "rime";
+        "Groups/1/Items/0".Name = "keyboard-us";
+        "Groups/1/Items/1".Name = "rime";
       };
     };
   };
