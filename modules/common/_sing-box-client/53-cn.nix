@@ -1,12 +1,10 @@
 {
   config,
-  const,
   lib,
   mylib,
   ruleSetCfg,
   isDarwin,
   isRouter,
-  pri,
   realIpPri,
   noSniffPri,
   sniffPri,
@@ -19,22 +17,20 @@ let
   rules = [ { rule_set = [ "geosite-cn" ]; } ];
 in
 {
-  dns.rules = lib.mkMerge [
-    (lib.mkOrder realIpPri (mylib.mkSbRules true out rules))
-    (lib.mkOrder ((pri + 0.01) * const.sb.dnsFakeIpPri) (
-      lib.optionals (config.services.sing-box.settings.dns.final != "Direct") [
-        {
-          action = "evaluate";
-          server = out;
-        }
-        {
-          match_response = true;
-          rule_set = "geoip-cn";
-          action = "respond";
-        }
-      ]
-    ))
-  ];
+  dns.rules = lib.mkOrder realIpPri (
+    lib.optionals (config.services.sing-box.settings.dns.final != "Direct") (
+      lib.singleton {
+        action = "evaluate";
+        server = out;
+      }
+      ++ mylib.mkSbRules true out rules
+      ++ lib.singleton {
+        match_response = true;
+        rule_set = "geoip-cn";
+        action = "respond";
+      }
+    )
+  );
   route = {
     rule_set =
       let
