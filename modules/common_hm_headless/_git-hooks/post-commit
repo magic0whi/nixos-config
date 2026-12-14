@@ -18,35 +18,18 @@ BRANCH="$(git symbolic-ref --quiet --short HEAD)" || {
   exit 0
 }
 
-# 2. Detect if local history has diverged from remote (e.g., after resetting and amending a pushed commit)
-# This prevents pulling down the "old" history and overwriting your rewrites.
-# `git rev-parse` turns a name into a commit hash
-if [ -n "$(git rev-parse --abbrev-ref "@{u}" 2>/dev/null)" ]; then
-  BEHIND=$(git rev-list --count "HEAD..@{u}" 2>/dev/null)
-  AHEAD=$(git rev-list --count "@{u}..HEAD" 2>/dev/null)
-
-  # If we are both ahead and behind, it means histories have diverged.
-  # A pull here would merge/rebase the old rewritten commit back in!
-  if [ "$BEHIND" -gt 0 ] && [ "$AHEAD" -gt 0 ]; then
-    echo "⚠️ Local branch has diverged from remote (behind: $BEHIND, ahead: $AHEAD)."
-    echo "⚠️ Skipping auto-pull to prevent restoring old rewritten commits."
-    echo "💡 If you rewrote history, use 'git push --force-with-lease' manually."
-    exit 0
-  fi
-fi
-
-# 3. Safe to sync.
+# 2. Sync. fast-forward refuses if local history has diverged
 echo "🔄 Auto-syncing with remote..."
 if git remote get-url homelab >/dev/null 2>&1; then
   git fetch homelab || exit 0
-  # Check whether remote branch exist and merge
+  # `git rev-parse --verify --quiet` exits 1 if the ref doesn't exist, i.e. the branch isn't on homelab yet.
+  # In that case skip the merge; the push below creates it there.
   if git rev-parse --verify --quiet "refs/remotes/homelab/$BRANCH" >/dev/null &&
-    ! git merge "homelab/$BRANCH"; then
-    echo "⚠️ '$BRANCH' has diverged from 'homelab/$BRANCH'. Skipping auto-push; sync manually."
+    ! git merge --ff-only "homelab/$BRANCH"; then
+    echo "⚠️ '$BRANCH' has diverged from 'homelab/$BRANCH'. Skipping auto-push."
     exit 0
   fi
-  # Remote branch not exist yet, push
   git push && git push homelab "$BRANCH"
 else
-  git pull && git push
+  git pull --ff-only && git push
 fi
