@@ -1,5 +1,4 @@
 {
-  const,
   dnsServerCfg,
   isFakeIP,
   lib,
@@ -9,6 +8,7 @@
   realIpPri,
   fakeIpPri,
   sniffPri,
+  mkFakeIpRules,
   ...
 }:
 let
@@ -41,30 +41,27 @@ let
   ];
 in
 {
-  dns = {
-    servers = lib.mkIf (!isFakeIP) (
-      lib.singleton (
-        dnsServerCfg.direct
-        // {
-          tag = out;
-          detour = out;
-        }
-      )
-    );
-    rules =
-      let
-        mkSbRules = mylib.mkSbRules true;
-      in
-      lib.mkMerge [
-        (lib.mkOrder realIpPri (
-          if isFakeIP then
-            builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg
-          else
-            mkSbRules out cn_override_rules
-        ))
-        (lib.mkIf (!isFakeIP) (lib.mkOrder fakeIpPri (mkSbRules out rules)))
-      ];
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules (cn_override_rules ++ rules)); }
+    else
+      {
+        servers = lib.singleton (
+          dnsServerCfg.direct
+          // {
+            tag = out;
+            detour = out;
+          }
+        );
+        rules =
+          let
+            mkSbRules = mylib.mkSbRules true;
+          in
+          lib.mkMerge [
+            (lib.mkOrder realIpPri (mkSbRules out cn_override_rules))
+            (lib.mkOrder fakeIpPri (mkSbRules out rules))
+          ];
+      };
   outbounds = lib.singleton (
     selectorCfg
     // {

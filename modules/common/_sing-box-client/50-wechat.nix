@@ -1,6 +1,5 @@
 # Wechat (International)
 {
-  const,
   dnsServerCfg,
   isFakeIP,
   lib,
@@ -8,6 +7,7 @@
   selectorCfg,
   realIpPri,
   sniffPri,
+  mkFakeIpRules,
   ...
 }:
 let
@@ -15,23 +15,20 @@ let
   cn_override_rules = [ (import ./_wechat.nix) ];
 in
 {
-  dns = {
-    servers = lib.mkIf (!isFakeIP) (
-      lib.singleton (
-        dnsServerCfg.direct
-        // {
-          tag = out;
-          detour = out;
-        }
-      )
-    );
-    rules = lib.mkOrder realIpPri (
-      if isFakeIP then
-        builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg
-      else
-        mylib.mkSbRules true out cn_override_rules
-    );
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules cn_override_rules); }
+    else
+      {
+        servers = lib.singleton (
+          dnsServerCfg.direct
+          // {
+            tag = out;
+            detour = out;
+          }
+        );
+        rules = lib.mkOrder realIpPri (mylib.mkSbRules true out cn_override_rules);
+      };
   outbounds = lib.singleton (
     selectorCfg
     // {

@@ -128,7 +128,7 @@ lib.mkMerge (
           ])
           # The fake IP is mapped back to the domain before routing, the domain rules in `route.rules` pick the region
           # outbound, and the exit node resolves the domain. This also makes domain matching on server side possible.
-          (lib.mkOrder const.sb.dnsFakeIpPri (lib.optionals isFakeIP const.sb.fakeIpCfg))
+          (lib.optionals isFakeIP (lib.mkOrder const.sb.dnsFakeIpPri const.sb.fakeIpCfg))
         ];
       };
       experimental.cache_file = {
@@ -323,6 +323,7 @@ lib.mkMerge (
         fakeIpPri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
         noSniffPri = pri * const.sb.routeSniffPri;
         sniffPri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
+        mkFakeIpRules = rules: builtins.concatMap (cfg: mylib.mkSbRules' true cfg rules) const.sb.fakeIpCfg;
       }
     )
   ) (mylib.scanPath ./.)
