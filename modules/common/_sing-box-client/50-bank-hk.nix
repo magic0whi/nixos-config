@@ -14,7 +14,10 @@
 let
 
   out = "BankHK";
-  cn_override_rules = [ (import ./_alipayhk.nix) ];
+  cn_override_rules = map import [
+    ./_alipayhk.nix
+    ./_bankhk.nix
+  ];
   rules = [
     {
       domain_suffix = [
@@ -23,8 +26,6 @@ let
         "octopus.com.hk"
 
         "airstarbank.com"
-        "antbank.hk"
-        "asia.ccb.com"
         "welab.bank"
         "za.group"
       ];

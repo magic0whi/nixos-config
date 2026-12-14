@@ -10,14 +10,42 @@
 let
   hostname = config.networking.hostName;
   sub = "${hostname}.sb";
-  # Overseas endpoints under geosite-cn domains
-  cn_domain_exceptions = map (rule: rule // { invert = true; }) (
-    map (name: import (mylib.relToRoot "modules/common/_sing-box-client/_${name}.nix")) [
-      "alipayhk"
-      "okx"
-      "wechat"
-    ]
-  );
+  cn_exempt = {
+    # Overseas endpoints under geosite-cn domains
+    domains = map (rule: rule // { invert = true; }) (
+      map (name: import (mylib.relToRoot "modules/common/_sing-box-client/_${name}.nix")) [
+        "alipayhk"
+        "bankhk"
+        "okx"
+        "wechat"
+      ]
+      ++ [ { rule_set = map (name: "geosite-${name}") cn_exempt.rule_sets; } ]
+    );
+    # rule-sets that has domains overlaped by geosite-cn
+    rule_sets = [
+      "alibaba@!cn"
+      "apple"
+      "binance"
+      "bing"
+      "boc@!cn"
+      "category-games"
+      "category-speedtest"
+      "ccb@!cn"
+      "citic@!cn"
+      "cloudflare"
+      "ctrip@!cn"
+      "ebay"
+      "gfw"
+      "google"
+      "hketgroup"
+      "hsbc"
+      "icbc@!cn"
+      "meta"
+      "microsoft"
+      "oracle"
+      "paypal"
+    ];
+  };
 
   ports = {
     sb = 443;
@@ -79,7 +107,7 @@ in
             no_drop = true;
             type = "logical";
             mode = "and";
-            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_domain_exceptions;
+            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_exempt.domains;
           }
           {
             action = "evaluate";
@@ -154,7 +182,7 @@ in
             action = "reject";
             type = "logical";
             mode = "and";
-            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_domain_exceptions;
+            rules = [ { rule_set = [ "geosite-cn" ]; } ] ++ cn_exempt.domains;
           }
           # Block direct IP requests towards China IPs
           {
@@ -168,32 +196,38 @@ in
           let
             inherit (const.sb.ruleSetCfg) urlPrefix defaultCfg;
           in
-          map (rule_set: defaultCfg // rule_set // { http_client = "Default"; }) [
-            {
-              tag = "asn-china-mobile-as56046";
-              url = "${urlPrefix}/asn/AS56046.srs";
-            }
-            {
-              tag = "asn-china-telecom-as4134";
-              url = "${urlPrefix}/asn/AS4134.srs";
-            }
-            {
-              tag = "asn-china-telecom-as140292";
-              url = "${urlPrefix}/asn/AS140292.srs";
-            }
-            {
-              tag = "asn-china-telecom-as4812";
-              url = "${urlPrefix}/asn/AS4812.srs";
-            }
-            {
-              tag = "geosite-cn";
-              url = "${urlPrefix}/geo/geosite/cn.srs";
-            }
-            {
-              tag = "geoip-cn";
-              url = "${urlPrefix}/geo/geoip/cn.srs";
-            }
-          ];
+          map (rule_set: defaultCfg // rule_set // { http_client = "Default"; }) (
+            [
+              {
+                tag = "asn-china-mobile-as56046";
+                url = "${urlPrefix}/asn/AS56046.srs";
+              }
+              {
+                tag = "asn-china-telecom-as4134";
+                url = "${urlPrefix}/asn/AS4134.srs";
+              }
+              {
+                tag = "asn-china-telecom-as140292";
+                url = "${urlPrefix}/asn/AS140292.srs";
+              }
+              {
+                tag = "asn-china-telecom-as4812";
+                url = "${urlPrefix}/asn/AS4812.srs";
+              }
+              {
+                tag = "geosite-cn";
+                url = "${urlPrefix}/geo/geosite/cn.srs";
+              }
+              {
+                tag = "geoip-cn";
+                url = "${urlPrefix}/geo/geoip/cn.srs";
+              }
+            ]
+            ++ map (name: {
+              tag = "geosite-${name}";
+              url = "${urlPrefix}/geo/geosite/${name}.srs";
+            }) cn_exempt.rule_sets
+          );
       };
     };
   };
