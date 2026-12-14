@@ -11,6 +11,35 @@ lib.runTests {
     expected = ../. + "/test_dir";
   };
 
+  # Attrsets merge key by key
+  test_evalMerge_attrs = {
+    expr = mylib.evalMerge { } [
+      { a.b = 1; }
+      {
+        a.c = 2;
+        d = [ 3 ];
+      }
+    ];
+    expected = {
+      a = {
+        b = 1;
+        c = 2;
+      };
+      d = [ 3 ];
+    };
+  };
+  # A list-merging type concatenates lists
+  test_evalMerge_lists = {
+    expr = mylib.evalMerge { type = (pkgs.formats.json { }).type; } [
+      { l = [ 1 ]; }
+      { l = [ 2 ]; }
+    ];
+    expected.l = [
+      1
+      2
+    ];
+  };
+
   # Bare host and port
   test_getUriPort_bare = {
     expr = mylib.getUriPort "127.0.0.1:3903";
