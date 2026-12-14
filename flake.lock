@@ -499,11 +499,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796795929,
-        "narHash": "sha256-TkoM3My5WkdKHjQvUEWhz1GhwBC2/dw65VcXdntvxNU=",
+        "lastModified": 1797237067,
+        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "8b86ebd164d983bb3355bbe9f109e807a741d528",
+        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
         "type": "github"
       },
       "original": {
@@ -519,11 +519,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797067236,
-        "narHash": "sha256-fTdaYcOls+B/H1eBjEpmyhThZx1HdeNqFgE4Q2Rx11w=",
+        "lastModified": 1797235294,
+        "narHash": "sha256-1OtHW/jhpKh/E2hAMCJl+9ntyQk/uLrX/Ca0Q6i7Mdo=",
         "owner": "yetone",
         "repo": "magpie-releases",
-        "rev": "34a2c93cddf6ada84263a65059d63c3538c60411",
+        "rev": "8128fca1ab4ae01ff61e076fda726cc50bdffdcf",
         "type": "github"
       },
       "original": {
@@ -601,10 +601,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1797136936,
-        "narHash": "sha256-7ifOkvIODAylQYdfX7c6PWolbcrYwLsU6nupq9Vrzbk=",
+        "lastModified": 1797250357,
+        "narHash": "sha256-aEdSh6CS+yRhpNTgH9ZxGdiOaV8Hcn7JmOW9Bs5d5jw=",
         "ref": "main",
-        "rev": "b311cce2a792a65f4188ab28e0aaaa02bb1e6066",
+        "rev": "d4a50e4a8135eaeaa78a3d0f4c5ec0ca5384fb9e",
         "revCount": 2447,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nix-darwin/"
