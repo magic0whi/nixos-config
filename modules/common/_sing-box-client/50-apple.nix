@@ -5,7 +5,6 @@
   mylib,
   ruleSetCfg,
   selectorCfg,
-  isRouter,
   realIpPri,
   fakeIpPri,
   noSniffPri,
@@ -62,13 +61,11 @@ in
           (lib.mkOrder noSniffPri (
             mkSbRules out (
               lib.singleton {
-                rule_set =
-                  lib.singleton "asn-apple-as6185"
-                  # Some IPs are used by DNSPod (e.g. 17.248.225.44)
-                  ++ lib.optionals (!isRouter) [
-                    "asn-apple-as714"
-                    "geoip-apple"
-                  ];
+                rule_set = [
+                  "asn-apple-as6185"
+                  "asn-apple-as714"
+                  "geoip-apple"
+                ];
               }
             )
           ))
@@ -79,31 +76,27 @@ in
       let
         inherit (ruleSetCfg) urlPrefix defaultCfg;
       in
-      map (rule_set: defaultCfg // rule_set) (
-        [
-          {
-            tag = "asn-apple-as6185";
-            url = "${urlPrefix}/asn/AS6185.srs";
-          }
-          {
-            tag = "geosite-apple";
-            url = "${urlPrefix}/geo/geosite/apple.srs";
-          }
-          {
-            tag = "geosite-apple-update";
-            url = "${urlPrefix}/geo/geosite/apple-update.srs";
-          }
-        ]
-        ++ lib.optionals (!isRouter) [
-          {
-            tag = "asn-apple-as714";
-            url = "${urlPrefix}/asn/AS714.srs";
-          }
-          {
-            tag = "geoip-apple";
-            url = "${urlPrefix}/geo-lite/geoip/apple.srs";
-          }
-        ]
-      );
+      map (rule_set: defaultCfg // rule_set) [
+        {
+          tag = "asn-apple-as6185";
+          url = "${urlPrefix}/asn/AS6185.srs";
+        }
+        {
+          tag = "geosite-apple";
+          url = "${urlPrefix}/geo/geosite/apple.srs";
+        }
+        {
+          tag = "geosite-apple-update";
+          url = "${urlPrefix}/geo/geosite/apple-update.srs";
+        }
+        {
+          tag = "asn-apple-as714";
+          url = "${urlPrefix}/asn/AS714.srs";
+        }
+        {
+          tag = "geoip-apple";
+          url = "${urlPrefix}/geo-lite/geoip/apple.srs";
+        }
+      ];
   };
 }
