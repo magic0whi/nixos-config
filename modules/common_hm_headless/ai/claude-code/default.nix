@@ -36,7 +36,7 @@ in
     # ~/.claude/settings.json
     mutableSettings = config.services.magpie.enable;
     settings = {
-      model = "sonnet";
+      model = "opus";
       effortLevel = "high";
       feedbackSurveyRate = 0;
       tui = "fullscreen";
