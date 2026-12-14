@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
 
-# 1. Detect if a rebase or merge is currently in progress
+# 1. Detect if a rebase, merge, cherry-pick, or revert is currently in progress
+# (post-commit also fires for every commit those commands create)
 GIT_DIR="$(git rev-parse --git-dir)"
 
-if [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ] || [ -f "$GIT_DIR/MERGE_HEAD" ]; then
-  echo "⚠️ Rebase or merge in progress. Skipping auto-pull/push to protect local state."
+if [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ] || [ -d "$GIT_DIR/sequencer" ] ||
+  [ -f "$GIT_DIR/MERGE_HEAD" ] || [ -f "$GIT_DIR/CHERRY_PICK_HEAD" ] || [ -f "$GIT_DIR/REVERT_HEAD" ]; then
+  echo "⚠️ Rebase, merge, cherry-pick, or revert in progress. Skipping auto-pull/push to protect local state."
   exit 0
 fi
 
+# HEAD is normally a symbolic ref, a pointer to a branch rather than to a commit
+# see in `.git/HEAD`
+# Use `git reverse --abbrev-ref` would get literal `HEAD` on detached HEAD
+BRANCH="$(git symbolic-ref --quiet --short HEAD)" || {
+  echo "⚠️ Detached HEAD. Skipping auto-pull/push."
+  exit 0
+}
+
 # 2. Detect if local history has diverged from remote (e.g., after resetting and amending a pushed commit)
 # This prevents pulling down the "old" history and overwriting your rewrites.
+# `git rev-parse` turns a name into a commit hash
 if [ -n "$(git rev-parse --abbrev-ref "@{u}" 2>/dev/null)" ]; then
   BEHIND=$(git rev-list --count "HEAD..@{u}" 2>/dev/null)
   AHEAD=$(git rev-list --count "@{u}..HEAD" 2>/dev/null)
@@ -24,10 +35,18 @@ if [ -n "$(git rev-parse --abbrev-ref "@{u}" 2>/dev/null)" ]; then
   fi
 fi
 
-# 3. Safe to sync
+# 3. Safe to sync.
 echo "🔄 Auto-syncing with remote..."
 if git remote get-url homelab >/dev/null 2>&1; then
-  git pull homelab main && git push && git push homelab
+  git fetch homelab || exit 0
+  # Check whether remote branch exist and merge
+  if git rev-parse --verify --quiet "refs/remotes/homelab/$BRANCH" >/dev/null &&
+    ! git merge "homelab/$BRANCH"; then
+    echo "⚠️ '$BRANCH' has diverged from 'homelab/$BRANCH'. Skipping auto-push; sync manually."
+    exit 0
+  fi
+  # Remote branch not exist yet, push
+  git push && git push homelab "$BRANCH"
 else
   git pull && git push
 fi
