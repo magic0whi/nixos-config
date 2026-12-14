@@ -11,25 +11,21 @@
   ...
 }:
 let
-
   out = "Direct";
-
   rules = [ { rule_set = [ "geosite-cn" ]; } ];
 in
-{
+lib.mkIf (!isRouter) {
   dns.rules = lib.mkOrder realIpPri (
-    lib.optionals (config.services.sing-box.settings.dns.final != "Direct") (
-      lib.singleton {
-        action = "evaluate";
-        server = out;
-      }
-      ++ mylib.mkSbRules true out rules
-      ++ lib.singleton {
-        match_response = true;
-        rule_set = "geoip-cn";
-        action = "respond";
-      }
-    )
+    lib.singleton {
+      action = "evaluate";
+      server = out;
+    }
+    ++ mylib.mkSbRules true out rules
+    ++ lib.singleton {
+      match_response = true;
+      rule_set = "geoip-cn";
+      action = "respond";
+    }
   );
   route = {
     rule_set =
@@ -37,10 +33,6 @@ in
         inherit (ruleSetCfg) urlPrefix defaultCfg;
       in
       map (rule_set: defaultCfg // rule_set) [
-        {
-          tag = "asn-alibaba-as37963";
-          url = "${urlPrefix}/asn/AS37963.srs";
-        }
         {
           tag = "geoip-cn";
           url = "${urlPrefix}/geo/geoip/cn.srs";
@@ -55,23 +47,20 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        # Many CN services use HTTPDNS, block them to get real domain. Remove
-        # geoip-cn since router already set final to Direct
-        (lib.mkIf (!isRouter) (
-          lib.mkOrder noSniffPri (
-            mkSbRules out (
-              lib.singleton {
-                type = "logical";
-                mode = "and";
-                rules =
-                  lib.singleton { rule_set = [ "geoip-cn" ]; }
-                  # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
-                  ++ lib.optional isDarwin {
-                    invert = true;
-                    ip_cidr = builtins.head config.networking.dns;
-                  };
-              }
-            )
+        # Many CN services use HTTPDNS, they shadows the real domain in sing-box dashboard
+        (lib.mkOrder noSniffPri (
+          mkSbRules out (
+            lib.singleton {
+              type = "logical";
+              mode = "and";
+              rules =
+                lib.singleton { rule_set = [ "geoip-cn" ]; }
+                # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
+                ++ lib.optional isDarwin {
+                  invert = true;
+                  ip_cidr = builtins.head config.networking.dns;
+                };
+            }
           )
         ))
         (lib.mkOrder sniffPri (mkSbRules out (lib.singleton { rule_set = [ "geosite-cn" ]; })))
