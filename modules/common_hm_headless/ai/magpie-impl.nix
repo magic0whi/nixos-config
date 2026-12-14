@@ -115,23 +115,13 @@ in
 
       launchd.agents.magpie = lib.mkIf cfg.launchd.enable {
         enable = true;
+        environmentFiles = cfg.environmentFiles;
         config = {
-          # NOTE: HM does not have .command/.script options under launchd.*
-          ProgramArguments =
-            lib.concatMap (
-              f:
-              let
-                fStr = toString f;
-                optional = lib.hasPrefix "-" fStr;
-                path = if optional then lib.removePrefix "-" fStr else fStr;
-              in
-              [ "${pkgs.execline}/bin/envfile" ] ++ lib.optional optional "-I" ++ [ path ]
-            ) cfg.environmentFiles
-            ++ [
-              (lib.getExe cfg.package)
-              "serve"
-              "--web"
-            ];
+          ProgramArguments = [
+            (lib.getExe cfg.package)
+            "serve"
+            "--web"
+          ];
           RunAtLoad = true;
           KeepAlive.SuccessfulExit = false; # Restart on failure, like `Restart=on-failure`
           StandardOutPath = "${config.home.homeDirectory}/Library/Logs/magpie/stdout.log";

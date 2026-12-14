@@ -365,18 +365,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795827905,
-        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
-        "type": "github"
+        "lastModified": 1797246792,
+        "narHash": "sha256-dHVpe4MyMmlzjU/vauz5NczQ1qsZgd/oX+MbaORWr0U=",
+        "ref": "refs/heads/master",
+        "rev": "27f99a44e308c2fe07becb7662ce84d604d99af0",
+        "revCount": 7647,
+        "type": "git",
+        "url": "https://git.proteus.eu.org/proteus/home-manager"
       },
       "original": {
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
-        "type": "github"
+        "type": "git",
+        "url": "https://git.proteus.eu.org/proteus/home-manager"
       }
     },
     "i915-sriov-dkms": {
