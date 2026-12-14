@@ -8,7 +8,6 @@
     enable = true;
     # https://github.com/NixOS/nixpkgs/issues/241103#issuecomment-7109669782
     # If you have Developer Subscription: https://github.com/tjni/nix-darwin-codesign
-    autostart = !pkgs.stdenv.hostPlatform.isDarwin; # For keyring
     # NOTE: This makes `keepassxc.ini` a read-only symlink into the Nix store, so changes made in the settings dialog
     # are not saved. Edit them here instead.
     settings = {
