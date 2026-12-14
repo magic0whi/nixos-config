@@ -39,7 +39,10 @@
           # "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
           # "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
           # Others
-          "https://mirrors.sustech.edu.cn/nix-channels/store"
+          # "https://mirrors.sustech.edu.cn/nix-channels/store"
+          "https://mirror.nyist.edu.cn/nix-channels/store"
+          "https://mirror.nju.edu.cn/nix-channels/store"
+          "https://mirrors.ha.edu.cn/nix-channels/store"
           "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
 
           "https://nix-community.cachix.org"
