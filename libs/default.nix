@@ -44,6 +44,19 @@ in
       stateHome = rel xdgCfg.stateHome;
     };
 
+  # Merge definitions with the module system, i.e. `lib.mkMerge` outside a module
+  evalMerge =
+    {
+      type ? lib.types.anything,
+    }:
+    def:
+    (lib.evalModules {
+      modules = lib.singleton {
+        options.out = lib.mkOption { inherit type; };
+        config.out = lib.mkMerge def;
+      };
+    }).config.out;
+
   getUriPort =
     uri:
     let
