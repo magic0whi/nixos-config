@@ -45,6 +45,7 @@ in
         DISABLE_TELEMETRY = "1";
         DISABLE_ERROR_REPORTING = "1";
       };
+      autoMode = import (inputs.agent-skills + "/claude-code-auto.nix");
     };
   };
 }
