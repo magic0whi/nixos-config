@@ -5,7 +5,9 @@
   mylib,
   ruleSetCfg,
   selectorCfg,
+  realIpPri,
   fakeIpPri,
+  mkFakeIpRules,
   sniffPri,
   ...
 }:
@@ -25,16 +27,20 @@ let
   ];
 in
 {
-  dns = lib.mkIf (!isFakeIP) {
-    servers = lib.singleton (
-      dnsServerCfg.default
-      // {
-        tag = out;
-        detour = out;
-      }
-    );
-    rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules rules); }
+    else
+      {
+        servers = lib.singleton (
+          dnsServerCfg.default
+          // {
+            tag = out;
+            detour = out;
+          }
+        );
+        rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
+      };
   outbounds = lib.singleton (
     selectorCfg
     // {

@@ -6,9 +6,11 @@
   ruleSetCfg,
   selectorCfg,
   isRouter,
+  realIpPri,
   fakeIpPri,
   noSniffPri,
   sniffPri,
+  mkFakeIpRules,
   ...
 }:
 let
@@ -27,21 +29,21 @@ let
 
 in
 {
-  dns = lib.mkIf (!isFakeIP) {
-    servers = map (
-      rule:
-      dnsServerCfg.direct
-      // {
-        tag = rule.out;
-        detour = rule.out;
-      }
-    ) super_rules;
-    rules =
-      let
-        mkSbRules = mylib.mkSbRules true;
-      in
-      lib.mkOrder fakeIpPri (builtins.concatMap (rules: mkSbRules rules.out rules.rules) super_rules);
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules (builtins.concatMap (rule: rule.rules) super_rules)); }
+    else
+      {
+        servers = map (
+          rule:
+          dnsServerCfg.direct
+          // {
+            tag = rule.out;
+            detour = rule.out;
+          }
+        ) super_rules;
+        rules = lib.mkOrder fakeIpPri (builtins.concatMap (rules: mylib.mkSbRules true rules.out rules.rules) super_rules);
+      };
   outbounds = map (
     rule:
     selectorCfg

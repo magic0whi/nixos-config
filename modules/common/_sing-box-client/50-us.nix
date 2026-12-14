@@ -2,7 +2,9 @@
   isFakeIP,
   lib,
   mylib,
+  realIpPri,
   fakeIpPri,
+  mkFakeIpRules,
   sniffPri,
   ...
 }:
@@ -32,6 +34,10 @@ let
   };
 in
 {
-  dns.rules = lib.mkIf (!isFakeIP) (lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules));
+  dns.rules =
+    if isFakeIP then
+      lib.mkOrder realIpPri (mkFakeIpRules rules)
+    else
+      lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
   route.rules = lib.mkOrder sniffPri (mylib.mkSbRules false out rules);
 }
