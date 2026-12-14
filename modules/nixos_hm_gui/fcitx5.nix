@@ -16,7 +16,10 @@
           inherit text;
           # Nix store files have mtime 1, so Rime never sees them as changed and keeps the stale build.
           # Drop the compiled configs/schemas to force a rebuild on the next deploy
-          onChange = ''rm -f "${config.xdg.dataHome}/fcitx5/rime/build/"*.yaml'';
+          onChange = ''
+            rm -f "${config.xdg.dataHome}/fcitx5/rime/build/"*.yaml
+            ${pkgs.systemd}/bin/busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 ReloadAddonConfig s rime || true
+          '';
         };
       };
       # Toggle 中/英 with Ctrl+F19 (sent by keyd, see nixos_gui/peripherals.nix)
@@ -60,9 +63,7 @@
       # Japanese's key_binder doesn't `import_preset: default`, so it misses the binding above
       (mk_rime_cfg "japanese.custom.yaml" (mylib.toYAML { patch = toggle_ascii_binding; }))
 
-      # librime doesn't follow nested `import_tables`
-      # (DictSettings::GetTables only reads this file's own list), so rime_ice.dict.yaml's tables are listed
-      # directly; keep them in sync with its `import_tables`
+      # librime doesn't follow nested `import_tables` (non-recursive)
       (mk_rime_cfg "rime_ice_ext.dict.yaml" ''
         # Rime dictionary
         # encoding: utf-8
