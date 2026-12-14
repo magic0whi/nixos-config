@@ -2,10 +2,11 @@
   dnsServerCfg,
   isFakeIP ? false,
   lib,
+  pri,
   ...
 }:
 let
-  pri = 0.11 * 2000;
+  out_pri = pri * 2000;
   _outbounds = [
     {
       tag = "HongKong";
@@ -57,7 +58,7 @@ let
 in
 {
   dns.servers = lib.mkIf (!isFakeIP) (
-    lib.mkOrder pri (
+    lib.mkOrder out_pri (
       map (
         tag:
         dnsServerCfg.default
@@ -68,5 +69,5 @@ in
       ) (map (outbound: outbound.tag) _outbounds)
     )
   );
-  outbounds = lib.mkOrder pri _outbounds;
+  outbounds = lib.mkOrder out_pri _outbounds;
 }

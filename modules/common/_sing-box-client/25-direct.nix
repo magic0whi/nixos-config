@@ -7,14 +7,12 @@
   ruleSetCfg,
   isLinux,
   isMobile,
+  realIpPri,
+  noSniffPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.25;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
-
   out = "Direct";
   rules = [
     {
@@ -35,14 +33,14 @@ let
   ];
 in
 {
-  dns.rules = lib.mkOrder realip_pri (mylib.mkSbRules true out rules);
+  dns.rules = lib.mkOrder realIpPri (mylib.mkSbRules true out rules);
   route = {
     rules =
       let
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder no_sniff_pri (
+        (lib.mkOrder noSniffPri (
           mkSbRules out (
             # BEGIN Processes rules
             [
@@ -76,7 +74,7 @@ in
           )
         ))
 
-        (lib.mkOrder sniff_pri (mkSbRules out rules))
+        (lib.mkOrder sniffPri (mkSbRules out rules))
 
         (lib.mkOrder 2000 (mkSbRules out [ { protocol = "ssh"; } ]))
       ];

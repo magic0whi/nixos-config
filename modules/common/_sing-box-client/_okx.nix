@@ -1,6 +1,6 @@
 # OKX endpoints inside geosite-cn: overseas Alibaba Cloud eKYC / device risk endpoints (via aliyuncs.com) and OKX's
 # rotating mirror domains (web3/www/wspri/wsdexpri/okxwspri mirror OKX's own hostnames, often fronted by Tencent
-# EdgeOne); must resolve ahead of 53-cn.nix (`realip_pri`) and be exempted on exit nodes
+# EdgeOne); must resolve ahead of 53-cn.nix (`realIpPri`) and be exempted on exit nodes
 {
   domain = [
     "ap-southeast-1-ga.device.saf.aliyuncs.com"

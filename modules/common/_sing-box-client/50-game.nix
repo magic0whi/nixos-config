@@ -1,28 +1,26 @@
 {
-  const,
   dnsServerCfg,
   isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
   selectorCfg,
+  realIpPri,
+  fakeIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.50;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Game";
   super_rules = [
     {
-      pri = realip_pri;
+      pri = realIpPri;
       out = "Direct";
       rules = [ { rule_set = "geosite-category-game-platforms-download"; } ];
     }
     {
-      pri = fakeip_pri;
+      pri = fakeIpPri;
       inherit out;
       rules = [ { rule_set = "geosite-category-games"; } ];
     }
@@ -42,7 +40,7 @@ in
     rules = lib.mkMerge (
       map (
         super_rule:
-        lib.mkIf (!isFakeIP || super_rule.pri == realip_pri) (
+        lib.mkIf (!isFakeIP || super_rule.pri == realIpPri) (
           lib.mkOrder super_rule.pri (mylib.mkSbRules true super_rule.out super_rule.rules)
         )
       ) super_rules
@@ -56,7 +54,7 @@ in
     }
   );
   route = {
-    rules = lib.mkOrder sniff_pri (builtins.concatMap (rules: mylib.mkSbRules false rules.out rules.rules) super_rules);
+    rules = lib.mkOrder sniffPri (builtins.concatMap (rules: mylib.mkSbRules false rules.out rules.rules) super_rules);
     rule_set =
       let
         inherit (ruleSetCfg) urlPrefix defaultCfg;

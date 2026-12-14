@@ -6,13 +6,11 @@
   lib,
   mylib,
   selectorCfg,
+  realIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.50;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
-
   out = "WeChat";
   cn_override_rules = [ (import ./_wechat.nix) ];
 in
@@ -27,7 +25,7 @@ in
         }
       )
     );
-    rules = lib.mkOrder realip_pri (
+    rules = lib.mkOrder realIpPri (
       if isFakeIP then
         builtins.concatMap (cfg: mylib.mkSbRules' true cfg cn_override_rules) const.sb.fakeIpCfg
       else
@@ -41,5 +39,5 @@ in
       default = "HongKong";
     }
   );
-  route.rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out cn_override_rules);
+  route.rules = lib.mkOrder sniffPri (mylib.mkSbRules false out cn_override_rules);
 }

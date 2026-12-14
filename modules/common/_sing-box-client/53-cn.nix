@@ -6,13 +6,13 @@
   ruleSetCfg,
   isDarwin,
   isRouter,
+  pri,
+  realIpPri,
+  noSniffPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.53;
-  realip_pri = pri * const.sb.dnsFakeIpPri;
-  no_sniff_pri = pri * const.sb.routeSniffPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "Direct";
 
@@ -20,7 +20,7 @@ let
 in
 {
   dns.rules = lib.mkMerge [
-    (lib.mkOrder realip_pri (mylib.mkSbRules true out rules))
+    (lib.mkOrder realIpPri (mylib.mkSbRules true out rules))
     (lib.mkOrder ((pri + 0.01) * const.sb.dnsFakeIpPri) (
       lib.optionals (config.services.sing-box.settings.dns.final != "Direct") [
         {
@@ -62,7 +62,7 @@ in
         # Many CN services use HTTPDNS, block them to get real domain. Remove
         # geoip-cn since router already set final to Direct
         (lib.mkIf (!isRouter) (
-          lib.mkOrder no_sniff_pri (
+          lib.mkOrder noSniffPri (
             mkSbRules out (
               lib.singleton {
                 type = "logical";
@@ -78,7 +78,7 @@ in
             )
           )
         ))
-        (lib.mkOrder sniff_pri (mkSbRules out (lib.singleton { rule_set = [ "geosite-cn" ]; })))
+        (lib.mkOrder sniffPri (mkSbRules out (lib.singleton { rule_set = [ "geosite-cn" ]; })))
       ];
   };
 }

@@ -1,17 +1,15 @@
 {
-  const,
   dnsServerCfg,
   isFakeIP,
   lib,
   mylib,
   ruleSetCfg,
   selectorCfg,
+  fakeIpPri,
+  sniffPri,
   ...
 }:
 let
-  pri = 0.49;
-  fakeip_pri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
-  sniff_pri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
 
   out = "AI";
   rules = [
@@ -47,7 +45,7 @@ in
         detour = out;
       }
     );
-    rules = lib.mkOrder fakeip_pri (mylib.mkSbRules true out rules);
+    rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
   };
   outbounds = lib.singleton (
     selectorCfg
@@ -57,7 +55,7 @@ in
     }
   );
   route = {
-    rules = lib.mkOrder sniff_pri (mylib.mkSbRules false out rules);
+    rules = lib.mkOrder sniffPri (mylib.mkSbRules false out rules);
     rule_set =
       let
         inherit (ruleSetCfg) urlPrefix defaultCfg;
