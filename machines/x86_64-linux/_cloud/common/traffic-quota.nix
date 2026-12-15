@@ -1,4 +1,3 @@
-# TODO: move to machines/**/clouds
 {
   config,
   lib,
