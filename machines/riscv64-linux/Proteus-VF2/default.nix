@@ -47,7 +47,7 @@ let
       "${nixos_headless}/easytier.nix"
       "${nixos_headless}/impermanence.nix"
       # "${nixos_headless}/misc.nix"
-      # "${nixos_headless}/sssd.nix"
+      "${nixos_headless}/sssd.nix"
       # "${nixos_headless}/systemd-resolved.nix"
 
       # nixos.seat
@@ -137,6 +137,37 @@ let
                 export HOST_PKG_CONFIG="$PKG_CONFIG_FOR_BUILD"
               fi
             '';
+          });
+          # Under strictDeps, `buildInputs` aren't on PATH: configure can't find the
+          # target krb5's `krb5-config` (`AC_PATH_TOOL`), and make can't run glib's
+          # `gdbus-codegen`. Feed configure's documented `KRB5_CFLAGS`/`KRB5_LIBS`
+          # overrides from the target pkg-config, and add a build-platform glib. The
+          # Makefile also hard-codes `AR = ar`, which only exists target-prefixed
+          realmd = prev.realmd.overrideAttrs (old: {
+            nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.glib ];
+            makeFlags = old.makeFlags or [ ] ++ [ "AR=${prev.stdenv.cc.targetPrefix}ar" ];
+            preConfigure = old.preConfigure or "" + ''
+              export KRB5_CFLAGS="$($PKG_CONFIG --cflags krb5)"
+              export KRB5_LIBS="$($PKG_CONFIG --libs krb5)"
+            '';
+          });
+          # `AC_CHECK_FILE` refuses to run when cross compiling; the file never exists
+          # in the sandbox, so answer the cache variable like a native build would
+          adcli = prev.adcli.overrideAttrs (old: {
+            configureFlags = old.configureFlags or [ ] ++ [
+              "ac_cv_file__usr_share_selinux_devel_Makefile=no"
+            ];
+          });
+          # 1. Po4a is a build-time doc tool, but sits in `buildInputs`, which drags in
+          #   target perl modules that can't cross-build (no dynamic loading in the
+          #   cross perl). Use the build platform's instead.
+          # 2. Configure also runs a test program to probe Samba's idmap interface;
+          #   pass the version (Samba 4.25's `source3/include/idmap.h` defines
+          #   `SMB_IDMAP_INTERFACE_VERSION 6`)
+          sssd = prev.sssd.overrideAttrs (old: {
+            configureFlags = old.configureFlags or [ ] ++ [ "--with-smb-idmap-interface-version=6" ];
+            nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.perlPackages.Po4a ];
+            buildInputs = lib.remove prev.perlPackages.Po4a old.buildInputs;
           });
           python3 = prev.python3.override {
             packageOverrides = _: pyprev: {
