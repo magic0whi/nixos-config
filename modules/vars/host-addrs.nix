@@ -59,7 +59,9 @@ let
           default = if config.ipv6 != null then builtins.head (lib.strings.splitString "/" config.ipv6) else null;
         };
 
-        regHost = lib.mkEnableOption "registering the hostname as a subdomain (both A and AAAA records)";
+        regHost = lib.mkEnableOption "Whether to register the hostname as a subdomain (both A and AAAA records)." // {
+          default = true;
+        };
 
         subdomains = lib.mkOption {
           type = lib.types.submodule (subdomainsCfg hostname _nicCfg);
@@ -88,7 +90,6 @@ in
           ipv6 = "fd7a:115c:a1e0::783a:1127/48";
         };
         easytier = {
-          regHost = true;
           ipv4 = "10.0.0.4/24";
           ipv6 = "fdfe:dcba:9877::4/64";
         };

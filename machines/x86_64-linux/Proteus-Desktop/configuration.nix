@@ -14,12 +14,12 @@ in
   ## BEGIN network.nix
   vars.hostAddrs.${hostname} = {
     easytier = {
-      regHost = true;
       ipv4 = "10.0.0.3/24";
       ipv6 = "fdfe:dcba:9877::3/64";
     };
     wire = {
       name = "enp4s0";
+      regHost = false;
       ipv4 = builtins.head config.systemd.network.networks."10-wire".address;
       ipv6 = lib.last config.systemd.network.networks."10-wire".address;
     };

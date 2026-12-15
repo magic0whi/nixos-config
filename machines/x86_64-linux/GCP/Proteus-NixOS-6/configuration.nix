@@ -5,7 +5,6 @@ in
 {
   services.trafficQuota.enable = false;
   vars.hostAddrs.${hostname}.easytier = {
-    regHost = true;
     ipv4 = "10.0.0.10/24";
     ipv6 = "fdfe:dcba:9877::a/64";
   };
