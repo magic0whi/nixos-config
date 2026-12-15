@@ -29,7 +29,8 @@
   ## END syncthing_tray.nix
 
   ## BEGIN browsers.nix
-  services.psd.enable = true; # profile-sync-daemon
+  # profile-sync-daemon, current broken on Chrome with impermanence
+  # services.psd.enable = true;
   # Enable Ozone Wayland support in Chromium and Electron based applications
   home.sessionVariables.NIXOS_OZONE_WL = "1";
   ## END browsers.nix
