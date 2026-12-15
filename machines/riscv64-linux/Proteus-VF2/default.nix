@@ -36,7 +36,7 @@ let
       "${common}/shell.nix"
 
       # common.seat
-      "${common}/fonts.nix"
+      # "${common}/fonts.nix" # WARN: Long time to build
       # "${common}/niks3-auto-upload.nix"
       # "${common}/packages.nix"
       # "${common}/sing-box-client-mobile.nix"
@@ -46,7 +46,7 @@ let
       # nixos.base
       "${nixos_headless}/easytier.nix"
       "${nixos_headless}/impermanence.nix"
-      # "${nixos_headless}/misc.nix"
+      "${nixos_headless}/misc.nix"
       "${nixos_headless}/sssd.nix"
       # "${nixos_headless}/systemd-resolved.nix"
 
