@@ -47,6 +47,7 @@
   networking = {
     useNetworkd = true;
     nftables.enable = true;
+    firewall.extraInputRules = ''udp dport bootps accept comment "Allow DHCP server (systemd-nspawn)"'';
     # Or `services.timesyncd.servers`
     timeServers = [
       "ntp.aliyun.com" # Aliyun NTP Server

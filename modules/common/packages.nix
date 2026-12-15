@@ -1,6 +1,12 @@
 # These a packages available both on Linux & Darwin
 { lib, pkgs, ... }:
 {
+  # iperf3 server
+  networking.firewall = {
+    allowedTCPPorts = [ 5201 ];
+    allowedUDPPorts = [ 5201 ];
+  };
+
   environment.systemPackages =
     (with pkgs; [
       # Misc
