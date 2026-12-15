@@ -1,4 +1,4 @@
-# No-op
+# STUB: No-op
 { lib, ... }:
 {
   options.environment.persistence = lib.mkOption {

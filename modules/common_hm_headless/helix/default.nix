@@ -24,6 +24,12 @@
           "bibtex"
           "c"
           "cmake"
+          # The list of tags that get special colors lives in Helix's `runtime/queries/comment/highlights.scm`
+          # https://github.com/helix-editor/helix/blob/master/runtime/queries/comment/highlights.scm.
+          # Other highlights in the same file:
+          # - `@user` mentions are colored.
+          # - `#123` issue references are colored.
+          # - URIs are colored as links.
           "comment"
           "cpp"
           "css"
