@@ -1,31 +1,33 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 {
+  environment.persistence."/persistent".users = lib.mapAttrs (
+    _: hm_cfg:
+    let
+      xdgRel = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
+    in
+    {
+      # gnome-keyring: holds Chrome's cookie/password encryption key, losing it logs out every site
+      directories = lib.singleton {
+        directory = "${xdgRel.dataHome}/keyrings";
+        mode = "0700";
+      };
+    }
+  ) config.home-manager.users;
+
   # polkitd only reads actions from the system profile (`/run/current-system/sw/share/polkit-1/actions`), so the one
   # shipped by home-manager is invisible, which breaks KeePassXC's Quick Unlock ("Polkit authorisation failed").
   # Installing KeePassXC via environment.systemPackages fixes this.
   environment.systemPackages = [ pkgs.keepassxc ]; # Offline password manager, provides both CLI and GUI
 
-  # Let D-Bus start KeePassXC on demand when an app asks for `org.freedesktop.secrets` (e.g. Chrome at launch).
-  services.dbus.packages = [
-    (pkgs.writeTextDir "share/dbus-1/services/org.freedesktop.secrets.service" (
-      ''
-        [D-BUS Service]
-        Name=org.freedesktop.secrets
-        Exec=${lib.getExe pkgs.keepassxc}
-      ''
-      # When xdg autostart on, SystemdService routes activation to the XDG-autostart
-      # unit with only `Exec=`, a request racing the autostart at login spawns a
-      # second KeePassXC that grabs the bus name.
-      +
-        lib.optionalString (lib.any (hm_cfg: hm_cfg.programs.keepassxc.autostart) (lib.attrValues config.home-manager.users))
-          ''
-            SystemdService=app-org.keepassxc.KeePassXC@autostart.service
-          ''
-    ))
-  ];
+  services.gnome.gnome-keyring.enable = lib.mkDefault true;
+  programs.seahorse.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+  # Secret portal is handled by gnome-keyring
+  xdg.portal.config.common."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
 }
