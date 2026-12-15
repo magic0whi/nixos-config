@@ -31,12 +31,23 @@ let
         "geosite-anthropic"
         "geosite-apple-intelligence"
         "geosite-icloudprivaterelay"
-        "geosite-bing"
         "geosite-github-copilot" # NOTE: must before Microsoft rules
         "geosite-openai"
         "geosite-perplexity"
         "geosite-xai"
         "geosite-google-gemini"
+      ];
+    }
+    # Leave Bing's CN edges (cn.bing.com, th.bing.com, ...) to later rules
+    {
+      type = "logical";
+      mode = "and";
+      rules = [
+        { rule_set = [ "geosite-bing" ]; }
+        {
+          invert = true;
+          rule_set = [ "geosite-bing@cn" ];
+        }
       ];
     }
   ];
@@ -85,6 +96,10 @@ in
         {
           tag = "geosite-bing";
           url = "${urlPrefix}/geo/geosite/bing.srs";
+        }
+        {
+          tag = "geosite-bing@cn";
+          url = "${urlPrefix}/geo/geosite/bing@cn.srs";
         }
         {
           tag = "geosite-github-copilot";

@@ -323,7 +323,17 @@ lib.mkMerge (
         fakeIpPri = pri * (2000 - const.sb.dnsFakeIpPri) + const.sb.dnsFakeIpPri;
         noSniffPri = pri * const.sb.routeSniffPri;
         sniffPri = pri * (2000 - const.sb.routeSniffPri) + const.sb.routeSniffPri;
-        mkFakeIpRules = rules: builtins.concatMap (cfg: mylib.mkSbRules' true cfg rules) const.sb.fakeIpCfg;
+        # Logical rules' top-level can only contain `type` and `mode`, move
+        # `query_type` into their sub-rules
+        mkFakeIpRules =
+          rules:
+          map (
+            rule:
+            if rule.type or null == "logical" && rule ? query_type then
+              removeAttrs rule [ "query_type" ] // { rules = rule.rules ++ [ { inherit (rule) query_type; } ]; }
+            else
+              rule
+          ) (builtins.concatMap (cfg: mylib.mkSbRules' true cfg rules) const.sb.fakeIpCfg);
       }
     )
   ) (mylib.scanPath ./.)
