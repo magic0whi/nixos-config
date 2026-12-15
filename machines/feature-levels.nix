@@ -70,7 +70,6 @@
           "modules/vars/hm-firewall.nix"
 
           "${headless}/easytier.nix"
-          "${headless}/firewall-common.nix"
           "${headless}/impermanence.nix"
           "${headless}/misc.nix"
           "${headless}/sssd.nix"

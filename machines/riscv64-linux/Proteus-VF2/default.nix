@@ -45,7 +45,6 @@ let
 
       # nixos.base
       "${nixos_headless}/easytier.nix"
-      # "${nixos_headless}/firewall-common.nix"
       "${nixos_headless}/impermanence.nix"
       # "${nixos_headless}/misc.nix"
       # "${nixos_headless}/sssd.nix"
