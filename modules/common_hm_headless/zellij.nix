@@ -1,4 +1,5 @@
 {
+  lib,
   xdgRel,
   ...
 }:
@@ -7,6 +8,42 @@
   home.persistence."/persistent".directories = [ "${xdgRel.cacheHome}/zellij" ];
 
   home.shellAliases."zj" = "zellij";
+
+  # OSC 133 prompt marks so zellij's attention system can mark tabs done/failed with the exit status. Only sent inside
+  # zellij, since e.g. Ghostty's own shell integration already sends them outside it. `mkAfter` runs this after
+  # starship's init, which the `PROMPT+=` below relies on.
+  # Ref: https://zellij.dev/documentation/shell-integration
+  programs.zsh.initContent = lib.mkAfter ''
+    if [[ -n $ZELLIJ ]]; then
+      autoload -Uz add-zsh-hook
+      typeset -gi __osc133_running=0
+
+      # `OSC 133 ; C`: start of the command output
+      __osc133_preexec() { __osc133_running=1; printf '\e]133;C\a'; }
+      # `preexec` runs after you press Enter, just before the command starts.
+      add-zsh-hook preexec __osc133_preexec
+
+      __osc133_precmd() {
+        local ret=$?
+
+        # `OSC 133 ; D ; <exit-status>`: end of the command, with its exit status
+        (( __osc133_running )) && printf '\e]133;D;%d\a' "$ret"
+        __osc133_running=0
+
+        # `OSC 133 ; A`: start of the prompt
+        printf '\e]133;A\a'
+        return $ret # Keep $? intact for later precmd hooks
+      }
+      # `precmd` runs just before each prompt is drawn, so right after a command finishes.
+      add-zsh-hook precmd __osc133_precmd
+
+      # - `$'...'` is a string where escapes like `\e` (ESC) and `\a` (BEL) are turned into the actual bytes.
+      # - `%{...%}` inside `PROMPT` tells zsh that the enclosed text takes up
+      #   no screen width. Without it, zsh would count the escape sequence as
+      #   characters and put the cursor in the wrong place.
+      PROMPT+=$'%{\e]133;B\a%}' # End of prompt; starship sets PROMPT once at init, so appending is safe
+    fi
+  '';
   programs.zellij = {
     enable = true;
     extraConfig = ''
@@ -16,6 +53,9 @@
         strider { path "strider"; }
         tab-bar { path "tab-bar"; }
       }
+      // Mark commands running longer than `done_threshold_secs` (default 10s)
+      // as working (showing a half-moon) in the tab bar
+      attention { track_commands true; }
       keybinds clear-defaults=true {
         shared_except "locked" {
           bind "Ctrl g" { SwitchToMode "Locked"; }
