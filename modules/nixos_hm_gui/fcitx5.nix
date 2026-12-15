@@ -32,8 +32,8 @@
         };
       };
       # Toggle 中/英 with Ctrl+F19 (sent by keyd, see nixos_gui/peripherals.nix)
-      # Ctrl is required: processors run in order `ascii_composer → recognizer
-      # → key_binder → …`. In ascii mode, ascii_composer returns kRejected for
+      # Ctrl is required: processors run in order `ascii_composer -> recognizer
+      # -> key_binder -> ...`. In ascii mode, ascii_composer returns kRejected for
       # any plain non-switch key (sending it to the app), so a bare F19 never
       # reaches key_binder. Keys with Ctrl/Alt/Super get kNoop instead ("possible
       # key binding"), letting key_binder toggle both ways.
@@ -135,7 +135,7 @@
       # Toggle 中/英 with Ctrl+F19, sent by keyd when tapping the Esc key (see peripherals.nix)
       globalOptions = {
         "Hotkey/TriggerKeys"."0" = "Control+F19";
-        # Switch IM groups (Default ↔ Rime); the default Super+Space opens noctalia's launcher in niri
+        # Switch IM groups (Default <-> Rime); the default Super+Space opens noctalia's launcher in niri
         "Hotkey/EnumerateGroupForwardKeys"."0" = "Control+Alt+space";
         "Hotkey/EnumerateGroupBackwardKeys"."0" = "Control+Alt+Shift+space";
       };

@@ -32,7 +32,7 @@
     # Don't simply convert bare path using `toString` for options don't allow `types.path` as it doesn't
     # materialize the path to a real store object:
     #   toString (secrets + "/www/x.pem") # "/nix/store/smvmd...-source/secrets/www/x.pem" ctx = {}
-    #   "${secrets + "/www/x.pem"}"       # "/nix/store/a84skj...-proteus_server.pub.pem"  ctx = {"/nix/store/a84skj…": {path = true;}}
+    #   "${secrets + "/www/x.pem"}"       # "/nix/store/a84skj...-proteus_server.pub.pem"  ctx = {"/nix/store/a84skj...": {path = true;}}
     # (measured with builtins.getContext)
     # Store references are built from string context, which prevent it from being GCed
     #
