@@ -139,12 +139,14 @@
           start() { sudo launchctl bootstrap system "/Library/LaunchDaemons/$1.plist"; }
           start-user() { launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$1.plist"; }
 
-          stop() { sudo launchctl bootout "system/$1"; }
-          stop-user() { launchctl bootout "gui/$(id -u)/$1"; }
+          # DANGER: with an empty label `bootout system/` unloads the whole system domain, which reboots macOS (and
+          # `gui/<uid>/` logs the user out), so every function that boots out requires a non-empty label.
+          stop() { : "''${1:?service label required}"; sudo launchctl bootout "system/$1"; }
+          stop-user() { : "''${1:?service label required}"; launchctl bootout "gui/$(id -u)/$1"; }
 
           # `bootout` fails if the service is not loaded, which is fine for a restart
-          restart() { sudo launchctl bootout "system/$1"; start "$1"; }
-          restart-user() { launchctl bootout "gui/$(id -u)/$1"; start-user "$1"; }
+          restart() { : "''${1:?service label required}"; sudo launchctl bootout "system/$1"; start "$1"; }
+          restart-user() { : "''${1:?service label required}"; launchctl bootout "gui/$(id -u)/$1"; start-user "$1"; }
         ''
       );
     };
