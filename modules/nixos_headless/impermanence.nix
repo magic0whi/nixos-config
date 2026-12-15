@@ -34,6 +34,17 @@ in
   environment.persistence."/persistent" = {
     # Sets the mount option x-gvfs-hide on all the bind mounts to hide them from the file manager
     hideMounts = true;
+    # GLib treats bind mounts of a subdirectory as system internal and refuses
+    # to trash on them unless they carry x-gvfs-trash.
+    # x-gvfs-trash: GIO trashes into `~/.local/share/Trash` only files on the
+    # same filesystem as `$HOME`; any other file goes to `.Trash-$UID` at the
+    # top of its own mount.
+    #
+    # WARN: Don't persist `~/.local/share/Trash`: as a bind mount it would live
+    # on /persistent while `$HOME` stays on the ephemeral filesystem, so trashing
+    # an ephemeral file would move across filesystems and fail with EXDEV ("Unable
+    # to trash file ...across filesystem boundaries").
+    allowTrash = true;
     directories = [
       "/etc/ssh"
       "/etc/nix/inputs"

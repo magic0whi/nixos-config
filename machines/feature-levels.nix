@@ -186,6 +186,7 @@
         gui = "modules/nixos_hm_gui";
       in
       map mylib.relToRoot [
+        "${headless}/impermanence.nix"
         "${headless}/udiskie.nix"
 
         "${gui}/fcitx5.nix"
