@@ -5,13 +5,18 @@
   pkgs,
   ...
 }:
+let
+  hm_enabled = config ? home-manager;
+in
 {
-  environment.persistence."/persistent".users = lib.mapAttrs (_: _: {
-    directories = lib.singleton {
-      directory = ".ssh";
-      mode = "0700";
-    };
-  }) config.home-manager.users;
+  environment.persistence."/persistent".users = lib.mkIf hm_enabled (
+    lib.mapAttrs (_: _: {
+      directories = lib.singleton {
+        directory = ".ssh";
+        mode = "0700";
+      };
+    }) config.home-manager.users
+  );
 
   programs.ssh = lib.mkMerge [
     ## BEGIN Common
@@ -67,7 +72,7 @@
     }
     ## END Common
     ## BEGIN NixOS
-    (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+    (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin && hm_enabled) {
       startAgent = !config.home-manager.users.${const.username}.services.gpg-agent.enableSshSupport;
     })
     ## END NixOS

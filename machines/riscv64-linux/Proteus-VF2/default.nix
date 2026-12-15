@@ -20,7 +20,7 @@ let
       "modules/common/nix.nix"
       "modules/common/secrets.nix"
       # "modules/common/shell.nix"
-      # "modules/common/ssh.nix"
+      "modules/common/ssh.nix"
 
       # "modules/nixos_headless/firewall.nix"
       "modules/nixos_headless/impermanence.nix"
