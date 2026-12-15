@@ -38,6 +38,7 @@ in
       format = "binary"; # Required when loading raw files instead of yaml/json structures
       # sops-nix does not have restartUnits for home manager
       # https://github.com/ryantm/agenix/issues/84
+      # TIP: set `systemd.user.services.<name>.Unit.X-Restart-Triggers` instead
       # restartUnits = ["syncthing-init.service" "syncthing.service"];
     }
   ];
