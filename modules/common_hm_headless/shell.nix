@@ -233,13 +233,5 @@
         };
       };
     };
-    # tmux = {
-    #   enable = true;
-    #   keyMode = "vi";
-    #   customPaneNavigationAndResize = true;
-    #   shortcut = "a";
-    #   terminal = "screen-256color";
-    #   extraConfig = "set-option -g set-titles on";
-    # };
   };
 }
