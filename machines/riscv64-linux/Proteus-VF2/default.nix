@@ -3,6 +3,7 @@
   features,
   inputs,
   lib,
+  machineConfigs,
   mylib,
   mypkg,
   ...
@@ -48,7 +49,7 @@ let
       "${nixos_headless}/impermanence.nix"
       "${nixos_headless}/misc.nix"
       "${nixos_headless}/sssd.nix"
-      # "${nixos_headless}/systemd-resolved.nix"
+      "${nixos_headless}/systemd-resolved.nix"
 
       # nixos.seat
       # "${nixos_headless}/binfmt.nix"
@@ -73,10 +74,11 @@ let
   nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
-        name
+        const
+        machineConfigs
         mylib
         mypkg
-        const
+        name
         ;
       machinePath = ./.;
       overlays = (with features; common.baseOverlays ++ nixos.seat.guiOverlays) ++ [
