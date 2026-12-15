@@ -42,4 +42,5 @@
         user = const.username;
       };
     };
+  services.gnome.gnome-keyring.enable = false;
 }
