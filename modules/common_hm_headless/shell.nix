@@ -67,19 +67,6 @@
       sshot = "ssh -o 'ConnectTimeout=10' -o 'IdentitiesOnly=no' -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no'"; # One-time SSH session
       sshstop = "ssh -O stop"; # Close a persistent SSH session
 
-      status = "systemctl status";
-      status-user = "systemctl --user status";
-      show = "systemctl show";
-      show-user = "systemctl --user show";
-      is-active = "systemctl is-active";
-      is-active-user = "systemctl --user is-active";
-      start = "sudo systemctl start";
-      start-user = "systemctl --user start";
-      stop = "sudo systemctl stop";
-      stop-user = "systemctl --user stop";
-      restart = "sudo systemctl restart";
-      restart-user = "systemctl --user restart";
-
       tarxz = "tar -I xz -cvf";
       tarxzls = "tar -I xz -tvf";
       tarzst = "tar -I 'zstd -T0' -cvf";
@@ -92,6 +79,19 @@
       Ci = "wl-copy";
       Co = "wl-paste";
       Coimg = "Co --type image";
+
+      status = "systemctl status";
+      status-user = "systemctl --user status";
+      show = "systemctl show";
+      show-user = "systemctl --user show";
+      is-active = "systemctl is-active";
+      is-active-user = "systemctl --user is-active";
+      start = "sudo systemctl start";
+      start-user = "systemctl --user start";
+      stop = "sudo systemctl stop";
+      stop-user = "systemctl --user stop";
+      restart = "sudo systemctl restart";
+      restart-user = "systemctl --user restart";
     })
   ];
 
@@ -113,15 +113,40 @@
           "completion"
         ];
       };
-      initContent = lib.mkAfter ''
-        export PATH="$PATH:${
-          builtins.concatStringsSep ":" [
-            "$HOME/.local/bin"
-            "$HOME/go/bin"
-            "$HOME/.cargo/bin"
-          ]
-        }"
-      '';
+      initContent = lib.mkAfter (
+        ''
+          export PATH="$PATH:${
+            builtins.concatStringsSep ":" [
+              "$HOME/.local/bin"
+              "$HOME/go/bin"
+              "$HOME/.cargo/bin"
+            ]
+          }"
+        ''
+        # launchd counterparts of the `systemctl` aliases on NixOS. `launchctl` needs a full service target
+        # (`<domain>/<label>`), which an alias cannot build, hence functions. `*-user` targets the GUI domain
+        # of the current user, the plain ones target the `system` domain (via sudo).
+        + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          status() { sudo launchctl print "system/$1"; }
+          status-user() { launchctl print "gui/$(id -u)/$1"; }
+
+          is-active() { sudo launchctl print "system/$1" 2>/dev/null | rg -q 'state = running'; }
+          is-active-user() { launchctl print "gui/$(id -u)/$1" 2>/dev/null | rg -q 'state = running'; }
+
+          # NOTE: `kickstart` does not re-read the plist, so use `bootstrap`/`bootout` which (un)load it. `bootout`
+          # also keeps `KeepAlive` services from being respawned. The plist is looked up by label in the standard
+          # directories (nix-darwin: /Library/LaunchDaemons, home-manager: ~/Library/LaunchAgents).
+          start() { sudo launchctl bootstrap system "/Library/LaunchDaemons/$1.plist"; }
+          start-user() { launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$1.plist"; }
+
+          stop() { sudo launchctl bootout "system/$1"; }
+          stop-user() { launchctl bootout "gui/$(id -u)/$1"; }
+
+          # `bootout` fails if the service is not loaded, which is fine for a restart
+          restart() { sudo launchctl bootout "system/$1"; start "$1"; }
+          restart-user() { launchctl bootout "gui/$(id -u)/$1"; start-user "$1"; }
+        ''
+      );
     };
     # A modern replacement for `ls`, useful in bash/zsh prompt, but not in nushell
     eza = {
