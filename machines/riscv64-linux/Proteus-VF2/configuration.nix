@@ -11,4 +11,12 @@
     };
   };
   boot.loader.systemd-boot.enable = false;
+  # Write an explicit `FDT` line to extlinux.conf instead of relying on the vendor
+  # U-Boot's `fdtfile`
+  hardware.deviceTree.name = "starfive/jh7110-starfive-visionfive-2-v1.3b.dtb";
+  boot.kernelParams = [
+    "console=tty0"
+    "console=ttyS0,115200"
+    "earlycon=sbi"
+  ];
 }
