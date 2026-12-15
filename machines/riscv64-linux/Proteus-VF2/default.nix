@@ -16,7 +16,14 @@ let
       common = "modules/common";
       nixos_headless = "modules/nixos_headless";
     in
-    map mylib.relToRoot [
+    (with inputs; [
+      disko.nixosModules.disko
+      impermanence.nixosModules.default
+      nixos-hardware.nixosModules.starfive-visionfive-2
+      # lix-module.nixosModules.default
+      sops-nix.nixosModules.sops
+    ])
+    ++ map mylib.relToRoot [
       # common.base
       "modules/vars/forward-auth-services.nix"
       "modules/vars/host-addrs.nix"
@@ -29,7 +36,7 @@ let
       "${common}/shell.nix"
 
       # common.seat
-      # "${common}/fonts.nix"
+      "${common}/fonts.nix"
       # "${common}/niks3-auto-upload.nix"
       # "${common}/packages.nix"
       # "${common}/sing-box-client-mobile.nix"
@@ -45,7 +52,20 @@ let
       # "${nixos_headless}/systemd-resolved.nix"
 
       # nixos.seat
+      # "${nixos_headless}/binfmt.nix"
+      # "${nixos_headless}/fhs.nix"
+      # "${nixos_headless}/fonts.nix"
+      # "${nixos_headless}/krnl-compat.nix"
+      # "${nixos_headless}/packages.nix"
+      # "${nixos_headless}/power-mgmt.nix"
+      # "${nixos_headless}/remote-build.nix"
       # "${nixos_headless}/scx-loader.nix"
+      # "${nixos_headless}/secureboot.nix"
+      # "${nixos_headless}/sing-box-client-mobile.nix"
+      # "${nixos_headless}/sing-box-client.nix"
+      # "${nixos_headless}/zfs.nix"
+
+      # "${gui}/kmscon.nix"
     ]
     ++ lib.singleton {
       # Cross-compile from x86_64: Hydra doesn't cache riscv64, and building natively
@@ -96,14 +116,7 @@ let
           };
         })
       ];
-      modules =
-        modules
-        ++ (with inputs; [
-          disko.nixosModules.disko
-          impermanence.nixosModules.default
-          nixos-hardware.nixosModules.starfive-visionfive-2
-          sops-nix.nixosModules.sops
-        ]);
+      inherit modules;
     }
   );
   nixos_sd_image = inputs.nixpkgs.lib.nixosSystem (
