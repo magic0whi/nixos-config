@@ -5,9 +5,13 @@
   mylib,
   mySecrets,
   pkgs,
+  xdgRel,
   ...
 }:
 {
+  # opencode-agy-tui-auth accounts and logins
+  home.persistence."/persistent".directories = [ "${xdgRel.stateHome}/agy-tui" ];
+
   sops = {
     secrets.magpie_web_key.sopsFile = mySecrets.services."magpie.sops.yaml";
     templates."magpie.env".content = mylib.toEnv { MAGPIE_WEB_KEY = config.sops.placeholder.magpie_web_key; };

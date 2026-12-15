@@ -6,9 +6,18 @@
   ...
 }:
 {
-  environment.persistence."/persistent".users = lib.mapAttrs (_: hm_cfg: {
-    directories = [ "${(mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory).configHome}/pulse" ];
-  }) config.home-manager.users;
+  environment.persistence."/persistent".users = lib.mapAttrs (
+    _: hm_cfg:
+    let
+      xdgRel = mylib.xdgRelTo hm_cfg.xdg hm_cfg.home.homeDirectory;
+    in
+    {
+      directories = [
+        "${xdgRel.configHome}/pulse"
+        "${xdgRel.stateHome}/wireplumber" # Default devices and per-device volumes
+      ];
+    }
+  ) config.home-manager.users;
 
   environment.systemPackages = [
     pkgs.pulseaudio # Provides `pactl`, which is required by some apps (e.g. sonic-pi)

@@ -1,9 +1,12 @@
 # Ref
 # - https://github.com/redyf/Neve
 # - https://www.lazyvim.org/extras/lang/typst#typst-previewnvim
+{ xdgRel, ... }:
 {
   home.persistence."/persistent" = {
     directories = [
+      "${xdgRel.dataHome}/nvim" # harpoon marks, lazy-installed plugins
+      "${xdgRel.stateHome}/nvim" # undo history, shada, sessions
       # neovim plugins (wakatime & copilot)
       ".wakatime"
       # ".config/github-copilot"

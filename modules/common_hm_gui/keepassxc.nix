@@ -2,7 +2,7 @@
 {
   home.persistence."/persistent".directories = [
     "${xdgRel.configHome}/keepassxc"
-    "${xdgRel.cacheHome}/keepassxc" # Recently opened databases and last-used state
+    "${xdgRel.stateHome}/keepassxc" # Recently opened databases and last-used state
   ];
   programs.keepassxc = {
     enable = true;
