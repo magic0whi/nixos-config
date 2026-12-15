@@ -12,23 +12,40 @@ let
   # TODO: import common modules here is bad practice, blacklist from
   # `const.features` instead
   modules =
+    let
+      common = "modules/common";
+      nixos_headless = "modules/nixos_headless";
+    in
     map mylib.relToRoot [
+      # common.base
       "modules/vars/forward-auth-services.nix"
       "modules/vars/host-addrs.nix"
-      "modules/common/easytier.nix"
-      "modules/common/misc.nix"
-      "modules/common/nix.nix"
-      "modules/common/secrets.nix"
-      "modules/common/shell.nix"
-      "modules/common/ssh.nix"
 
-      # "modules/nixos_headless/firewall.nix"
-      "modules/nixos_headless/impermanence.nix"
-      # "modules/nixos_headless/misc.nix"
-      # "modules/nixos_headless/niks3-auto-upload.nix"
-      # "modules/nixos_headless/scx-loader.nix"
-      # "modules/nixos_headless/systemd-resolved.nix"
-      # "modules/nixos_headless/traffic-quota.nix"
+      "${common}/debug.nix"
+      "${common}/easytier.nix"
+      "${common}/misc.nix"
+      "${common}/nix.nix"
+      "${common}/secrets.nix"
+      "${common}/shell.nix"
+
+      # common.seat
+      # "${common}/fonts.nix"
+      # "${common}/niks3-auto-upload.nix"
+      # "${common}/packages.nix"
+      # "${common}/sing-box-client-mobile.nix"
+      # "${common}/sing-box-client.nix"
+      "${common}/ssh.nix"
+
+      # nixos.base
+      "${nixos_headless}/easytier.nix"
+      # "${nixos_headless}/firewall-common.nix"
+      "${nixos_headless}/impermanence.nix"
+      # "${nixos_headless}/misc.nix"
+      # "${nixos_headless}/sssd.nix"
+      # "${nixos_headless}/systemd-resolved.nix"
+
+      # nixos.seat
+      # "${nixos_headless}/scx-loader.nix"
     ]
     ++ lib.singleton {
       # Cross-compile from x86_64: Hydra doesn't cache riscv64, and building natively
