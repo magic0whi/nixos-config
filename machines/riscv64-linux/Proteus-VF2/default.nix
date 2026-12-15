@@ -189,32 +189,24 @@ let
       inherit modules;
     }
   );
-  nixos_sd_image = inputs.nixpkgs.lib.nixosSystem (
-    mylib.mkOsConfiguration {
-      inherit
-        name
-        mylib
-        mypkg
-        const
-        ;
-      machinePath = ./.;
-      modules =
-        modules
-        ++ lib.singleton {
-          # nixpkgs' sd-image.nix uses its built-in ext4
-          disko.enableConfig = false;
-          imports = [
-            inputs.disko.nixosModules.disko
-            "${inputs.nixos-hardware}/starfive/visionfive/v2/sd-image-installer.nix"
-          ];
-          sdImage.compressImage = false;
+  # Extend the system so the image shares its overlays (cross-build fixes) and store paths
+  nixos_sd_image = nixosCfg.extendModules {
+    modules = lib.singleton {
+      # nixpkgs' sd-image.nix uses its built-in ext4, so there is no `/persistent`
+      # partition for impermanence to mount.
+      disabledModules = [ (mylib.relToRoot "modules/nixos_headless/impermanence.nix") ];
+      # Also clear entries other modules add, so `secrets.nix` takes the sops
+      # host key from `/etc/ssh` instead of `/persistent`
+      environment.persistence = lib.mkForce { };
+      disko.enableConfig = false;
+      imports = [ "${inputs.nixos-hardware}/starfive/visionfive/v2/sd-image-installer.nix" ];
+      sdImage.compressImage = false;
 
-          users.users.nixos.password = "test123";
+      users.users.nixos.password = "test123";
 
-          security.sudo-rs.enable = lib.mkForce false;
-        };
-    }
-  );
+      security.sudo-rs.enable = lib.mkForce false;
+    };
+  };
 in
 {
   _DEBUG = {
