@@ -11,6 +11,7 @@ in
 {
   vars.hostAddrs.${hostname}.wireless = {
     name = "wlp0s20u9";
+    regHost = false;
     ipv4 = "192.168.12.1/24";
   };
 
