@@ -81,12 +81,6 @@ in
                 devices = desktops;
               };
             })
-            (lib.mkIf (builtins.elem hostname (builtins.attrNames device._desktops)) {
-              Projects-Ref = {
-                path = lib.mkDefault "${prefix + "/Projects-Ref/"}";
-                devices = desktops;
-              };
-            })
             (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               Games = {
                 path = lib.mkDefault "${prefix + "/Games"}";
@@ -109,10 +103,6 @@ in
               Pictures = {
                 path = lib.mkDefault "${prefix + "/Pictures"}";
                 devices = all;
-              };
-              Projects = {
-                path = lib.mkDefault "${prefix + "/Projects"}";
-                devices = desktops ++ servers;
               };
             }
           ];
