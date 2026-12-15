@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, mylib, ... }:
 pkgs.testers.runNixOSTest {
   name = "traffic-quota-module-test";
   meta.maintainers = [ "Proteus Qian" ];
@@ -7,7 +7,7 @@ pkgs.testers.runNixOSTest {
   nodes =
     let
       shared_cfg = {
-        imports = [ ../modules/nixos_headless/traffic-quota.nix ];
+        imports = [ (mylib.relToRoot "machines/x86_64-linux/_cloud/common/traffic-quota.nix") ];
         services.trafficQuota.enable = true;
       };
     in
