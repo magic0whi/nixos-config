@@ -19,7 +19,7 @@ let
       "modules/common/misc.nix"
       "modules/common/nix.nix"
       "modules/common/secrets.nix"
-      # "modules/common/shell.nix"
+      "modules/common/shell.nix"
       "modules/common/ssh.nix"
 
       # "modules/nixos_headless/firewall.nix"
@@ -46,7 +46,22 @@ let
       machinePath = ./.;
       overlays = (with features; common.baseOverlays ++ nixos.seat.guiOverlays) ++ [
         (_: prev: {
-          # Python 3.13 is the current default python3 in nixpkgs unstable
+          # sqlx-macros is a proc-macro built for the build platform, but libsqlite3-sys
+          # finds sqlite through `$PKG_CONFIG` (the target wrapper) and links the riscv64
+          # lib. Give it a build-platform pkg-config and sqlite, and map the wrapper's
+          # `PKG_CONFIG_FOR_BUILD` to `HOST_PKG_CONFIG`, which pkg-config-rs reads for
+          # build-platform probes.
+          # PR: https://github.com/NixOS/nixpkgs/pull/592304
+          # Once it lands, `cargoSetupPkgConfig` does the export; drop `preConfigure`
+          easytier = prev.easytier.overrideAttrs (old: {
+            depsBuildBuild = old.depsBuildBuild or [ ] ++ [ prev.pkgsBuildBuild.pkg-config ];
+            nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.sqlite ];
+            preConfigure = old.preConfigure or "" + ''
+              if [[ -n "''${PKG_CONFIG_FOR_BUILD-}" && ! -v HOST_PKG_CONFIG ]]; then
+                export HOST_PKG_CONFIG="$PKG_CONFIG_FOR_BUILD"
+              fi
+            '';
+          });
           python3 = prev.python3.override {
             packageOverrides = _: pyprev: {
               numpy = pyprev.numpy.overridePythonAttrs (_: {
