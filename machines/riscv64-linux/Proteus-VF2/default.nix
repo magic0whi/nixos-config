@@ -40,7 +40,7 @@ let
       # "${common}/niks3-auto-upload.nix"
       # "${common}/packages.nix"
       # "${common}/sing-box-client-mobile.nix"
-      # "${common}/sing-box-client.nix"
+      "${common}/sing-box-client.nix"
       "${common}/ssh.nix"
 
       # nixos.base
@@ -81,6 +81,47 @@ let
       machinePath = ./.;
       overlays = (with features; common.baseOverlays ++ nixos.seat.guiOverlays) ++ [
         (_: prev: {
+          # Chromium drives one `clang_base_path` for both host tools and target code
+          # (`--target=riscv64-linux-gnu`), but nixpkgs points it at the native wrapper,
+          # which injects x86_64 glibc headers (`gnu/stubs-32.h` not found). Dispatch
+          # target compiles to the cross wrapper of the same LLVM
+          # ISSUE: https://github.com/NixOS/nixpkgs/issues/599930
+          cronet-go = prev.cronet-go.overrideAttrs (old: {
+            passthru = old.passthru // {
+              build-naive = old.passthru.build-naive.overrideAttrs {
+                patches = [
+                  (prev.replaceVars "${prev.path}/pkgs/by-name/cr/cronet-go/build-naive.patch" {
+                    gn = lib.getExe prev.buildPackages.gn;
+                    clang_base_path = prev.buildPackages.symlinkJoin {
+                      name = "llvmCcAndBintools-cross";
+                      paths = with prev.buildPackages.rustc.llvmPackages; [
+                        llvm
+                        stdenv.cc
+                      ];
+                      postBuild =
+                        let
+                          inherit (prev.buildPackages.rustc.llvmPackages) clang stdenv;
+                          dispatch =
+                            cc:
+                            prev.buildPackages.writeShellScript "dispatch-${cc}" ''
+                              for arg; do
+                                if [[ $arg == --target=${prev.stdenv.hostPlatform.parsed.cpu.name}-* ]]; then
+                                  exec ${clang}/bin/${clang.targetPrefix}${cc} "$@"
+                                fi
+                              done
+                              exec ${stdenv.cc}/bin/${cc} "$@"
+                            '';
+                        in
+                        ''
+                          ln -sf ${dispatch "clang"} $out/bin/clang
+                          ln -sf ${dispatch "clang++"} $out/bin/clang++
+                        '';
+                    };
+                  })
+                ];
+              };
+            };
+          });
           # sqlx-macros is a proc-macro built for the build platform, but libsqlite3-sys
           # finds sqlite through `$PKG_CONFIG` (the target wrapper) and links the riscv64
           # lib. Give it a build-platform pkg-config and sqlite, and map the wrapper's
