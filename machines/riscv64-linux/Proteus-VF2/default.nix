@@ -12,23 +12,60 @@ let
   # TODO: import common modules here is bad practice, blacklist from
   # `const.features` instead
   modules =
-    map mylib.relToRoot [
+    let
+      common = "modules/common";
+      nixos_headless = "modules/nixos_headless";
+    in
+    (with inputs; [
+      disko.nixosModules.disko
+      impermanence.nixosModules.default
+      nixos-hardware.nixosModules.starfive-visionfive-2
+      # lix-module.nixosModules.default
+      sops-nix.nixosModules.sops
+    ])
+    ++ map mylib.relToRoot [
+      # common.base
       "modules/vars/forward-auth-services.nix"
       "modules/vars/host-addrs.nix"
-      "modules/common/easytier.nix"
-      "modules/common/misc.nix"
-      "modules/common/nix.nix"
-      "modules/common/secrets.nix"
-      # "modules/common/shell.nix"
-      # "modules/common/ssh.nix"
 
-      # "modules/nixos_headless/firewall.nix"
-      "modules/nixos_headless/impermanence.nix"
-      # "modules/nixos_headless/misc.nix"
-      # "modules/nixos_headless/niks3-auto-upload.nix"
-      # "modules/nixos_headless/scx-loader.nix"
-      # "modules/nixos_headless/systemd-resolved.nix"
-      # "modules/nixos_headless/traffic-quota.nix"
+      "${common}/debug.nix"
+      "${common}/easytier.nix"
+      "${common}/misc.nix"
+      "${common}/nix.nix"
+      "${common}/secrets.nix"
+      "${common}/shell.nix"
+
+      # common.seat
+      "${common}/fonts.nix"
+      # "${common}/niks3-auto-upload.nix"
+      # "${common}/packages.nix"
+      # "${common}/sing-box-client-mobile.nix"
+      # "${common}/sing-box-client.nix"
+      "${common}/ssh.nix"
+
+      # nixos.base
+      "${nixos_headless}/easytier.nix"
+      # "${nixos_headless}/firewall-common.nix"
+      "${nixos_headless}/impermanence.nix"
+      # "${nixos_headless}/misc.nix"
+      # "${nixos_headless}/sssd.nix"
+      # "${nixos_headless}/systemd-resolved.nix"
+
+      # nixos.seat
+      # "${nixos_headless}/binfmt.nix"
+      # "${nixos_headless}/fhs.nix"
+      # "${nixos_headless}/fonts.nix"
+      # "${nixos_headless}/krnl-compat.nix"
+      # "${nixos_headless}/packages.nix"
+      # "${nixos_headless}/power-mgmt.nix"
+      # "${nixos_headless}/remote-build.nix"
+      # "${nixos_headless}/scx-loader.nix"
+      # "${nixos_headless}/secureboot.nix"
+      # "${nixos_headless}/sing-box-client-mobile.nix"
+      # "${nixos_headless}/sing-box-client.nix"
+      # "${nixos_headless}/zfs.nix"
+
+      # "${gui}/kmscon.nix"
     ]
     ++ lib.singleton {
       # Cross-compile from x86_64: Hydra doesn't cache riscv64, and building natively
@@ -46,7 +83,22 @@ let
       machinePath = ./.;
       overlays = (with features; common.baseOverlays ++ nixos.seat.guiOverlays) ++ [
         (_: prev: {
-          # Python 3.13 is the current default python3 in nixpkgs unstable
+          # sqlx-macros is a proc-macro built for the build platform, but libsqlite3-sys
+          # finds sqlite through `$PKG_CONFIG` (the target wrapper) and links the riscv64
+          # lib. Give it a build-platform pkg-config and sqlite, and map the wrapper's
+          # `PKG_CONFIG_FOR_BUILD` to `HOST_PKG_CONFIG`, which pkg-config-rs reads for
+          # build-platform probes.
+          # PR: https://github.com/NixOS/nixpkgs/pull/592304
+          # Once it lands, `cargoSetupPkgConfig` does the export; drop `preConfigure`
+          easytier = prev.easytier.overrideAttrs (old: {
+            depsBuildBuild = old.depsBuildBuild or [ ] ++ [ prev.pkgsBuildBuild.pkg-config ];
+            nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.sqlite ];
+            preConfigure = old.preConfigure or "" + ''
+              if [[ -n "''${PKG_CONFIG_FOR_BUILD-}" && ! -v HOST_PKG_CONFIG ]]; then
+                export HOST_PKG_CONFIG="$PKG_CONFIG_FOR_BUILD"
+              fi
+            '';
+          });
           python3 = prev.python3.override {
             packageOverrides = _: pyprev: {
               numpy = pyprev.numpy.overridePythonAttrs (_: {
@@ -64,14 +116,7 @@ let
           };
         })
       ];
-      modules =
-        modules
-        ++ (with inputs; [
-          disko.nixosModules.disko
-          impermanence.nixosModules.default
-          nixos-hardware.nixosModules.starfive-visionfive-2
-          sops-nix.nixosModules.sops
-        ]);
+      inherit modules;
     }
   );
   nixos_sd_image = inputs.nixpkgs.lib.nixosSystem (
