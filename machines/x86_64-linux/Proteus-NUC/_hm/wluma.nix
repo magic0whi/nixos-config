@@ -4,9 +4,12 @@
   lib,
   osConfig,
   pkgs,
+  xdgRel,
   ...
 }:
 {
+  home.persistence."/persistent".directories = [ "${xdgRel.stateHome}/wluma" ]; # Learned brightness curves
+
   # Noctalia watches /sys/class/backlight/*/brightness and pops its brightness
   # OSD on every change, including wluma's automatic adjustments, which it
   # cannot distinguish from user input.

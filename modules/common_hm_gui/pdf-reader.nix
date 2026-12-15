@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, xdgRel, ... }:
 {
+  home.persistence."/persistent".directories = [ "${xdgRel.dataHome}/zathura" ]; # Bookmarks and last-read positions
   programs =
     if pkgs.stdenv.hostPlatform.isDarwin then
       {

@@ -7,7 +7,8 @@
   ...
 }:
 {
-  home.persistence."/persistent".directories = [ "${xdgRel.configHome}/mozc" ];
+  # Rime/Pinyin learned words
+  home.persistence."/persistent".directories = [ "${xdgRel.dataHome}/fcitx5" ];
 
   # TIP: Listing available schemas
   # for p in rime-ice rime-data; do

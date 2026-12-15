@@ -7,8 +7,10 @@
   ...
 }:
 {
-  # Keep flake input caches
-  home.persistence."/persistent".directories = [ "${xdgRel.cacheHome}/nix" ];
+  home.persistence."/persistent".directories = [
+    "${xdgRel.cacheHome}/nix" # Flake input caches
+    "${xdgRel.dataHome}/nix" # Accepted flake `nixConfig` (trusted-settings.json) and REPL history
+  ];
 
   xdg.configFile."nix/public.key".text = const.nixCache.publicKey;
   sops = {

@@ -67,6 +67,7 @@ in
     "${xdgRel.configHome}/feishin"
     "${xdgRel.configHome}/libreoffice"
     "${xdgRel.configHome}/superProductivity"
+    "${xdgRel.dataHome}/org.localsend.localsend_app"
   ];
   programs.discord.enable = true; # Update too frequently, it is recommend to use the web version instead
 }

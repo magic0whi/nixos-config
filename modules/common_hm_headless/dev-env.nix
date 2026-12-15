@@ -3,9 +3,14 @@
   lib,
   mylib,
   pkgs,
+  xdgRel,
   ...
 }:
 {
+  home.persistence."/persistent".directories = [
+    "${xdgRel.dataHome}/direnv" # `direnv allow` approvals
+    "${xdgRel.dataHome}/uv" # `uv` is from dev-flake
+  ];
   ## BEGIN direnv.nix
   programs.direnv = {
     enable = true;
