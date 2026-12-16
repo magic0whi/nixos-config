@@ -18,11 +18,14 @@ let
       nixos_headless = "modules/nixos_headless";
     in
     (with inputs; [
+      nixos-hardware.nixosModules.starfive-visionfive-2
+
       disko.nixosModules.disko
       impermanence.nixosModules.default
-      nixos-hardware.nixosModules.starfive-visionfive-2
       # lix-module.nixosModules.default
       sops-nix.nixosModules.sops
+
+      niks3.nixosModules.niks3-auto-upload
     ])
     ++ map mylib.relToRoot [
       # common.base
@@ -38,9 +41,9 @@ let
 
       # common.seat
       # "${common}/fonts.nix" # WARN: Long time to build
-      # "${common}/niks3-auto-upload.nix"
+      "${common}/niks3-auto-upload.nix"
       # "${common}/packages.nix"
-      # "${common}/sing-box-client-mobile.nix"
+      "${common}/sing-box-client-mobile.nix"
       "${common}/sing-box-client.nix"
       "${common}/ssh.nix"
 
@@ -71,6 +74,17 @@ let
       # under binfmt/QEMU means compiling rustc, GHC and several LLVMs emulated
       nixpkgs.buildPlatform = "x86_64-linux";
     };
+  hmModules = [ ];
+  # let
+  #   hm_headless = "modules/common_hm_headless";
+  # in
+  # (with inputs; [ catppuccin.homeModules.catppuccin ])
+  # ++ map mylib.relToRoot [
+  #   "modules/vars_hm/hm-firewall.nix"
+  #   # "${hm_headless}/helix"
+  #   "${hm_headless}/misc.nix"
+  #   # "${hm_headless}/shell.nix"
+  # ];
   nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
@@ -188,7 +202,7 @@ let
           };
         })
       ];
-      inherit modules;
+      inherit modules hmModules;
     }
   );
   # Extend the system so the image shares its overlays (cross-build fixes) and store paths
@@ -215,6 +229,7 @@ in
     inherit
       name
       modules
+      hmModules
       ;
   };
   nixos_configurations.${name} = nixosCfg;
