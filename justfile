@@ -31,6 +31,12 @@ test +names:
     names=({{ names }})
     nom build --show-trace --verbose --no-link .#darwinConfigurations.${^names}.config.system.build.toplevel
 
+# Build a flashable disko image for a machine, e.g. `just build-image Proteus-VF2`
+[group('nix')]
+[linux]
+build-image name:
+    nom build --show-trace --verbose .#nixosConfigurations.{{ name }}.config.system.build.diskoImages
+
 # Update all the flake inputs
 [group('nix')]
 up:
