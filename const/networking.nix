@@ -93,6 +93,7 @@ in
       Proteus-NixOS-4 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB0Bdxey7Haq4Dq8dsIgOsizXKZULcy2cxS8jPLWYQXW root@Proteus-NixOS-4";
       Proteus-NixOS-5 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4HhAK7+aEJ4R6ULKwWEuC0JUbcPVaUXdc6r2Djt+Mw root@Proteus-NixOS-5";
       Proteus-NixOS-6 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINb0VlP8HOXCVDLqm5vOWMcZjMibxyyTdD5e0gxriPBJ root@Proteus-NixOS-6";
+      Proteus-VF2 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMe/s65Y4Y37mNafanUiW1Wm789FTzqfgtJFnrH1pZlO root@Proteus-VF2";
     };
 
   allHostAddrs = custom_module.vars.hostAddrs;
