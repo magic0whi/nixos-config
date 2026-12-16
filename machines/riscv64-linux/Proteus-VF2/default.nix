@@ -61,7 +61,6 @@ let
       # "${nixos_headless}/scx-loader.nix"
       # "${nixos_headless}/secureboot.nix"
       # "${nixos_headless}/sing-box-client-mobile.nix"
-      # "${nixos_headless}/sing-box-client.nix"
       # "${nixos_headless}/zfs.nix"
 
       # "${gui}/kmscon.nix"

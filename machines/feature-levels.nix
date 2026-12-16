@@ -92,7 +92,6 @@
           "${headless}/scx-loader.nix"
           "${headless}/secureboot.nix"
           "${headless}/sing-box-client-mobile.nix"
-          "${headless}/sing-box-client.nix"
           "${headless}/zfs.nix"
 
           "${gui}/kmscon.nix"
