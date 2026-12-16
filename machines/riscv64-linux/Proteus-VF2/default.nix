@@ -85,7 +85,7 @@ let
       "${headless}/helix"
       "${headless}/hm.nix"
       # "${headless}/misc.nix"
-      # "${headless}/shell.nix"
+      "${headless}/shell.nix"
     ];
   nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
