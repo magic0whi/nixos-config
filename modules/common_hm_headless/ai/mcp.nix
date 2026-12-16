@@ -7,6 +7,7 @@
   mypkg,
   osConfig,
   pkgs,
+  xdgRel,
   ...
 }:
 let
@@ -81,6 +82,12 @@ in
       {
         anki.url = "http://127.0.0.1:3141/";
 
+        # Log in by asking the agent to run `bili_login` and scanning the QR code
+        bilibili = {
+          command = lib.getExe mypkg.bilibili-mcp;
+          env.BILIBILI_MCP_STATE_DIR = "${config.xdg.stateHome}/bilibili-mcp";
+        };
+
         firecrawl = {
           command = toString (
             pkgs.writeShellScript "firecrawl-mcp-authelia" ''
@@ -132,7 +139,13 @@ in
             ];
           };
         };
+
+        xiaohongshu.url = with config.services.xiaohongshu-mcp; "http://${listen}:${toString port}/mcp";
       }
     ];
   };
+
+  home.persistence."/persistent".directories = [ "${xdgRel.stateHome}/bilibili-mcp" ];
+
+  services.xiaohongshu-mcp.enable = true;
 }
