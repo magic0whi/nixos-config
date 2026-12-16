@@ -22,4 +22,7 @@
     "console=ttyS0,115200"
     "earlycon=sbi"
   ];
+
+  # Since VF2 is now under a sing-box gateway, don't autostart
+  systemd.services.sing-box.wantedBy = lib.mkForce [ ];
 }
