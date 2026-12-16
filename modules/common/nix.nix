@@ -21,8 +21,6 @@
     optimise.automatic = true; # Add a timer to do optimise periodically
     extraOptions = ''
       warn-dirty = false
-      download-buffer-size = ${toString (256 * 1024 * 1024)} # 256 MiB, default 64 MiB
-      http-connections = 50 # default 25
     '';
     settings = lib.mkMerge [
       (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) { auto-optimise-store = true; }) # Optimise the store after each build
