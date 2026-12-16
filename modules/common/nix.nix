@@ -21,6 +21,8 @@
     optimise.automatic = true; # Add a timer to do optimise periodically
     extraOptions = ''
       warn-dirty = false
+      download-buffer-size = ${toString (256 * 1024 * 1024)} # 256 MiB, default 64 MiB
+      http-connections = 50 # default 25
     '';
     settings = lib.mkMerge [
       (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) { auto-optimise-store = true; }) # Optimise the store after each build
@@ -30,17 +32,13 @@
           "flakes"
         ]; # Enable flakes globally
         trusted-users = [ const.username ];
-        # Specify additional substituters via:
-        # 1. `nixConfig.substituers` in `flake.nix`
-        # 2. command line args `--options substituers http://xxx`
+        # TIP: command line args on emergency: `--options substituers http://xxx`
+        # Substituers here will be prefer than the official (https://cache.nixos.org)
         substituters = [
-          # Substituers that will be considered before the official ones (https://cache.nixos.org)
-          # cache mirror located in China
-          # "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
-          # "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
-          # Others
-          # "https://mirrors.sustech.edu.cn/nix-channels/store"
+          "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
+          "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
           "https://mirror.nyist.edu.cn/nix-channels/store"
+          "https://mirrors.sustech.edu.cn/nix-channels/store"
           "https://mirror.nju.edu.cn/nix-channels/store"
           "https://mirrors.ha.edu.cn/nix-channels/store"
           "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
