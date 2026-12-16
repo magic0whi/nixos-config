@@ -639,11 +639,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797161740,
-        "narHash": "sha256-HAt4UKkOKcpFPZqrrfx6IeQR/0QbLlqC642tG1axTjg=",
+        "lastModified": 1797413108,
+        "narHash": "sha256-4QO8PFSTjroV+qnU3v50N2HyLt63iIo3oJ/yB/I9Z3k=",
         "ref": "refs/heads/main",
-        "rev": "6cd8e1e62a478b2473411c10fc578b90eb91bde2",
-        "revCount": 252,
+        "rev": "cef2a2e0cae821cbc488ea5e77a4e53df268c220",
+        "revCount": 253,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       },
