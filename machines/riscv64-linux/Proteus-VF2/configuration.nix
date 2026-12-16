@@ -7,7 +7,7 @@
     };
     wire = {
       regHost = false;
-      ipv4 = "192.168.1.26";
+      ipv4 = "192.168.15.164";
     };
   };
   boot.loader.systemd-boot.enable = false;
