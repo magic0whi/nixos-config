@@ -19,6 +19,10 @@
             type = lines;
             default = "";
           };
+          trustedInterfaces = lib.mkOption {
+            type = listOf str;
+            default = [ ];
+          };
         };
       };
     default = { };
