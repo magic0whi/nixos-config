@@ -154,8 +154,10 @@
     '';
   };
 
+  bilibili-mcp = pkgs.callPackage ./bilibili-mcp { };
   paperless-mcp = pkgs.callPackage ./paperless-mcp { };
   paperless-rapidocr = pkgs.callPackage ./paperless-rapidocr { pythonPackages = pkgs.paperless-ngx.python.pkgs; };
+  xiaohongshu-mcp = pkgs.callPackage ./xiaohongshu-mcp { };
 
   rge = pkgs.writeShellApplication {
     name = "rge";
