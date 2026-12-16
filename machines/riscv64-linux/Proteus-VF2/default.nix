@@ -203,6 +203,34 @@ let
               fi
             '';
           });
+          # `scx_utils`' build script pulls in a vendored `libbpf-sys` built for the build
+          # platform, which links `-lelf -lz` (and `-lseccomp`); the package only has target libs.
+          # The build-platform cc must be a dep too: cargo calls it by path, so otherwise
+          # its setup hook never adds the `depsBuildBuild` libs to its search path
+          scx = prev.scx // {
+            rustscheds = prev.scx.rustscheds.overrideAttrs (old: {
+              depsBuildBuild = old.depsBuildBuild or [ ] ++ [
+                prev.buildPackages.stdenv.cc
+                prev.pkgsBuildBuild.elfutils
+                prev.pkgsBuildBuild.zlib
+                prev.pkgsBuildBuild.libseccomp # scx_rustland_core build script
+              ];
+              # `llvmPackages_22.clang` is the riscv64 cross wrapper here, which forces
+              # riscv64 flags and glibc headers onto the `-target bpf` compiles. BPF
+              # objects are target independent; use the native x86_64 wrapper like a
+              # native build does (`buildPackages`' clang also targets riscv64)
+              env = old.env // {
+                BPF_CLANG = lib.getExe prev.pkgsBuildBuild.llvmPackages_22.clang;
+              };
+              # bindgenHook prepends `--target=<riscv64>` to BINDGEN_EXTRA_CLANG_ARGS in
+              # cross builds, overriding scx's `-target bpf` for `bpf_intf.rs` (riscv64
+              # clang then rejects `-mcpu=v4`). Drop it: bindgen derives `--target` from
+              # cargo's `TARGET` for every call that doesn't set one itself
+              preBuild = old.preBuild or "" + ''
+                BINDGEN_EXTRA_CLANG_ARGS="''${BINDGEN_EXTRA_CLANG_ARGS/--target=${prev.stdenv.hostPlatform.config}/}"
+              '';
+            });
+          };
           python3 = prev.python3.override {
             packageOverrides = _: pyprev: {
               numpy = pyprev.numpy.overridePythonAttrs (_: {
