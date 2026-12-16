@@ -74,17 +74,18 @@ let
       # under binfmt/QEMU means compiling rustc, GHC and several LLVMs emulated
       nixpkgs.buildPlatform = "x86_64-linux";
     };
-  hmModules = [ ];
-  # let
-  #   hm_headless = "modules/common_hm_headless";
-  # in
-  # (with inputs; [ catppuccin.homeModules.catppuccin ])
-  # ++ map mylib.relToRoot [
-  #   "modules/vars_hm/hm-firewall.nix"
-  #   # "${hm_headless}/helix"
-  #   "${hm_headless}/misc.nix"
-  #   # "${hm_headless}/shell.nix"
-  # ];
+  hmModules =
+    let
+      headless = "modules/common_hm_headless";
+    in
+    (with inputs; [ catppuccin.homeModules.catppuccin ])
+    ++ map mylib.relToRoot [
+      "modules/vars_hm/hm-firewall.nix"
+      # "${headless}/helix"
+      "${headless}/hm.nix"
+      # "${headless}/misc.nix"
+      # "${headless}/shell.nix"
+    ];
   nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
