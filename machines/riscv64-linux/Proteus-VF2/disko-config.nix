@@ -1,9 +1,4 @@
-{
-  config,
-  inputs,
-  pkgs,
-  ...
-}:
+{ inputs, pkgs, ... }:
 {
   disko.imageBuilder =
     let
@@ -26,14 +21,25 @@
     imageSize = "16G";
     content = {
       type = "gpt";
-      # Write the firmware nixos-hardware builds (same files as its `updater-sd`).
-      # Runs for real disks (nixos-anywhere, disko-install) and in the `diskoImages` VM
-      postCreateHook = ''
-        dd if=${config.system.build.uboot}/u-boot-spl.bin.normal.out of=/dev/disk/by-partlabel/disk-main-spl conv=fsync
-        dd if=${config.system.build.uboot}/u-boot.itb of=/dev/disk/by-partlabel/disk-main-uboot conv=fsync
-      '';
-      # Match nixos-hardware's sd-image layout, which the SPL is known to boot: SPL at
-      # sector 4096, U-Boot at 8192 with StarFive's U-Boot type GUID
+      # Write StarFive's SDK firmware (U-Boot 2021.10 SPL + OpenSBI/U-Boot payload) so
+      # the card boots in SD boot mode. nixos-hardware's mainline U-Boot 2026.10 SPL
+      # fails here with `spl: partition error` / `Error: -38`. Runs for real disks
+      # (nixos-anywhere, disko-install) and in the `diskoImages` VM
+      postCreateHook =
+        let
+          fetchFirmware =
+            name: hash:
+            pkgs.fetchurl {
+              url = "https://github.com/starfive-tech/VisionFive2/releases/download/JH7110_VF2_6.12_v6.0.0/${name}";
+              inherit hash;
+            };
+        in
+        ''
+          dd if=${fetchFirmware "u-boot-spl.bin.normal.out" "sha256-IZzQhg8W/7d1tRvbqLtGVDOWKIrFdKSPIxJd9/Zzks0="} of=/dev/disk/by-partlabel/disk-main-spl conv=fsync
+          dd if=${fetchFirmware "visionfive2_fw_payload.img" "sha256-CJ0ZC/9NjtzFXq9C+qevL6fdo2CABoSQ8xvSVE6pGMQ="} of=/dev/disk/by-partlabel/disk-main-uboot conv=fsync
+        '';
+      # StarFive's SD card layout (same as their sdcard.img and nixos-hardware's
+      # sd-image): SPL at sector 4096, U-Boot at 8192 with StarFive's U-Boot type GUID
       partitions = {
         spl = {
           priority = 1;
@@ -57,7 +63,6 @@
             mountpoint = "/boot";
             extraArgs = [
               "-F32"
-              "-S4096"
               "-nBOOT"
             ];
             mountOptions = [
