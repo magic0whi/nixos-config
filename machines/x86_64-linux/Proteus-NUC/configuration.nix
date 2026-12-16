@@ -26,9 +26,14 @@
   ## BEGIN hardware.nix
   # boot.extraModulePackages = [config.boot.kernelPackages.qc71_laptop];
   boot.kernelParams = [
+    # Limit ZFS ARC to 8 GiB
+    "zfs.zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}"
+
     # "i915.enable_guc=2"
     # "i915.mitigations=off"
+
     "mitigations=off"
+
     "bgrt_disable"
     # "quiet"
   ];
