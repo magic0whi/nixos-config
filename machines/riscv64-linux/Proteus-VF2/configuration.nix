@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, const, ... }:
 {
   vars.hostAddrs.${config.networking.hostName} = {
     easytier = {
@@ -10,6 +10,7 @@
       ipv4 = "192.168.15.164";
     };
   };
+  users.users.${const.username}.initialHashedPassword = const.hashes.initial_hashed_password;
   boot.loader.systemd-boot.enable = false;
   # Write an explicit `FDT` line to extlinux.conf instead of relying on the vendor
   # U-Boot's `fdtfile`
