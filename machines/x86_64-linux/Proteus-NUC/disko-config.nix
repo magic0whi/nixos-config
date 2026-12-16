@@ -118,6 +118,9 @@ in
       };
       # Create zpool.cache
       postCreateHook = "zpool set bootfs=${zroot}/root ${zroot};" + "zpool set cachefile=/etc/zfs/zpool.cache ${zroot}";
+      # TODO Currently `build-dir = /nix/var/nix/b` writes temporary build files to `zroot/nix` (`compression=zstd`,
+      # `sync=standard`). Short-lived `.o` files and unpacked sources do not benefit from zstd or sync writes. Create a
+      # dedicated ZFS dataset for `/nix/var/nix/b` with `compression=lz4` (or `off`), `sync=disabled,` `atime=off`, and no snapshots.
       datasets =
         let
           type = "zfs_fs";
