@@ -16,6 +16,7 @@ let
     let
       common = "modules/common";
       nixos_headless = "modules/nixos_headless";
+      nixos_gui = "modules/nixos_gui";
     in
     (with inputs; [
       nixos-hardware.nixosModules.starfive-visionfive-2
@@ -60,14 +61,14 @@ let
       # "${nixos_headless}/fonts.nix"
       # "${nixos_headless}/krnl-compat.nix"
       # "${nixos_headless}/packages.nix"
-      # "${nixos_headless}/power-mgmt.nix"
+      "${nixos_headless}/power-mgmt.nix"
       # "${nixos_headless}/remote-build.nix"
-      # "${nixos_headless}/scx-loader.nix"
+      "${nixos_headless}/scx-loader.nix"
       # "${nixos_headless}/secureboot.nix"
       # "${nixos_headless}/sing-box-client-mobile.nix"
       # "${nixos_headless}/zfs.nix"
 
-      # "${gui}/kmscon.nix"
+      "${nixos_gui}/kmscon.nix"
     ]
     ++ lib.singleton {
       # Cross-compile from x86_64: Hydra doesn't cache riscv64, and building natively
@@ -81,7 +82,7 @@ let
     (with inputs; [ catppuccin.homeModules.catppuccin ])
     ++ map mylib.relToRoot [
       "modules/vars_hm/hm-firewall.nix"
-      # "${headless}/helix"
+      "${headless}/helix"
       "${headless}/hm.nix"
       # "${headless}/misc.nix"
       # "${headless}/shell.nix"
