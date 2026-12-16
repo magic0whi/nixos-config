@@ -206,24 +206,6 @@ let
       inherit modules hmModules;
     }
   );
-  # Extend the system so the image shares its overlays (cross-build fixes) and store paths
-  nixos_sd_image = nixosCfg.extendModules {
-    modules = lib.singleton {
-      # nixpkgs' sd-image.nix uses its built-in ext4, so there is no `/persistent`
-      # partition for impermanence to mount.
-      disabledModules = [ (mylib.relToRoot "modules/nixos_headless/impermanence.nix") ];
-      # Also clear entries other modules add, so `secrets.nix` takes the sops
-      # host key from `/etc/ssh` instead of `/persistent`
-      environment.persistence = lib.mkForce { };
-      disko.enableConfig = false;
-      imports = [ "${inputs.nixos-hardware}/starfive/visionfive/v2/sd-image-installer.nix" ];
-      sdImage.compressImage = false;
-
-      users.users.nixos.password = "test123";
-
-      security.sudo-rs.enable = lib.mkForce false;
-    };
-  };
 in
 {
   _DEBUG = {
@@ -234,8 +216,7 @@ in
       ;
   };
   nixos_configurations.${name} = nixosCfg;
-  # packages.${name} = nixos_sd_image.config.system.build.images.sd-card; # Generate iso image
-  packages.${name} = nixos_sd_image.config.system.build.sdImage;
+  packages.${name} = nixosCfg.config.system.build.diskoImages;
   deploy_nodes.${name} = mylib.mkDeployNode {
     nics = nixosCfg.config.vars.hostAddrs.${name};
     inherit nixosCfg;
