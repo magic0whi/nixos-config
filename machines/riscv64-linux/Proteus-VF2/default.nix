@@ -187,6 +187,22 @@ let
             nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.perlPackages.Po4a ];
             buildInputs = lib.remove prev.perlPackages.Po4a old.buildInputs;
           });
+          # `gobject-introspection`'s setup hook populates `GI_TYPELIB_PATH` with target
+          # (riscv64) typelibs from `buildInputs`. During configure/build, build-platform
+          # `argparse-manpage` and `shtab` import `powerprofilesctl` (`gi.repository.GLib`),
+          # which crashes on the riscv64 typelibs. Unset it for configure/build and restore
+          # it in `postBuild` before `gappsWrapperArgsHook` wraps the target binary
+          power-profiles-daemon = prev.power-profiles-daemon.overrideAttrs (old: {
+            preConfigure = old.preConfigure or "" + ''
+              _saved_GI_TYPELIB_PATH="''${GI_TYPELIB_PATH-}"
+              unset GI_TYPELIB_PATH
+            '';
+            postBuild = old.postBuild or "" + ''
+              if [[ -n "''${_saved_GI_TYPELIB_PATH-}" ]]; then
+                export GI_TYPELIB_PATH="$_saved_GI_TYPELIB_PATH"
+              fi
+            '';
+          });
           python3 = prev.python3.override {
             packageOverrides = _: pyprev: {
               numpy = pyprev.numpy.overridePythonAttrs (_: {
