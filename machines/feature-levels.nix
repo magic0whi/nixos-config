@@ -138,6 +138,7 @@
             "modules/vars_hm/hm-firewall.nix"
 
             "${headless}/helix"
+            "${headless}/hm.nix"
             "${headless}/misc.nix"
             "${headless}/shell.nix"
           ];
