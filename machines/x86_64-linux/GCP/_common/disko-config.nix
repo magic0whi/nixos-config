@@ -71,7 +71,7 @@
               };
             };
           };
-        # `btrfs subvolume create` can't set the compression property
+        # `btrfs subvolume create` cannot set the compression property
         postCreateHook = ''
           MOUNT_POINT=$(mktemp -d)
           mount "$device" "$MOUNT_POINT" -o subvol=@garage
