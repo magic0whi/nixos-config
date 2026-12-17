@@ -71,6 +71,7 @@
 
           "${headless}/easytier.nix"
           "${headless}/impermanence.nix"
+          "${headless}/launchd-stub.nix"
           "${headless}/misc.nix"
           "${headless}/sssd.nix"
           "${headless}/systemd-resolved.nix"
@@ -90,7 +91,6 @@
           "${headless}/power-mgmt.nix"
           "${headless}/scx-loader.nix"
           "${headless}/secureboot.nix"
-          "${headless}/sing-box-client-mobile.nix"
           "${headless}/zfs.nix"
 
           "${gui}/kmscon.nix"
