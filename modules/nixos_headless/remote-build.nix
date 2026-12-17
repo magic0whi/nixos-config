@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, const, ... }:
 {
   # NixOS's Configuration for Remote Building / Distributed Building
   #
@@ -53,10 +53,9 @@
         # 1. a hostname that can be resolved by DNS
         # 2. the ip address of the remote builder
         # 3. a host alias defined globally in /etc/ssh/ssh_config
-        hostName = "Proteus-NUC";
-        maxJobs = 8; # remote builder's max-job
-        speedFactor = 3; # speedFactor is a signed integer
-        # https://github.com/ryan4yin/nix-config/issues/70
+        hostName = with const.networking.allHostAddrs.Proteus-NUC; easytier.ipv6NoCidr or easytier.ipv4NoCidr or "Proteus-NUC";
+        maxJobs = 8; # Remote builder's max-job
+        speedFactor = 3; # NOTE: signed integer
       }
       # {
       #   inherit sshUser systems supportedFeatures;

@@ -38,10 +38,7 @@ in
           lib.concatMapAttrsStringSep "" (hostname: nics: ''
             Host ${hostname}
               Hostname ${
-                let
-                  fallback = "${hostname}.lan"; # NOTE: LLMNR don't work on remote machines
-                in
-                if config.services.easytier.enable then nics.easytier.ipv4NoCidr or fallback else fallback
+                if config.services.easytier.enable then nics.easytier.ipv6NoCidr or nics.easytier.ipv4NoCidr or hostname else hostname
               }
               Port 22
           '') const.networking.allHostAddrs
