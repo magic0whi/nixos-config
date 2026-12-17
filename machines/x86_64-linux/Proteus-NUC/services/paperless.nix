@@ -158,6 +158,13 @@ in
   };
 
   systemd.services = lib.mkMerge [
+    (lib.mkIf (hostname != hostname_psql) {
+      paperless-scheduler = {
+        wants = [ "psql-online.service" ];
+        after = [ "psql-online.service" ];
+      };
+    })
+
     (
       let
         cfg = config.services.paperless.exporter;
