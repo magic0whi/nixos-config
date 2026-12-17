@@ -43,7 +43,7 @@ let
       # common.seat
       # "${common}/fonts.nix" # WARN: Long time to build
       # "${common}/niks3-auto-upload.nix"
-      # "${common}/packages.nix"
+      "${common}/packages.nix"
       "${common}/sing-box-client-mobile.nix"
       "${common}/sing-box-client.nix"
       "${common}/ssh.nix"
