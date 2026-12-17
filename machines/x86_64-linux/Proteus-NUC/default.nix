@@ -44,6 +44,7 @@ let
 
             "${services}/darknet.nix"
             "${services}/docker.nix"
+            "${services}/nix-ssh-serve.nix"
             "${services}/prometheus-exporters.nix"
             "${services}/restic.nix"
             "${services}/traefik.nix"

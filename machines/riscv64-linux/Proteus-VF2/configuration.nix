@@ -1,14 +1,16 @@
-{ config, const, ... }:
+{
+  config,
+  const,
+  lib,
+  ...
+}:
 {
   vars.hostAddrs.${config.networking.hostName} = {
     easytier = {
       ipv4 = "10.0.0.11/24";
       ipv6 = "fdfe:dcba:9877::11/64";
     };
-    wire = {
-      regHost = false;
-      ipv4 = "192.168.15.164";
-    };
+    wire.name = "end1";
   };
   users.users.${const.username}.initialHashedPassword = const.hashes.initial_hashed_password;
   boot.loader.systemd-boot.enable = false;
@@ -20,4 +22,7 @@
     "console=ttyS0,115200"
     "earlycon=sbi"
   ];
+
+  # Since VF2 is now under a sing-box gateway, don't autostart
+  systemd.services.sing-box.wantedBy = lib.mkForce [ ];
 }
