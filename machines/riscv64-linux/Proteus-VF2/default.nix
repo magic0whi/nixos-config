@@ -86,6 +86,21 @@ let
       "${headless}/hm.nix"
       "${headless}/misc.nix"
       "${headless}/shell.nix"
+
+      # Seat
+      # "${headless}/ai"
+      # "${headless}/cloud-providers.nix"
+      # "${headless}/dev-env.nix"
+      # "${headless}/rclone.nix"
+      "${headless}/git.nix"
+      # "${headless}/gpg.nix"
+      # "${headless}/nix.nix"
+      # "${headless}/nvim"
+      # "${headless}/packages.nix"
+      # "${headless}/ssh.nix"
+      # "${headless}/syncthing.nix"
+      # "${headless}/zellij.nix"
+      # "${headless}/debug.nix"
     ]
     ++ lib.singleton {
       # The catppuccin/nix sets the option `catppuccin.sources` to `lib.mkDefault self.packages.${hostPlatform.system}`,
@@ -110,14 +125,16 @@ let
         (
           _: prev:
           let
-            # sqlx-macros is a proc-macro built for the build platform, but libsqlite3-sys
-            # (and openssl-sys) find their libs through `$PKG_CONFIG` (the target wrapper)
-            # and link the riscv64 ones. Give them a build-platform pkg-config plus
+            # Proc-macros (sqlx-macros) and build scripts are built for the build platform,
+            # but `*-sys` crates (libsqlite3-sys, openssl-sys, libgit2-sys) find their libs
+            # through `$PKG_CONFIG` (the target wrapper): they link the riscv64 libs, or
+            # fall back to a vendored build that lacks build-platform headers. Give them a
+            # build-platform pkg-config plus
             # `buildLibs`, and map the wrapper's `PKG_CONFIG_FOR_BUILD` to
             # `HOST_PKG_CONFIG`, which pkg-config-rs reads for build-platform probes.
             # PR: https://github.com/NixOS/nixpkgs/pull/592304
             # Once it lands, `cargoSetupPkgConfig` does the export; drop `preConfigure`
-            fix_sqlx_macros =
+            fix_build_pkg_config =
               pkg: buildLibs:
               pkg.overrideAttrs (old: {
                 depsBuildBuild = old.depsBuildBuild or [ ] ++ [ prev.pkgsBuildBuild.pkg-config ];
@@ -171,15 +188,40 @@ let
                 };
               };
             });
-            easytier = fix_sqlx_macros prev.easytier [ prev.buildPackages.sqlite ];
+            easytier = fix_build_pkg_config prev.easytier [ prev.buildPackages.sqlite ];
             # sqlx-macros also pulls in sqlx-postgres/mysql with native-tls (openssl-sys)
-            atuin = fix_sqlx_macros prev.atuin (
+            atuin = fix_build_pkg_config prev.atuin (
               with prev.buildPackages;
               [
                 sqlite
                 openssl
               ]
             );
+            # vergen (build.rs) pulls in git2 -> libgit2-sys for the build platform
+            # It rejects nixpkgs' libgit2 version and builds the vendored copy, which needs
+            # zlib headers from the build cc. Its setup hook only fills the search path
+            # when the cc itself is in `depsBuildBuild`
+            git-trim =
+              (fix_build_pkg_config prev.git-trim (
+                with prev.buildPackages;
+                [
+                  libgit2
+                  openssl
+                  zlib
+                ]
+              )).overrideAttrs
+                (old: {
+                  depsBuildBuild = old.depsBuildBuild ++ [ prev.buildPackages.stdenv.cc ];
+                });
+            # `go generate` runs the x86_64 `mangen` helper with `CC=` unset. Go links it
+            # externally through `gcc`, which a cross stdenv only has with a target prefix.
+            # mangen is pure Go: link it internally. `preBuild` also runs in the go-modules
+            # FOD, whose output (and hash) doesn't change
+            git-lfs = prev.git-lfs.overrideAttrs (old: {
+              preBuild =
+                lib.replaceStrings [ "CC= " ] [ "CC= CGO_ENABLED=0 GOFLAGS=\"$GOFLAGS -ldflags=-linkmode=internal\" " ]
+                  old.preBuild;
+            });
             # Under strictDeps, `buildInputs` aren't on PATH: configure can't find the
             # target krb5's `krb5-config` (`AC_PATH_TOOL`), and make can't run glib's
             # `gdbus-codegen`. Feed configure's documented `KRB5_CFLAGS`/`KRB5_LIBS`
