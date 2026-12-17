@@ -101,7 +101,7 @@ let
       # "${common_headless}/packages.nix"
       "${common_headless}/ssh.nix"
       # "${common_headless}/syncthing.nix" # No
-      # "${common_headless}/zellij.nix"
+      "${common_headless}/zellij.nix"
       "${common_headless}/debug.nix"
 
       # nixos
