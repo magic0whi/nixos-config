@@ -51,6 +51,7 @@ let
       # nixos.base
       "${nixos_headless}/easytier.nix"
       "${nixos_headless}/impermanence.nix"
+      "${nixos_headless}/launchd-stub.nix"
       "${nixos_headless}/misc.nix"
       "${nixos_headless}/sssd.nix"
       "${nixos_headless}/systemd-resolved.nix"
@@ -65,7 +66,6 @@ let
       "${nixos_headless}/remote-build.nix"
       "${nixos_headless}/scx-loader.nix"
       # "${nixos_headless}/secureboot.nix"
-      # "${nixos_headless}/sing-box-client-mobile.nix"
       # "${nixos_headless}/zfs.nix"
 
       "${nixos_gui}/kmscon.nix"
