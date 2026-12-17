@@ -5,6 +5,10 @@
   ...
 }:
 let
+  # Filter build variants (e.g. `Proteus-VF2_x86_64-linux`)
+  hostConfigs = lib.filterAttrs (name: host: host.config.networking.hostName == name) (
+    nixosConfigurations // darwinConfigurations
+  );
   allHostAddrs = lib.mapAttrs (
     name: host:
     lib.mapAttrs (
@@ -20,7 +24,7 @@ let
         ]
       )
     ) (host.config.vars.hostAddrs.${name} or { })
-  ) (nixosConfigurations // darwinConfigurations);
+  ) hostConfigs;
 in
 {
   caddyPort = 8080;
@@ -51,7 +55,7 @@ in
 
   # Services protected by Authelia forward-auth, hosts have these subdomains will be allowed forwardedHeaders in Traefik
   forwardAuthServices = builtins.concatMap (host: host.config.vars.forwardAuthServices or [ ]) (
-    builtins.attrValues (nixosConfigurations // darwinConfigurations)
+    builtins.attrValues hostConfigs
   );
 
   inherit allHostAddrs;
