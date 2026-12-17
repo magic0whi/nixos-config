@@ -88,13 +88,15 @@
           "${headless}/krnl-compat.nix"
           "${headless}/packages.nix"
           "${headless}/power-mgmt.nix"
-          # "${headless}/remote-build.nix"
           "${headless}/scx-loader.nix"
           "${headless}/secureboot.nix"
           "${headless}/sing-box-client-mobile.nix"
           "${headless}/zfs.nix"
 
           "${gui}/kmscon.nix"
+
+          # Not all machines needs:
+          # "${headless}/remote-build.nix"
         ];
 
         gui =
