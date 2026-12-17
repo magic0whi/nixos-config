@@ -41,7 +41,7 @@ let
       "${common}/shell.nix"
 
       # common.seat
-      # "${common}/fonts.nix" # WARN: Long time to build
+      "${common}/fonts.nix"
       # "${common}/niks3-auto-upload.nix"
       "${common}/packages.nix"
       "${common}/sing-box-client-mobile.nix"
@@ -60,7 +60,7 @@ let
       # "${nixos_headless}/fhs.nix"
       "${nixos_headless}/fonts.nix"
       "${nixos_headless}/krnl-compat.nix"
-      # "${nixos_headless}/packages.nix"
+      "${nixos_headless}/packages.nix"
       "${nixos_headless}/power-mgmt.nix"
       "${nixos_headless}/remote-build.nix"
       "${nixos_headless}/scx-loader.nix"
