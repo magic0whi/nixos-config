@@ -17,19 +17,19 @@ in
       description = "Wait for EasyTier (${nic_name}) interface addresses to be ready";
       wants = [ "easytier-main.service" ];
       after = [ "easytier-main.service" ];
-      # No `RemainAfterExit`, so the check re-runs every time a consumer starts.
-      # Disable the start limit: a consumer restart loop must not rate-limit this check.
-      unitConfig.StartLimitIntervalSec = 0;
       serviceConfig.Type = "oneshot";
+
+      # NOTE: Don't add `RemainAfterExit` as the check re-runs every time a consumer starts.
+      # Disable the start limit: every time a consumer starts this oneshot service
+      # also starts again, which counts toward systemd's default `StartLimitBurst=5`
+      # per `StartLimitIntervalSec=10s`
+      unitConfig.StartLimitIntervalSec = 0;
+
       script =
         let
           checks =
-            lib.optional (
-              et.ipv4NoCidr != null
-            ) ''[ -n "$(${pkgs.iproute2}/bin/ip -4 -o addr show dev ${nic_name} to ${et.ipv4NoCidr}/32 2>/dev/null)" ]''
-            ++ lib.optional (
-              et.ipv6NoCidr != null
-            ) ''[ -n "$(${pkgs.iproute2}/bin/ip -6 -o addr show dev ${nic_name} to ${et.ipv6NoCidr}/128 2>/dev/null)" ]'';
+            lib.optional et.hasIpv4 ''[ -n "$(${pkgs.iproute2}/bin/ip -4 -o addr show dev ${nic_name} to ${et.ipv4NoCidr}/32 2>/dev/null)" ]''
+            ++ lib.optional et.hasIpv6 ''[ -n "$(${pkgs.iproute2}/bin/ip -6 -o addr show dev ${nic_name} to ${et.ipv6NoCidr}/128 2>/dev/null)" ]'';
         in
         ''
           echo "Waiting for EasyTier (${nic_name}) addresses to be ready..."

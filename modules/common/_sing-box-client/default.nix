@@ -180,7 +180,7 @@ lib.mkMerge (
               let
                 hostAddrs = config.vars.hostAddrs.${config.networking.hostName};
               in
-              lib.optional (hostAddrs ? wire && hostAddrs.wire.ipv4 != null) hostAddrs.wire.ipv4
+              lib.optionals (hostAddrs ? wire) (with hostAddrs.wire; lib.optional hasIpv4 ipv4 ++ lib.optional hasIpv6 ipv6)
             )
             # I have split DNS listening when docker is enabled
             ++ lib.optional (config.virtualisation.docker.enable or false) "${const.networking.dockerIP}/32";

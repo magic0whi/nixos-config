@@ -45,10 +45,7 @@ in
   ## BEGIN sing-box-client.nix
   networking.firewall.allowedTCPPorts = [ 2080 ];
   # For split DNS
-  services.resolved.settings.Resolve.DNSStubListenerExtra = with config.vars.hostAddrs.${hostname}.wire; [
-    ipv4NoCidr
-    ipv6NoCidr
-  ];
+  services.resolved.settings.Resolve.DNSStubListenerExtra = [ config.vars.hostAddrs.${hostname}.wire.ipv4NoCidr ];
   # lib.mkForce to prevent merge
   # services.sing-box.settings = lib.mkForce {
   #   _secret = "/var/lib/sing-box/debug-config.json";

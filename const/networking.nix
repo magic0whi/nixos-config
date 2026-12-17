@@ -17,11 +17,22 @@ let
           }
         )
         {
-          config.vars.hostAddrs = lib.mkMerge (
-            lib.mapAttrsToList (name: host: {
-              ${name} = host.config.vars.hostAddrs.${name} or { };
-            }) (nixosConfigurations // darwinConfigurations)
-          );
+          config.vars.hostAddrs = lib.mapAttrs (
+            name: host:
+            lib.mapAttrs (
+              _: nic:
+              removeAttrs nic (
+                [
+                  "ipv4NoCidr"
+                  "ipv6NoCidr"
+                  "hasIpv4"
+                  "hasIpv6"
+                ]
+                ++ lib.optional (!nic.hasIpv4) "ipv4"
+                ++ lib.optional (!nic.hasIpv6) "ipv6"
+              )
+            ) (host.config.vars.hostAddrs.${name} or { })
+          ) (nixosConfigurations // darwinConfigurations);
         }
         (mylib.relToRoot "modules/vars/forward-auth-services.nix")
         {
