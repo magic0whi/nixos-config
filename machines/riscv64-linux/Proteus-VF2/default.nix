@@ -58,7 +58,7 @@ let
       # nixos.seat
       # "${nixos_headless}/binfmt.nix"
       # "${nixos_headless}/fhs.nix"
-      # "${nixos_headless}/fonts.nix"
+      "${nixos_headless}/fonts.nix"
       # "${nixos_headless}/krnl-compat.nix"
       # "${nixos_headless}/packages.nix"
       "${nixos_headless}/power-mgmt.nix"
