@@ -87,7 +87,7 @@ in
     6
   ];
 
-  dockerIP = "172.17.0.1";
+  podmanIP = "10.88.0.1";
 
   # Shared STUN servers (all on default port 3478; excludes `turn.cloudflare.com`
   # and `global.turn.twilio.com` what would leak browser WebRTC TURN traffic).

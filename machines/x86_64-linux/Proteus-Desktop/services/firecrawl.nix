@@ -105,7 +105,7 @@ in
           MAX_CONCURRENT_JOBS = "2";
           BROWSER_POOL_SIZE = "2";
         };
-        dependsOn = map (lib.removePrefix "docker-") dep_svcs;
+        dependsOn = map (lib.removePrefix "${config.virtualisation.oci-containers.backend}-") dep_svcs;
         extraOptions = [
           "--network=${network}"
           "--add-host=host.docker.internal:host-gateway"
@@ -184,18 +184,14 @@ in
 
   systemd.services = lib.mkMerge (
     lib.singleton {
-      "docker-network-${network}" = {
-        path = [ config.virtualisation.docker.package ];
+      "podman-network-${network}" = {
+        path = [ config.virtualisation.podman.package ];
         wantedBy = [ "multi-user.target" ];
-        after = [
-          "docker.service"
-          "docker.socket"
-        ];
-        script = "docker network inspect ${network} >/dev/null 2>&1 || docker network create ${network}";
+        script = "podman network exists ${network} || podman network create ${network}";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = "yes";
-          ExecStop = "${config.virtualisation.docker.package}/bin/docker network rm ${network}";
+          ExecStop = "${config.virtualisation.podman.package}/bin/podman network rm -f ${network}";
         };
       };
     }

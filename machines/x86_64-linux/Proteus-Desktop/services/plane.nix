@@ -365,19 +365,15 @@ in
 
   systemd.services = lib.mkMerge (
     lib.singleton {
-      docker-network-plane = {
-        path = [ config.virtualisation.docker.package ];
+      podman-network-plane = {
+        path = [ config.virtualisation.podman.package ];
         wantedBy = [ "multi-user.target" ];
-        after = [
-          "docker.service"
-          "docker.socket"
-        ];
         # Adding script to handle "network already exists" safely
-        script = "docker network inspect plane >/dev/null 2>&1 || docker network create plane";
+        script = "podman network exists plane || podman network create plane";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = "yes";
-          ExecStop = "${config.virtualisation.docker.package}/bin/docker network rm plane";
+          ExecStop = "${config.virtualisation.podman.package}/bin/podman network rm -f plane";
         };
       };
     }

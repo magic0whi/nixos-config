@@ -43,12 +43,12 @@ in
   });
 
   networking.firewall.extraInputRules = ''
-    iifname { "docker0", "br-*" } ip daddr ${const.networking.dockerIP}
+    iifname "podman*" ip daddr ${const.networking.podmanIP}
       tcp dport ${toString cache_port} accept comment "Forgejo runner cache proxy"
   '';
 
   # Local Action Runner connecting to Forgejo instance
-  # Docker is required to execute Docker-based action labels
+  # Podman (or Docker) is required to execute container-based action labels
   services.forgejo-runner =
     let
       default_instance = {
@@ -64,7 +64,7 @@ in
             # `reserveCache failed: connect ETIMEDOUT <lan ip>:<random port>`.
             proxy_port = cache_port;
             # The cache proxy that ACTIONS_CACHE_URL points at.
-            actions_cache_url_override = "http://${const.networking.dockerIP}:${toString cache_port}";
+            actions_cache_url_override = "http://${const.networking.podmanIP}:${toString cache_port}";
           };
           # The nodejs cannot recognize my self-signed cert
           runner = {
@@ -77,6 +77,7 @@ in
             envs.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
           };
           container = {
+            docker_host = "unix:///run/podman/podman.sock";
             options = builtins.concatStringsSep " " [
               "-v ${config.security.pki.caBundle}:/etc/ssl/certs/ca-certificates.crt:ro"
               "--security-opt seccomp=unconfined"
