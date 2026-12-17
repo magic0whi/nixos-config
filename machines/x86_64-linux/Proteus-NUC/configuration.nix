@@ -6,6 +6,7 @@
   ...
 }:
 {
+  boot.loader.grub.memtest86.enable = true; # TODO: perform a full memtest overnight
   vars.hostAddrs.${config.networking.hostName} = {
     easytier = {
       ipv4 = "10.0.0.2/24";
