@@ -84,9 +84,18 @@ let
       "modules/vars_hm/hm-firewall.nix"
       "${headless}/helix"
       "${headless}/hm.nix"
-      # "${headless}/misc.nix"
+      "${headless}/misc.nix"
       "${headless}/shell.nix"
-    ];
+    ]
+    ++ lib.singleton {
+      # The catppuccin/nix sets the option `catppuccin.sources` to `lib.mkDefault self.packages.${hostPlatform.system}`,
+      # (https://github.com/catppuccin/nix/blob/d2b653be78294630715f2a638485fceb24e392a6/flake.nix#L41)
+      # which points to flake's packages set uses a native riscv64 nixpkgs which
+      # bypasses cross-compilation and bootstraps a whole riscv64 stdenv under binfmt.
+      # Assign `{}` to override it, so it fallbacks to HM's pkgs
+      # (https://github.com/catppuccin/nix/blob/d2b653be78294630715f2a638485fceb24e392a6/modules/global.nix#L62)
+      catppuccin.sources = { };
+    };
   nixosCfg = inputs.nixpkgs.lib.nixosSystem (
     mylib.mkOsConfiguration {
       inherit
