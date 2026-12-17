@@ -21,7 +21,8 @@ in
       name = "enp4s0";
       regHost = false;
       ipv4 = builtins.head config.systemd.network.networks."10-wire".address;
-      ipv6 = lib.last config.systemd.network.networks."10-wire".address;
+      # NOTE: link-local address can't cross network
+      # ipv6 = lib.last config.systemd.network.networks."10-wire".address;
     };
   };
   systemd.network.networks."10-wire" = {
@@ -43,7 +44,11 @@ in
   ## END hardware.nix
   ## BEGIN sing-box-client.nix
   networking.firewall.allowedTCPPorts = [ 2080 ];
-  services.resolved.settings.Resolve.DNSStubListenerExtra = [ config.vars.hostAddrs.${hostname}.wire.ipv4NoCidr ]; # for split DNS
+  # For split DNS
+  services.resolved.settings.Resolve.DNSStubListenerExtra = with config.vars.hostAddrs.${hostname}.wire; [
+    ipv4NoCidr
+    ipv6NoCidr
+  ];
   # lib.mkForce to prevent merge
   # services.sing-box.settings = lib.mkForce {
   #   _secret = "/var/lib/sing-box/debug-config.json";
