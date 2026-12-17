@@ -77,30 +77,36 @@ let
     };
   hmModules =
     let
-      headless = "modules/common_hm_headless";
+      common_headless = "modules/common_hm_headless";
+      nixos_headless = "modules/nixos_hm_headless";
     in
     (with inputs; [ catppuccin.homeModules.catppuccin ])
     ++ map mylib.relToRoot [
+      # common.base
       "modules/vars_hm/hm-firewall.nix"
-      "${headless}/helix"
-      "${headless}/hm.nix"
-      "${headless}/misc.nix"
-      "${headless}/shell.nix"
+      "${common_headless}/helix"
+      "${common_headless}/hm.nix"
+      "${common_headless}/misc.nix"
+      "${common_headless}/shell.nix"
 
-      # Seat
-      # "${headless}/ai"
-      # "${headless}/cloud-providers.nix"
-      # "${headless}/dev-env.nix"
-      # "${headless}/rclone.nix"
-      "${headless}/git.nix"
-      # "${headless}/gpg.nix"
-      # "${headless}/nix.nix"
-      # "${headless}/nvim"
-      # "${headless}/packages.nix"
-      # "${headless}/ssh.nix"
-      # "${headless}/syncthing.nix"
-      # "${headless}/zellij.nix"
-      # "${headless}/debug.nix"
+      # common.seat
+      # "${common_headless}/ai" No
+      # "${common_headless}/cloud-providers.nix" No
+      # "${common_headless}/dev-env.nix"
+      # "${common_headless}/rclone.nix" No
+      "${common_headless}/git.nix"
+      "${common_headless}/gpg.nix"
+      # "${common_headless}/nix.nix" No
+      # "${common_headless}/nvim" No
+      # "${common_headless}/packages.nix"
+      "${common_headless}/ssh.nix"
+      # "${common_headless}/syncthing.nix" # No
+      # "${common_headless}/zellij.nix"
+      "${common_headless}/debug.nix"
+
+      # nixos
+      # "${nixos_headless}/impermanence.nix"
+      # "${nixos_headless}/udiskie.nix"
     ]
     ++ lib.singleton {
       # The catppuccin/nix sets the option `catppuccin.sources` to `lib.mkDefault self.packages.${hostPlatform.system}`,
