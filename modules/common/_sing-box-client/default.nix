@@ -182,8 +182,11 @@ lib.mkMerge (
               in
               lib.optionals (hostAddrs ? wire) (with hostAddrs.wire; lib.optional hasIpv4 ipv4 ++ lib.optional hasIpv6 ipv6)
             )
-            # I have split DNS listening when docker is enabled
-            ++ lib.optional (config.virtualisation.docker.enable or false) "${const.networking.dockerIP}/32";
+            # Don't hijack container DNS (aardvark-dns) or host-gateway traffic when podman is enabled
+            ++ lib.optionals (config.virtualisation.podman.enable or false) [
+              "10.88.0.0/16"
+              "10.89.0.0/16"
+            ];
           })
           # FakeIP-only mode
           (lib.mkIf (isServer && isFakeIP) {
