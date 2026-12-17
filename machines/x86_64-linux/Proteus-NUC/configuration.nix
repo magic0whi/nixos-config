@@ -47,9 +47,8 @@
   services.hardware.bolt.enable = true;
   ## END thunderbolt.nix
   ## BEGIN easytier.nix
-  services.easytier.instances.main.settings.peers = with const.networking.allHostAddrs; [
-    "udp://${Proteus-Desktop.wire.ipv4NoCidr}"
-  ];
+  services.easytier.instances.main.settings.peers =
+    lib.singleton "udp://${const.networking.allHostAddrs.Proteus-Desktop.wire.ipv4NoCidr}";
   ## END easytier.nix
   boot.kernelPackages = pkgs.linuxPackagesFor (
     pkgs.linuxKernel.kernels.linux_latest.override {

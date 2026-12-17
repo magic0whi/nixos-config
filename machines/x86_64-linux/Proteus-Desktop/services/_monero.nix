@@ -52,7 +52,7 @@ in
     '';
     prune = true; # Pruning saves 2/3 of disk space w/o degrading functionality but contributes less to the network
     rpc = {
-      # address = config.vars.hostAddrs.${hostname}.easytier.ipv4NoCidr;
+      # address = config.vars.hostAddrs.${hostname}.easytier.ipv6NoCidr;
       # restricted = true; # restrict RPC to view only commands (`restricted-rpc`)
       port = 18083;
     };
