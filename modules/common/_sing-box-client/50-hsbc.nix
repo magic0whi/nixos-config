@@ -29,6 +29,11 @@ let
         "tealiumiq.com" # Tealium collect / visitor service
         "c-hsbc.lytics.io" # Lytics CDP (HSBC-specific)
         "walkme.com" # WalkMe in-app guidance
+
+        # Ten Group: HSBC Premier lifestyle concierge
+        "tenconcierge.com"
+        "tenplatform.com"
+        "tensrv.com"
       ];
     }
     {

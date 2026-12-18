@@ -62,6 +62,7 @@ let
 
         # Medallia: customer feedback surveys & experience analytics
         "medallia.com" # Medallia: customer feedback surveys & experience analytics
+        "kampyle.com" # Medallia Digital (Kampyle): in-app feedback SDK (e.g. Nationwide)
 
         "omtrdc.net" # Adobe Target / Experience Cloud (e.g. Skrill/Paysafe)
 
@@ -77,6 +78,12 @@ let
 
         "oscilar.com" # Oscilar: fraud & risk decisioning platform (e.g. Uphold)
 
+        # Plaid: Open Banking account linking, mostly US (Link SDK and its WebRTC STUN probes on `js.v-plaid.com`
+        # UDP 443/3478 and `stun.a.e2.usefoil.com:3479`)
+        "plaid.com"
+        "usefoil.com" # Plaid Foil: fraud / device intelligence SDK
+        "v-plaid.com"
+
         "recaptcha.net" # Google reCAPTCHA (overrides geosite-google so CAPTCHA IP matches Cybersecurity; e.g. OKX)
 
         "riskified.com" # Riskified: behavioral fraud scoring / device intelligence (e.g. Coinbase)
@@ -87,6 +94,9 @@ let
 
         "siftscience.com" # Sift: device fingerprinting & fraud scoring (cdn.siftscience.com)
 
+        # Split (Harness FME): feature flags (may gate app features, don't block)
+        "split.io"
+
         # Statsig:
         "statsig.com" # feature flags / experiments (rotating domains, don't block)
         "statsigapi.net" # events + config API
@@ -95,6 +105,9 @@ let
         "featureassets.org" # initialize (rotating domain)
         "prodregistryv2.org" # event log (rotating domain)
         "beyondwickedmapping.org" # fallback (rotating domain)
+
+        # Visa Token Service: card token lifecycle notifications to wallets / issuer apps
+        "vntsnotificationservice.visa.com"
 
         # BioCatch: behavioral biometrics & bank fraud detection (blocking
         # breaks bank logins; e.g. TSB, Nationwide)

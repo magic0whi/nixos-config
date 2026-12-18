@@ -100,6 +100,8 @@ let
         "truelayer.com"
         "yapily.com"
 
+        "thisisbud.com" # Bud: Open Banking data aggregation
+
         "loqbox.com"
       ];
     }
