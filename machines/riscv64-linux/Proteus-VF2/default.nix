@@ -314,28 +314,27 @@ let
 
   nixosCfgs =
     builtins.mapAttrs
-      (_: {
-        mkNixosCfg =
-          buildPlatform:
-          inputs.nixpkgs.lib.nixosSystem (
-            mylib.mkOsConfiguration {
-              inherit
-                const
-                hmModules
-                machineConfigs
-                mylib
-                mypkg
-                name
-                ;
-              machinePath = ./.;
-              modules = modules ++ lib.optional (buildPlatform != null) { nixpkgs = { inherit buildPlatform; }; };
-              overlays =
-                (with features; common.baseOverlays ++ nixos.seat.guiOverlays)
-                ++ [ commonOverlay ]
-                ++ lib.optional (buildPlatform != null) crossOverlay;
-            }
-          );
-      })
+      (
+        _: buildPlatform:
+        inputs.nixpkgs.lib.nixosSystem (
+          mylib.mkOsConfiguration {
+            inherit
+              const
+              hmModules
+              machineConfigs
+              mylib
+              mypkg
+              name
+              ;
+            machinePath = ./.;
+            modules = modules ++ lib.optional (buildPlatform != null) { nixpkgs = { inherit buildPlatform; }; };
+            overlays =
+              (with features; common.baseOverlays ++ nixos.seat.guiOverlays)
+              ++ [ commonOverlay ]
+              ++ lib.optional (buildPlatform != null) crossOverlay;
+          }
+        )
+      )
       {
         ${name} = null;
         "${name}_aarch64-darwin" = "aarch64-darwin";
