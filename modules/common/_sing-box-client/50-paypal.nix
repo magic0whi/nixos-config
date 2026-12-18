@@ -21,6 +21,7 @@ let
     {
       domain_suffix = [
         "paypal.co.uk"
+        "joinhoney.com" # PayPal Honey
         "paypal-api.arkoselabs.com" # Arkose Labs: PayPal fraud/bot challenge
         "paypal-api.arkose.com.cn" # Arkose Labs: PayPal China fallback
       ];

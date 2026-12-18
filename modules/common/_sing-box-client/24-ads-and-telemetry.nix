@@ -59,8 +59,11 @@ let
         "wxqcloud.qq.com"
 
         # Misc
+        "adalyser.com" # Adalyser: TV/ad attribution
         "adobedc.net" # Adobe Experience Platform Data Collection (analytics)
         "analytics.avcdn.net" # Avast: product analytics (bare avcdn.net serves AV updates, so don't block the apex)
+        "apptentive.com" # Apptentive (Alchemer Mobile): in-app surveys & ratings prompts
+        "backtrace.io" # Backtrace: crash / error ingest
         "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
         "birdie.so" # Birdie support widget
@@ -68,7 +71,10 @@ let
         "convertexperiments.com" # Convert.com: A/B testing & experimentation analytics (e.g. Wealthify)
         "honeycomb.io" # Honeycomb telemetry
         "hs-analytics.net" # HubSpot analytics
+        "intergient.com" # Intergient: ad network / header bidding CDN
         "mixpanel.com" # product analytics
+        "moengage.com" # MoEngage: mobile engagement & analytics SDK
+        "mparticle.com" # mParticle: CDP / analytics SDK
         "onmaven.app" # Maven support chat
         "p.typekit.net" # Adobe Typekit: font usage tracking pixel
         "paypal-ads.com" # PayPal Ads
