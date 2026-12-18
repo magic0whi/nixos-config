@@ -28,6 +28,7 @@
               patches = (old.patches or [ ]) ++ [ ../pkgs/patches/deploy-rs-copy-plain-drv.patch ];
             });
           };
+          inherit (inputs.thinkorswim-flake.legacyPackages.${prev.stdenv.hostPlatform.system}) thinkorswim;
           # Take sing-box from a newer nixpkgs
           # inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box;
         })
@@ -40,6 +41,8 @@
         "${common}/sing-box-client.nix"
         "${common}/ssh.nix"
       ];
+      # NOTE: For cloud VM's only, todo, rearrange to extract really common used
+      # e.g. traefik, nix-ssh-serve, prometheus,
       services =
         let
           services = "modules/services";
@@ -47,6 +50,7 @@
         map mylib.relToRoot [
           "${services}/authelia-online.nix"
           "${services}/garage.nix"
+          "${services}/nix-ssh-serve.nix"
           "${services}/prometheus-exporters.nix"
           "${services}/sing-box.nix"
           "${services}/traefik.nix"
@@ -71,6 +75,7 @@
 
           "${headless}/easytier.nix"
           "${headless}/impermanence.nix"
+          "${headless}/launchd-stub.nix"
           "${headless}/misc.nix"
           "${headless}/sssd.nix"
           "${headless}/systemd-resolved.nix"
@@ -90,7 +95,6 @@
           "${headless}/power-mgmt.nix"
           "${headless}/scx-loader.nix"
           "${headless}/secureboot.nix"
-          "${headless}/sing-box-client-mobile.nix"
           "${headless}/zfs.nix"
 
           "${gui}/kmscon.nix"

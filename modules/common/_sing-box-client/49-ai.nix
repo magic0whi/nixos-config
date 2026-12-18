@@ -24,7 +24,11 @@ let
 
         "opencode.ai"
       ];
-      domain_suffix = [ "commandcode.ai" ];
+      domain_suffix = [
+        "commandcode.ai"
+        "quillbot.com"
+        "udify.app" # Dify Cloud: hosted LLM apps
+      ];
     }
     {
       rule_set = [

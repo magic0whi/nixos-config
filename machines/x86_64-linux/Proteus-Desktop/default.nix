@@ -36,6 +36,7 @@ let
             "${common}/fonts.nix"
             "${common}/packages.nix"
 
+            "${headless}/binfmt.nix"
             "${headless}/krnl-compat.nix"
             "${headless}/packages.nix"
             "${headless}/scx-loader.nix"
@@ -45,9 +46,10 @@ let
 
             "${services}/authelia-online.nix"
             "${services}/darknet.nix"
-            "${services}/docker.nix"
             "${services}/garage.nix"
             "${services}/ldap-online.nix"
+            "${services}/nix-ssh-serve.nix"
+            "${services}/podman.nix"
             "${services}/prometheus-exporters.nix"
             "${services}/restic.nix"
             "${services}/traefik.nix"

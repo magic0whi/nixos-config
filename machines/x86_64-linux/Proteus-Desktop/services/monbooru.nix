@@ -111,24 +111,20 @@ in
     let
       containers = config.virtualisation.oci-containers.containers;
       share_cfg = {
-        after = [ "docker-network-${network}.service" ];
-        requires = [ "docker-network-${network}.service" ];
+        after = [ "podman-network-${network}.service" ];
+        requires = [ "podman-network-${network}.service" ];
         unitConfig.RequiresMountsFor = [ mount_path ];
       };
     in
     {
-      "docker-network-${network}" = {
-        path = [ config.virtualisation.docker.package ];
+      "podman-network-${network}" = {
+        path = [ config.virtualisation.podman.package ];
         wantedBy = [ "multi-user.target" ];
-        after = [
-          "docker.service"
-          "docker.socket"
-        ];
-        script = "docker network inspect ${network} >/dev/null 2>&1 || docker network create ${network}";
+        script = "podman network exists ${network} || podman network create ${network}";
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = "yes";
-          ExecStop = "${config.virtualisation.docker.package}/bin/docker network rm ${network}";
+          ExecStop = "${config.virtualisation.podman.package}/bin/podman network rm -f ${network}";
         };
       };
 

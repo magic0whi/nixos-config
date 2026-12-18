@@ -6,6 +6,32 @@
   ...
 }:
 {
+  # Lanzaboote ignores `boot.loader.systemd-boot.memtest86`, so run lzbt, then install a signed memtest86+ and its
+  # entry. lzbt only garbage-collects EFI/nixos and EFI/Linux, so EFI/memtest86 survives.
+  system.build.installBootLoader = lib.mkForce (
+    let
+      esp = config.boot.loader.efi.efiSysMountPoint;
+      keys = "${config.boot.lanzaboote.pkiBundle}/keys/db/db";
+    in
+    pkgs.writeShellScript "install-bootloader-memtest86" ''
+      set -euo pipefail
+      # For `install` and `cat`
+      export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
+
+      ${config.boot.loader.external.installHook} "$@"
+
+      ${pkgs.coreutils}/bin/install -d ${esp}/EFI/memtest86 ${esp}/loader/entries
+
+      ${pkgs.sbsigntool}/bin/sbsign --key ${keys}.key --cert ${keys}.pem \
+        --output ${esp}/EFI/memtest86/memtest.efi ${pkgs.memtest86plus.efi}
+
+      cat > ${esp}/loader/entries/memtest86.conf <<EOF
+      title Memtest86+
+      efi /EFI/memtest86/memtest.efi
+      sort-key z_memtest86
+      EOF
+    ''
+  );
   vars.hostAddrs.${config.networking.hostName} = {
     easytier = {
       ipv4 = "10.0.0.2/24";

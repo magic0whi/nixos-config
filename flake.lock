@@ -639,11 +639,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797413108,
-        "narHash": "sha256-4QO8PFSTjroV+qnU3v50N2HyLt63iIo3oJ/yB/I9Z3k=",
+        "lastModified": 1797512897,
+        "narHash": "sha256-tMKJKtlP+ZtZ1DIHD03QesqDaRCM/yDIP3CAe9l6buw=",
         "ref": "refs/heads/main",
-        "rev": "cef2a2e0cae821cbc488ea5e77a4e53df268c220",
-        "revCount": 253,
+        "rev": "b26a215aceab9bd9eacef2427a57fc6df9e4b987",
+        "revCount": 257,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       },
@@ -851,7 +851,8 @@
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "omniwm-nix": "omniwm-nix",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "thinkorswim-flake": "thinkorswim-flake"
       }
     },
     "rust-overlay": {
@@ -977,6 +978,26 @@
         "ref": "future-26.11",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "thinkorswim-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1785058672,
+        "narHash": "sha256-b6jxpg9nnXqrEYdlG+JAMudeOpMtCSmrX4eDsjWVRBQ=",
+        "owner": "yisraeldov",
+        "repo": "thinkorswim-flake",
+        "rev": "b41ec58fcf3b09e0f40a6e0f39a4c1548ea57bc7",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "yisraeldov",
+        "repo": "thinkorswim-flake",
+        "type": "gitlab"
       }
     },
     "treefmt-nix": {

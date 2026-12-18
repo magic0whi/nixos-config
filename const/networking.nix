@@ -2,72 +2,29 @@
   lib,
   nixosConfigurations,
   darwinConfigurations,
-  mylib,
   ...
 }:
 let
-  custom_module =
-    (lib.evalModules {
-      modules = [
-        (
-          { config, lib, ... }:
-          import (mylib.relToRoot "modules/vars/host-addrs.nix") {
-            inherit config lib;
-            isGlobal = true;
-          }
-        )
-        {
-          config.vars.hostAddrs = lib.mkMerge (
-            lib.mapAttrsToList (name: host: {
-              ${name} = host.config.vars.hostAddrs.${name} or { };
-            }) (nixosConfigurations // darwinConfigurations)
-          );
-        }
-        (mylib.relToRoot "modules/vars/forward-auth-services.nix")
-        {
-          config.vars.forwardAuthServices = lib.mkMerge (
-            lib.mapAttrsToList (_: host: host.config.vars.forwardAuthServices or [ ]) (nixosConfigurations // darwinConfigurations)
-          );
-        }
-        (
-          { config, ... }:
-          {
-            options.utils = {
-              findFirstHostBySubdomain = lib.mkOption {
-                type = with lib.types; functionTo (nullOr str);
-                default =
-                  sub:
-                  lib.findFirst (
-                    hostname:
-                    lib.any (nic: builtins.elem sub nic.subdomains.A || builtins.elem sub nic.subdomains.AAAA) (
-                      builtins.attrValues config.vars.hostAddrs.${hostname}
-                    )
-                  ) null (builtins.attrNames config.vars.hostAddrs);
-                description = ''
-                  Function that returns the first hostname containing the specified subdomain, or null if not found.
-                '';
-                readOnly = true;
-              };
-              findAllHostContains = lib.mkOption {
-                type = with lib.types; functionTo (nullOr (listOf str));
-                default =
-                  sub:
-                  builtins.filter (
-                    hostname:
-                    lib.any (
-                      nic: lib.any (a: lib.hasInfix sub a) nic.subdomains.A || lib.any (aaaa: lib.hasInfix sub aaaa) nic.subdomains.AAAA
-                    ) (builtins.attrValues config.vars.hostAddrs.${hostname})
-                  ) (builtins.attrNames config.vars.hostAddrs);
-                description = ''
-                  Function that returns the all the hostname containing the specified keyword in subdomains.
-                '';
-                readOnly = true;
-              };
-            };
-          }
-        )
-      ];
-    }).config;
+  # Filter build variants (e.g. `Proteus-VF2_x86_64-linux`)
+  hostConfigs = lib.filterAttrs (name: host: host.config.networking.hostName == name) (
+    nixosConfigurations // darwinConfigurations
+  );
+  allHostAddrs = lib.mapAttrs (
+    name: host:
+    lib.mapAttrs (
+      _: nic:
+      removeAttrs nic (
+        lib.optionals (!nic.hasIpv4) [
+          "ipv4"
+          "ipv4NoCidr"
+        ]
+        ++ lib.optionals (!nic.hasIpv6) [
+          "ipv6"
+          "ipv6NoCidr"
+        ]
+      )
+    ) (host.config.vars.hostAddrs.${name} or { })
+  ) hostConfigs;
 in
 {
   caddyPort = 8080;
@@ -96,10 +53,31 @@ in
       Proteus-VF2 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMe/s65Y4Y37mNafanUiW1Wm789FTzqfgtJFnrH1pZlO root@Proteus-VF2";
     };
 
-  allHostAddrs = custom_module.vars.hostAddrs;
   # Services protected by Authelia forward-auth, hosts have these subdomains will be allowed forwardedHeaders in Traefik
-  forwardAuthServices = lib.unique custom_module.vars.forwardAuthServices;
-  inherit (custom_module.utils) findFirstHostBySubdomain findAllHostContains;
+  forwardAuthServices = builtins.concatMap (host: host.config.vars.forwardAuthServices or [ ]) (
+    builtins.attrValues hostConfigs
+  );
+
+  inherit allHostAddrs;
+  # Function that returns the first hostname containing the specified subdomain, or null if not found.
+  findFirstHostBySubdomain =
+    sub:
+    lib.findFirst (
+      hostname:
+      lib.any (nic: builtins.elem sub nic.subdomains.A || builtins.elem sub nic.subdomains.AAAA) (
+        builtins.attrValues allHostAddrs.${hostname}
+      )
+    ) null (builtins.attrNames allHostAddrs);
+
+  # Function that returns the all the hostname containing the specified keyword in subdomains.
+  findAllHostContains =
+    sub:
+    builtins.filter (
+      hostname:
+      lib.any (
+        nic: lib.any (a: lib.hasInfix sub a) nic.subdomains.A || lib.any (aaaa: lib.hasInfix sub aaaa) nic.subdomains.AAAA
+      ) (builtins.attrValues allHostAddrs.${hostname})
+    ) (builtins.attrNames allHostAddrs);
 
   libvirtNetCidr = "192.168.122.0/24";
 
@@ -113,7 +91,7 @@ in
     6
   ];
 
-  dockerIP = "172.17.0.1";
+  podmanIP = "10.88.0.1";
 
   # Shared STUN servers (all on default port 3478; excludes `turn.cloudflare.com`
   # and `global.turn.twilio.com` what would leak browser WebRTC TURN traffic).

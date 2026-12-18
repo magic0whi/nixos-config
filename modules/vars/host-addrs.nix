@@ -20,15 +20,20 @@ let
     };
     config = lib.mkIf (!isGlobal && _nicCfg.config.regHost) (
       lib.mkMerge [
-        (lib.mkIf (_nicCfg.config.ipv4 != null) { A = [ hostname ]; })
-        (lib.mkIf (_nicCfg.config.ipv6 != null) { AAAA = [ hostname ]; })
+        (lib.mkIf (_nicCfg.config.hasIpv4) { A = [ hostname ]; })
+        (lib.mkIf (_nicCfg.config.hasIpv6) { AAAA = [ hostname ]; })
       ]
     );
   };
 
   nicCfg =
     hostname:
-    _nicCfg@{ name, config, ... }:
+    _nicCfg@{
+      name,
+      config,
+      options,
+      ...
+    }:
     {
       options = {
         name = lib.mkOption {
@@ -38,25 +43,33 @@ let
         };
 
         ipv4 = lib.mkOption {
-          type = with lib.types; nullOr str;
-          default = null;
+          type = lib.types.str;
           description = "The IPv4 address of this NIC";
         };
+        hasIpv4 = lib.mkOption {
+          type = lib.types.bool;
+          readOnly = true;
+          default = options.ipv4.isDefined;
+        };
         ipv4NoCidr = lib.mkOption {
-          type = with lib.types; nullOr str;
-          readOnly = !isGlobal;
-          default = if config.ipv4 != null then builtins.head (lib.strings.splitString "/" config.ipv4) else null;
+          type = lib.types.str;
+          readOnly = true;
+          default = builtins.head (lib.strings.splitString "/" config.ipv4);
         };
 
         ipv6 = lib.mkOption {
-          type = with lib.types; nullOr str;
-          default = null;
+          type = lib.types.str;
           description = "The IPv6 address of this NIC";
         };
+        hasIpv6 = lib.mkOption {
+          type = lib.types.bool;
+          readOnly = true;
+          default = options.ipv6.isDefined;
+        };
         ipv6NoCidr = lib.mkOption {
-          type = with lib.types; nullOr str;
-          readOnly = !isGlobal;
-          default = if config.ipv6 != null then builtins.head (lib.strings.splitString "/" config.ipv6) else null;
+          type = lib.types.str;
+          readOnly = true;
+          default = builtins.head (lib.strings.splitString "/" config.ipv6);
         };
 
         regHost = lib.mkEnableOption "Whether to register the hostname as a subdomain (both A and AAAA records)." // {
