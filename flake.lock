@@ -851,7 +851,8 @@
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "omniwm-nix": "omniwm-nix",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "thinkorswim-flake": "thinkorswim-flake"
       }
     },
     "rust-overlay": {
@@ -977,6 +978,26 @@
         "ref": "future-26.11",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "thinkorswim-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1785058672,
+        "narHash": "sha256-b6jxpg9nnXqrEYdlG+JAMudeOpMtCSmrX4eDsjWVRBQ=",
+        "owner": "yisraeldov",
+        "repo": "thinkorswim-flake",
+        "rev": "b41ec58fcf3b09e0f40a6e0f39a4c1548ea57bc7",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "yisraeldov",
+        "repo": "thinkorswim-flake",
+        "type": "gitlab"
       }
     },
     "treefmt-nix": {
