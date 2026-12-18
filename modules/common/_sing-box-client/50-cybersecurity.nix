@@ -17,6 +17,8 @@ let
   out = "Cybersecurity";
   rules = [
     {
+      # Google STUN: WebRTC ICE probe (overrides geosite-google so STUN IP matches Cybersecurity)
+      domain_regex = [ ''^stun[0-9]*\.l\.google\.com$'' ];
       domain_suffix = [
         # Student Verification
         "sheerid.com"
