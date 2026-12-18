@@ -1,0 +1,18 @@
+StarFive added memcpy.o (from arch/riscv/lib/string.c) to purgatory without
+PURGATORY_CFLAGS, so it keeps -g. purgatory.ro is embedded in the kernel, so
+its DWARF source paths end up in Image (a Nix reference cycle with the dev
+output), and the object also misses -mcmodel=medany and the stack-protector
+and ftrace removals that the other purgatory objects get.
+
+--- a/arch/riscv/purgatory/Makefile	2026-12-18 08:45:22.875541548 +0800
++++ b/arch/riscv/purgatory/Makefile	2026-12-18 08:45:22.877541519 +0800
+@@ -98,6 +98,9 @@
+ CFLAGS_REMOVE_ctype.o		+= $(PURGATORY_CFLAGS_REMOVE)
+ CFLAGS_ctype.o			+= $(PURGATORY_CFLAGS)
+ 
++CFLAGS_REMOVE_memcpy.o		+= $(PURGATORY_CFLAGS_REMOVE)
++CFLAGS_memcpy.o			+= $(PURGATORY_CFLAGS)
++
+ asflags-remove-y		+= $(foreach x, -g -gdwarf-4 -gdwarf-5, $(x) -Wa,$(x))
+ 
+ $(obj)/purgatory.ro: $(PURGATORY_OBJS) FORCE

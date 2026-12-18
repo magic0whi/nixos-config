@@ -1,0 +1,23 @@
+link_id is an integer in cfg80211 >= 6.0; passing NULL is an int-conversion
+error with GCC 14+. Pass 0, the value NULL converted to before.
+
+--- a/drivers/net/wireless/eswin/fullmac/ecrnx_main.c	2026-12-18 07:27:52.443780186 +0800
++++ b/drivers/net/wireless/eswin/fullmac/ecrnx_main.c	2026-12-18 07:27:52.452780108 +0800
+@@ -1343,7 +1343,7 @@
+     {
+         if((ECRNX_VIF_TYPE(vif) == NL80211_IFTYPE_AP) || (ECRNX_VIF_TYPE(vif) == NL80211_IFTYPE_P2P_GO))
+         {
+-            ecrnx_cfg80211_stop_ap(wiphy, dev, NULL);
++            ecrnx_cfg80211_stop_ap(wiphy, dev, 0);
+         }
+         else if((ECRNX_VIF_TYPE(vif) == NL80211_IFTYPE_STATION) || (ECRNX_VIF_TYPE(vif) == NL80211_IFTYPE_P2P_CLIENT))
+         {
+@@ -1708,7 +1708,7 @@
+         key_params.key_len = sme->key_len;
+         key_params.seq_len = 0;
+         key_params.cipher = sme->crypto.cipher_group;
+-        ecrnx_cfg80211_add_key(wiphy, dev, NULL, sme->key_idx, false, NULL, &key_params);
++        ecrnx_cfg80211_add_key(wiphy, dev, 0, sme->key_idx, false, NULL, &key_params);
+     }
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 17, 0)
+     else if ((sme->auth_type == NL80211_AUTHTYPE_SAE) &&

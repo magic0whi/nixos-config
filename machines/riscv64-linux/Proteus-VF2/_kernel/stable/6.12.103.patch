@@ -1,0 +1,119 @@
+Linux 6.12.103, merged with the StarFive vendor tree.
+
+Finish the vts_def -> fll_def rename in StarFive's extended mode table.
+
+diff --git a/drivers/media/i2c/imx219.c b/drivers/media/i2c/imx219.c
+index ec71f41a9..2783d1e88 100644
+--- a/drivers/media/i2c/imx219.c
++++ b/drivers/media/i2c/imx219.c
+@@ -71,9 +71,8 @@
+ #define IMX219_EXPOSURE_MAX		65535
+ 
+ /* V_TIMING internal */
+-#define IMX219_REG_VTS			CCI_REG16(0x0160)
+-#define IMX219_VTS_MAX			0xffff
+-
++#define IMX219_REG_FRM_LENGTH_A		CCI_REG16(0x0160)
++#define IMX219_FLL_MAX			0xfffe
+ #define IMX219_VBLANK_MIN		32
+ 
+ /* HBLANK control - read only */
+@@ -162,7 +161,7 @@ struct imx219_mode {
+ 	u8 fps;
+ 
+ 	/* V-timing */
+-	unsigned int vts_def;
++	unsigned int fll_def;
+ };
+ 
+ static const struct cci_reg_sequence imx219_common_regs[] = {
+@@ -327,7 +326,7 @@ static const struct imx219_mode supported_modes[] = {
+ 			.width = 3280,
+ 			.height = 2464
+ 		},
+-		.vts_def = 3526,
++		.fll_def = 3526,
+ 		.fps = 15,
+ 	},
+ 	{
+@@ -340,7 +339,7 @@ static const struct imx219_mode supported_modes[] = {
+ 			.width = 1920,
+ 			.height = 1080
+ 		},
+-		.vts_def = 1763,
++		.fll_def = 1763,
+ 		.fps = 30,
+ 	},
+ 	{
+@@ -353,7 +352,7 @@ static const struct imx219_mode supported_modes[] = {
+ 			.width = 3280,
+ 			.height = 2464
+ 		},
+-		.vts_def = 1763,
++		.fll_def = 1763,
+ 		.fps = 30,
+ 	},
+ 	{
+@@ -367,7 +366,7 @@ static const struct imx219_mode supported_modes[] = {
+ 			.width = 2560,
+ 			.height = 1440
+ 		},
+-		.vts_def = 1763,
++		.fll_def = 1763,
+ 	},
+ 	{
+ 		/* 640x480 30fps mode */
+@@ -379,7 +378,7 @@ static const struct imx219_mode supported_modes[] = {
+ 			.width = 1280,
+ 			.height = 960
+ 		},
+-		.vts_def = 1763,
++		.fll_def = 1763,
+ 		.fps = 30,
+ 	},
+ };
+@@ -494,7 +493,7 @@ static int imx219_set_ctrl(struct v4l2_ctrl *ctrl)
+ 			  imx219->hflip->val | imx219->vflip->val << 1, &ret);
+ 		break;
+ 	case V4L2_CID_VBLANK:
+-		cci_write(imx219->regmap, IMX219_REG_VTS,
++		cci_write(imx219->regmap, IMX219_REG_FRM_LENGTH_A,
+ 			  format->height + ctrl->val, &ret);
+ 		break;
+ 	case V4L2_CID_TEST_PATTERN_RED:
+@@ -569,15 +568,15 @@ static int imx219_init_controls(struct imx219 *imx219)
+ 	/* Initial vblank/hblank/exposure parameters based on current mode */
+ 	imx219->vblank = v4l2_ctrl_new_std(ctrl_hdlr, &imx219_ctrl_ops,
+ 					   V4L2_CID_VBLANK, IMX219_VBLANK_MIN,
+-					   IMX219_VTS_MAX - mode->height, 1,
+-					   mode->vts_def - mode->height);
++					   IMX219_FLL_MAX - mode->height, 1,
++					   mode->fll_def - mode->height);
+ 	hblank = IMX219_PPL_DEFAULT - mode->width;
+ 	imx219->hblank = v4l2_ctrl_new_std(ctrl_hdlr, &imx219_ctrl_ops,
+ 					   V4L2_CID_HBLANK, hblank, hblank,
+ 					   1, hblank);
+ 	if (imx219->hblank)
+ 		imx219->hblank->flags |= V4L2_CTRL_FLAG_READ_ONLY;
+-	exposure_max = mode->vts_def - 4;
++	exposure_max = mode->fll_def - 4;
+ 	exposure_def = (exposure_max < IMX219_EXPOSURE_DEFAULT) ?
+ 		exposure_max : IMX219_EXPOSURE_DEFAULT;
+ 	imx219->exposure = v4l2_ctrl_new_std(ctrl_hdlr, &imx219_ctrl_ops,
+@@ -1004,12 +1003,12 @@ static int imx219_set_pad_format(struct v4l2_subdev *sd,
+ 
+ 		/* Update limits and set FPS to default */
+ 		__v4l2_ctrl_modify_range(imx219->vblank, IMX219_VBLANK_MIN,
+-					 IMX219_VTS_MAX - mode->height, 1,
+-					 mode->vts_def - mode->height);
++					 IMX219_FLL_MAX - mode->height, 1,
++					 mode->fll_def - mode->height);
+ 		__v4l2_ctrl_s_ctrl(imx219->vblank,
+-				   mode->vts_def - mode->height);
++				   mode->fll_def - mode->height);
+ 		/* Update max exposure while meeting expected vblanking */
+-		exposure_max = mode->vts_def - 4;
++		exposure_max = mode->fll_def - 4;
+ 		exposure_def = (exposure_max < IMX219_EXPOSURE_DEFAULT) ?
+ 			exposure_max : IMX219_EXPOSURE_DEFAULT;
+ 		__v4l2_ctrl_modify_range(imx219->exposure,

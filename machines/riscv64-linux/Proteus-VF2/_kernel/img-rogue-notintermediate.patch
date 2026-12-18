@@ -1,0 +1,14 @@
+Kbuild already declares .NOTINTERMEDIATE on make > 4.4, and make refuses to
+combine it with .SECONDARY.
+
+--- a/drivers/gpu/drm/img/img-rogue/Makefile	2026-12-18 06:22:37.293671471 +0800
++++ b/drivers/gpu/drm/img/img-rogue/Makefile	2026-12-18 06:22:37.295671651 +0800
+@@ -73,8 +73,6 @@
+ #include $(OUT)/config_kernel.mk
+ include $(src)/config_kernel.mk
+ 
+-.SECONDARY:
+-
+ define symlink-source-file
+ @if [ ! -e $(dir $@) ]; then mkdir -p $(dir $@); fi
+ @if [ ! -h $@ ]; then ln -sf $< $@; fi

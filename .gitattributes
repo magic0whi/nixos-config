@@ -1,0 +1,3 @@
+# Patch context lines start with a space, so tab-indented code trips
+# `git diff --check` (space before tab)
+*.patch -whitespace
