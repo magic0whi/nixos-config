@@ -1,0 +1,169 @@
+Based on NVIDIA/open-gpu-kernel-modules#1631 and #1655.
+
+Adds a runtime-tunable `nvidia_modeset.dp_sink_no_d3` module parameter (0644)
+to work around DisplayPort / USB-C DP Alt Mode sinks that wedge after DPMS
+link power-down / DPCD SET_POWER=D3:
+  0 = upstream behaviour
+  1 = skip DPCD SET_POWER=D3 during shutdown/reboot (system_state > SYSTEM_RUNNING)
+  2 = always skip DPCD SET_POWER=D3 on external DP sinks
+  3 = also skip powerdownLink() on external DP sinks during stream detach / DPMS off
+
+eDP panels are never affected.
+
+diff --git a/kernel-open/nvidia-modeset/nvidia-modeset-linux.c b/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
+index 69f853f..919dbad 100644
+--- a/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
++++ b/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
+@@ -122,6 +122,12 @@ MODULE_PARM_DESC(force_frl_rate,
+ static int force_frl_rate = 0;
+ module_param_named(force_frl_rate, force_frl_rate, int, 0444);
+ 
++MODULE_PARM_DESC(dp_sink_no_d3,
++                 "Control DP sink D3 / link power-down on external DP outputs "
++                 "(0=default, 1=skip D3 on shutdown, 2=always skip D3, 3=keep link alive)");
++static int dp_sink_no_d3 = 0;
++module_param_named(dp_sink_no_d3, dp_sink_no_d3, int, 0644);
++
+ MODULE_PARM_DESC(conceal_vrr_caps,
+                  "Conceal all display VRR capabilities");
+ static bool conceal_vrr_caps = false;
+@@ -223,6 +229,22 @@ enum NvKmsFrlRateForce nvkms_force_frl_rate(void)
+     return NVKMS_FRL_RATE_FORCE_NONE;
+ }
+ 
++NvBool nvkms_dp_skip_sink_d3(void)
++{
++    if (dp_sink_no_d3 >= 2) {
++        return NV_TRUE;
++    }
++    if (dp_sink_no_d3 == 1 && system_state > SYSTEM_RUNNING) {
++        return NV_TRUE;
++    }
++    return NV_FALSE;
++}
++
++NvBool nvkms_dp_keep_link_alive(void)
++{
++    return dp_sink_no_d3 >= 3;
++}
++
+ NvBool nvkms_conceal_vrr_caps(void)
+ {
+     return conceal_vrr_caps;
+diff --git a/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h b/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
+index 8097941..6fbaa39 100644
+--- a/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
++++ b/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
+@@ -119,6 +119,8 @@ enum NvKmsFrlRateForce {
+ NvBool nvkms_test_fail_alloc_core_channel(enum NvKmsFailAllocCoreChannelMethod method);
+ enum NvKmsFrlRateForce nvkms_force_frl_rate(void);
+ NvBool nvkms_conceal_vrr_caps(void);
++NvBool nvkms_dp_skip_sink_d3(void);
++NvBool nvkms_dp_keep_link_alive(void);
+ NvBool nvkms_enhanced_pcon_support(void);
+ NvBool nvkms_output_rounding_fix(void);
+ NvBool nvkms_disable_hdmi_frl(void);
+diff --git a/src/common/displayport/inc/dp_hostimp.h b/src/common/displayport/inc/dp_hostimp.h
+index f8ff1d6..0069ea7 100644
+--- a/src/common/displayport/inc/dp_hostimp.h
++++ b/src/common/displayport/inc/dp_hostimp.h
+@@ -44,6 +44,8 @@ extern "C" void dpPrintf(DP_LOG_LEVEL severity, const char * formatter, ...)
+     __attribute__ ((format (printf, 2, 3)))
+ #endif
+ ;
++extern "C" NvBool dpSkipSinkD3(void);
++extern "C" NvBool dpKeepLinkAliveOnPowerdown(void);
+ extern "C" void dpTraceEvent(NV_DP_TRACING_EVENT event,
+                              NV_DP_TRACING_PRIORITY priority, NvU32 numArgs, ...);
+ 
+diff --git a/src/common/displayport/src/dp_connectorimpl.cpp b/src/common/displayport/src/dp_connectorimpl.cpp
+index 3d81582..1e8f5f7 100644
+--- a/src/common/displayport/src/dp_connectorimpl.cpp
++++ b/src/common/displayport/src/dp_connectorimpl.cpp
+@@ -5005,7 +5005,7 @@ void ConnectorImpl::notifyDetachEnd(bool bKeepOdAlive, bool bKeepLinkOn)
+             //    - DD indicates the last stream on the DP MST link is being disabled (e.g., hot-unplug or full disconnect).
+             //    - DPLib proceeds to power down the link normally.
+             //
+-            if (!bIsDiscoveryDetectActive && !bKeepLinkOn)
++            if (!bIsDiscoveryDetectActive && !bKeepLinkOn && (main->isEDP() || !dpKeepLinkAliveOnPowerdown()))
+                 powerdownLink(!main->skipPowerdownEdpPanelWhenHeadDetach() && !bKeepOdAlive);
+         }
+         if (this->policyModesetOrderMitigation && this->modesetOrderMitigation)
+@@ -5333,7 +5333,10 @@ void ConnectorImpl::powerdownLink(bool bPowerdownPanel)
+     if (!this->bFECEnable &&
+         ((!main->isEDP()) || (main->getEdpPowerData(&bPanelPwrSts, NULL) && bPanelPwrSts)))
+     {
+-        hal->setPowerState(PowerStateD3);
++        if (main->isEDP() || !dpSkipSinkD3())
++            hal->setPowerState(PowerStateD3);
++        else
++            DP_PRINTF(DP_NOTICE, "DPCONN> Skipping sink D3 on link powerdown (dp_sink_no_d3)");
+     }
+ 
+     train(powerOff, !bPowerdownPanel);  // Train to 0 laneCount, RBR linkRate (powerDown sequence)
+@@ -5343,7 +5346,7 @@ void ConnectorImpl::powerdownLink(bool bPowerdownPanel)
+     // For eDP with FEC support, FEC state would be cleared as part of panel
+     // power down
+     //
+-    if (this->bFECEnable && (!main->isEDP()))
++    if (this->bFECEnable && (!main->isEDP()) && !dpSkipSinkD3())
+     {
+         hal->setPowerState(PowerStateD3);
+     }
+@@ -6488,7 +6491,8 @@ bool ConnectorImpl::isNoActiveStreamAndPowerdown()
+             (!bKeepLinkAliveForPCON) &&
+             (!bIsDiscoveryDetectActive) &&
+             (pendingRemoteHdcpDetections == 0) &&
+-            (!main->isInternalPanelDynamicMuxCapable())
++            (!main->isInternalPanelDynamicMuxCapable()) &&
++            (main->isEDP() || !dpKeepLinkAliveOnPowerdown())
+            )
+         {
+             powerdownLink();
+diff --git a/src/common/displayport/src/dp_connectorimpl2x.cpp b/src/common/displayport/src/dp_connectorimpl2x.cpp
+index a4bf9e0..09734e4 100644
+--- a/src/common/displayport/src/dp_connectorimpl2x.cpp
++++ b/src/common/displayport/src/dp_connectorimpl2x.cpp
+@@ -1783,7 +1783,7 @@ void ConnectorImpl2x::notifyDetachEnd(bool bKeepOdAlive, bool bKeepLinkOn)
+             // lost device not yet detached. Avoid to powerdown for the case for following
+             // device discovery hdcp probe.
+             //
+-            if (!bIsDiscoveryDetectActive)
++            if (!bIsDiscoveryDetectActive && (main->isEDP() || !dpKeepLinkAliveOnPowerdown()))
+                 powerdownLink(!main->skipPowerdownEdpPanelWhenHeadDetach() && !bKeepOdAlive);
+         }
+         if (this->policyModesetOrderMitigation && this->modesetOrderMitigation)
+diff --git a/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h b/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
+index 8097941..6fbaa39 100644
+--- a/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
++++ b/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
+@@ -119,6 +119,8 @@ enum NvKmsFrlRateForce {
+ NvBool nvkms_test_fail_alloc_core_channel(enum NvKmsFailAllocCoreChannelMethod method);
+ enum NvKmsFrlRateForce nvkms_force_frl_rate(void);
+ NvBool nvkms_conceal_vrr_caps(void);
++NvBool nvkms_dp_skip_sink_d3(void);
++NvBool nvkms_dp_keep_link_alive(void);
+ NvBool nvkms_enhanced_pcon_support(void);
+ NvBool nvkms_output_rounding_fix(void);
+ NvBool nvkms_disable_hdmi_frl(void);
+diff --git a/src/nvidia-modeset/src/dp/nvdp-host.cpp b/src/nvidia-modeset/src/dp/nvdp-host.cpp
+index eb1128b..775c707 100644
+--- a/src/nvidia-modeset/src/dp/nvdp-host.cpp
++++ b/src/nvidia-modeset/src/dp/nvdp-host.cpp
+@@ -71,6 +71,16 @@ void dpPrintf(DP_LOG_LEVEL severity, const char *format, ...)
+     va_end(ap);
+ }
+ 
++NvBool dpSkipSinkD3(void)
++{
++    return nvkms_dp_skip_sink_d3();
++}
++
++NvBool dpKeepLinkAliveOnPowerdown(void)
++{
++    return nvkms_dp_keep_link_alive();
++}
++
+ void dpDebugBreakpoint(void)
+ {
+     nvAssert(!"DisplayPort library debug breakpoint");
