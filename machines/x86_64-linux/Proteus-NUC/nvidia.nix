@@ -8,9 +8,9 @@
 {
   boot.blacklistedKernelModules = [ "nova_core" ];
   boot.extraModprobeConfig = ''
-    # Work around external USB-C DP Alt Mode monitor (C340SCA) wedging after DPMS D3
-    # (0=upstream, 1=skip D3 on shutdown, 2=skip D3 on DPMS, 3=keep DP link alive)
-    options nvidia-modeset dp_sink_no_d3=2
+    # Work around external USB-C DP Alt Mode monitor (C340SCA) wedging after DPMS off
+    # (0=upstream, 1=skip D3 on shutdown, 2=skip D3, 3=keep DP link alive, 4=keep stream active & blank planes)
+    options nvidia-modeset dp_sink_no_d3=4
   '';
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
