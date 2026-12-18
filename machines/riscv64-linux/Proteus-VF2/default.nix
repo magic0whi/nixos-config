@@ -313,8 +313,6 @@ let
     };
 
   nixosCfgs =
-    let
-    in
     builtins.mapAttrs
       (_: {
         mkNixosCfg =
