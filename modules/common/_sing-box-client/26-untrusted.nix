@@ -53,37 +53,37 @@ in
           ]
         ))
         # Bare-IP connections
-        (lib.mkOrder sniffPri (
-          mkSbRules out [
-            {
-              type = "logical";
-              mode = "and";
-              rules = [
-                # NOTE: Wechat will randomly pick port to perform HTTPDNS queries
-                # Ports utilized by Wechat's HTTPDNS
-                {
-                  port = [
-                    80
-                    443
-                    853
-                    8053
-                    8080
-                    8443
-                  ];
-                }
-                # Selects bare-IP connections
-                {
-                  invert = true;
-                  domain_regex = [ ".+" ];
-                }
-                {
-                  invert = true;
-                  ip_is_private = true;
-                }
-              ];
-            }
-          ]
-        ))
+        # (lib.mkOrder sniffPri (
+        #   mkSbRules out [
+        #     {
+        #       type = "logical";
+        #       mode = "and";
+        #       rules = [
+        #         # NOTE: Wechat will randomly pick port to perform HTTPDNS queries
+        #         # Ports utilized by Wechat's HTTPDNS
+        #         {
+        #           port = [
+        #             80
+        #             443
+        #             853
+        #             8053
+        #             8080
+        #             8443
+        #           ];
+        #         }
+        #         # Selects bare-IP connections
+        #         {
+        #           invert = true;
+        #           domain_regex = [ ".+" ];
+        #         }
+        #         {
+        #           invert = true;
+        #           ip_is_private = true;
+        #         }
+        #       ];
+        #     }
+        #   ]
+        # ))
       ];
     rule_set = map (cfg: ruleSetCfg.defaultCfg // cfg) [
       {
