@@ -1,0 +1,16 @@
+Drop the driver-forced -Werror: newer GCC flags code StarFive built warning-free.
+
+--- a/drivers/gpu/drm/img/img-rogue/services/server/env/linux/Kbuild.mk	2026-12-18 06:35:02.203314362 +0800
++++ b/drivers/gpu/drm/img/img-rogue/services/server/env/linux/Kbuild.mk	2026-12-18 06:35:02.205314434 +0800
+@@ -606,11 +606,6 @@
+ 
+ endif
+ 
+-# Enable -Werror for all built object files
+-ifneq ($(W),1)
+-$(foreach _o,$(addprefix CFLAGS_,$($(PVRSRV_MODNAME)-y)),$(eval $(_o) += -Werror))
+-endif
+-
+ $(PVRSRV_MODNAME)-y += \
+  generated/$(PVR_ARCH)/devicememhistory_bridge/client_devicememhistory_direct_bridge.o
+ 

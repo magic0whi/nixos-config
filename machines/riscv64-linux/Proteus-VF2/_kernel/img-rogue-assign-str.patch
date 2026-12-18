@@ -1,0 +1,125 @@
+Linux 6.10 dropped the source argument of __assign_str(); it now copies the
+value passed to __string(), which is the same expression in every call here.
+The macro is now a do-while statement, so calls need their own semicolon and
+cannot follow a comma operator.
+
+diff -ru a/drivers/gpu/drm/img/img-rogue/services/server/env/linux/pvr_fence_trace.h b/drivers/gpu/drm/img/img-rogue/services/server/env/linux/pvr_fence_trace.h
+--- a/drivers/gpu/drm/img/img-rogue/services/server/env/linux/pvr_fence_trace.h	2026-12-18 07:02:07.592480728 +0800
++++ b/drivers/gpu/drm/img/img-rogue/services/server/env/linux/pvr_fence_trace.h	2026-12-18 07:02:07.594480676 +0800
+@@ -61,7 +61,7 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(name, fctx->name)
++		__assign_str(name);
+ 		pvr_context_value_str(fctx, __entry->val,
+ 			sizeof(__entry->val));
+ 	),
+@@ -106,10 +106,8 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(driver,
+-			fence->base.ops->get_driver_name(&fence->base))
+-		__assign_str(timeline,
+-			fence->base.ops->get_timeline_name(&fence->base))
++		__assign_str(driver);
++		__assign_str(timeline);
+ 		fence->base.ops->fence_value_str(&fence->base,
+ 			__entry->val, sizeof(__entry->val));
+ 		__entry->context = fence->base.context;
+@@ -165,21 +163,13 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(driver,
+-			fence->base.ops->get_driver_name(&fence->base))
+-		__assign_str(timeline,
+-			fence->base.ops->get_timeline_name(&fence->base))
++		__assign_str(driver);
++		__assign_str(timeline);
+ 		fence->base.ops->fence_value_str(&fence->base, __entry->val,
+ 			sizeof(__entry->val));
+ 		__entry->context = fence->base.context;
+-		__assign_str(foreign_driver,
+-			fence->fence->ops->get_driver_name ?
+-			fence->fence->ops->get_driver_name(fence->fence) :
+-			"unknown")
+-		__assign_str(foreign_timeline,
+-			fence->fence->ops->get_timeline_name ?
+-			fence->fence->ops->get_timeline_name(fence->fence) :
+-			"unknown")
++		__assign_str(foreign_driver);
++		__assign_str(foreign_timeline);
+ 		fence->fence->ops->fence_value_str ?
+ 			fence->fence->ops->fence_value_str(
+ 				fence->fence, __entry->foreign_val,
+diff -ru a/drivers/gpu/drm/img/img-rogue/services/server/env/linux/rogue_trace_events.h b/drivers/gpu/drm/img/img-rogue/services/server/env/linux/rogue_trace_events.h
+--- a/drivers/gpu/drm/img/img-rogue/services/server/env/linux/rogue_trace_events.h	2026-12-18 07:02:07.588480834 +0800
++++ b/drivers/gpu/drm/img/img-rogue/services/server/env/linux/rogue_trace_events.h	2026-12-18 07:02:07.590480781 +0800
+@@ -90,9 +90,9 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(comm, comm);
+-		__assign_str(cmd, cmd);
+-		__assign_str(dm, dm);
++		__assign_str(comm);
++		__assign_str(cmd);
++		__assign_str(dm);
+ 		__entry->gpu_id = gpu_id;
+ 		__entry->ctx_id = ctx_id;
+ 		__entry->offset = offset;
+@@ -141,9 +141,9 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(comm, comm);
+-		__assign_str(cmd, cmd);
+-		__assign_str(dm, dm);
++		__assign_str(comm);
++		__assign_str(cmd);
++		__assign_str(dm);
+ 		__entry->gpu_id = gpu_id;
+ 		__entry->ctx_id = ctx_id;
+ 		__entry->offset = offset;
+@@ -186,7 +186,7 @@
+ 		__entry->ctx_id = ctx_id;
+ 		__entry->int_id = int_id;
+ 		__entry->ext_id = ext_id;
+-		__assign_str(kick_type, kick_type);
++		__assign_str(kick_type);
+ 	),
+ 
+ 	TP_printk("gpu=%lu, ctx_id=%lu int_id=%lu ext_id=%lu kick_type=%s",
+@@ -218,7 +218,7 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(work_type, work_type);
++		__assign_str(work_type);
+ 		__entry->switch_type = switch_type;
+ 		__entry->timestamp = timestamp;
+ 		__entry->gpu_id = gpu_id;
+@@ -259,8 +259,8 @@
+ 	),
+ 
+ 	TP_fast_assign(
+-		__assign_str(comm, comm);
+-		__assign_str(dm, dm);
++		__assign_str(comm);
++		__assign_str(dm);
+ 		__entry->gpu_id = gpu_id;
+ 		__entry->ctx_id = ctx_id;
+ 	),
+@@ -558,8 +558,8 @@
+ 
+ 	TP_fast_assign(
+ 		__entry->timestamp = timestamp;
+-		__entry->gpu_id = gpu_id,
+-		__assign_str(task, task);
++		__entry->gpu_id = gpu_id;
++		__assign_str(task);
+ 		__entry->fw_event = fw_event;
+ 	),
+ 

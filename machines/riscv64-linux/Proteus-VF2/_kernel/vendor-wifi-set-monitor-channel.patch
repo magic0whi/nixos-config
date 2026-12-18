@@ -1,0 +1,73 @@
+Linux 6.12.101 (backport of 6.13 "wifi: cfg80211: add net_device to
+set_monitor_channel") passes the net_device to set_monitor_channel(). These
+drivers ignore it; internal callers pass NULL.
+
+diff -ru a/drivers/net/wireless/aic8800/aic8800_fdrv/rwnx_main.c b/drivers/net/wireless/aic8800/aic8800_fdrv/rwnx_main.c
+--- a/drivers/net/wireless/aic8800/aic8800_fdrv/rwnx_main.c	2026-12-18 11:45:59.073065096 +0800
++++ b/drivers/net/wireless/aic8800/aic8800_fdrv/rwnx_main.c	2026-12-18 11:45:59.081064921 +0800
+@@ -4947,6 +4947,7 @@
+ #endif
+ 
+ static int rwnx_cfg80211_set_monitor_channel(struct wiphy *wiphy,
++                                             struct net_device *dev,
+                                              struct cfg80211_chan_def *chandef)
+ {
+     struct rwnx_hw *rwnx_hw = wiphy_priv(wiphy);
+@@ -5434,7 +5435,7 @@
+     if (rwnx_vif->vif_index == rwnx_hw->monitor_vif)
+     {
+         //retrieve channel from firmware
+-        rwnx_cfg80211_set_monitor_channel(wiphy, NULL);
++        rwnx_cfg80211_set_monitor_channel(wiphy, NULL, NULL);
+     }
+ 
+     //Check if channel context is valid
+diff -ru a/drivers/net/wireless/aic8800D80/aic8800D80_fdrv/rwnx_main.c b/drivers/net/wireless/aic8800D80/aic8800D80_fdrv/rwnx_main.c
+--- a/drivers/net/wireless/aic8800D80/aic8800D80_fdrv/rwnx_main.c	2026-12-18 11:45:59.094064638 +0800
++++ b/drivers/net/wireless/aic8800D80/aic8800D80_fdrv/rwnx_main.c	2026-12-18 11:45:59.100064507 +0800
+@@ -3405,6 +3405,7 @@
+  * configured at firmware level.
+  */
+ static int rwnx_cfg80211_set_monitor_channel(struct wiphy *wiphy,
++											 struct net_device *dev,
+ 											 struct cfg80211_chan_def *chandef)
+ {
+ 	struct rwnx_hw *rwnx_hw = wiphy_priv(wiphy);
+@@ -3459,7 +3460,7 @@
+ 
+ int rwnx_cfg80211_set_monitor_channel_(struct wiphy *wiphy,
+                                              struct cfg80211_chan_def *chandef){
+-    return rwnx_cfg80211_set_monitor_channel(wiphy, chandef);
++    return rwnx_cfg80211_set_monitor_channel(wiphy, NULL, chandef);
+ }
+ 
+ 
+@@ -3878,7 +3879,7 @@
+ 
+ 	if (rwnx_vif->vif_index == rwnx_hw->monitor_vif) {
+ 		//retrieve channel from firmware
+-		rwnx_cfg80211_set_monitor_channel(wiphy, NULL);
++		rwnx_cfg80211_set_monitor_channel(wiphy, NULL, NULL);
+ 	}
+ 
+ 	//Check if channel context is valid
+diff -ru a/drivers/net/wireless/eswin/fullmac/ecrnx_main.c b/drivers/net/wireless/eswin/fullmac/ecrnx_main.c
+--- a/drivers/net/wireless/eswin/fullmac/ecrnx_main.c	2026-12-18 11:45:59.043065751 +0800
++++ b/drivers/net/wireless/eswin/fullmac/ecrnx_main.c	2026-12-18 11:45:59.059065402 +0800
+@@ -2367,6 +2367,7 @@
+  * configured at firmware level.
+  */
+ static int ecrnx_cfg80211_set_monitor_channel(struct wiphy *wiphy,
++                                             struct net_device *dev,
+                                              struct cfg80211_chan_def *chandef)
+ {
+     struct ecrnx_hw *ecrnx_hw = wiphy_priv(wiphy);
+@@ -2744,7 +2745,7 @@
+     if (ecrnx_vif->vif_index == ecrnx_hw->monitor_vif)
+     {
+         //retrieve channel from firmware
+-        ecrnx_cfg80211_set_monitor_channel(wiphy, NULL);
++        ecrnx_cfg80211_set_monitor_channel(wiphy, NULL, NULL);
+     }
+ 
+     //Check if channel context is valid
