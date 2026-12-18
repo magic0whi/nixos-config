@@ -14,10 +14,7 @@ let
   out = "AdsAndTelemetry";
   rules = [
     {
-      domain_regex = [
-        ''-turn\.fpjs\.io$'' # FingerprintJS: WebRTC TURN IP-leak probe
-        ''^stun[0-9]*\.l\.google\.com$'' # Google STUN: WebRTC ICE IP-leak probe (avoids Google/Cybersecurity region split)
-      ];
+      domain_regex = [ ''-turn\.fpjs\.io$'' ]; # FingerprintJS: WebRTC TURN IP-leak probe
       domain_suffix = [
         # LexisNexis ThreatMetrix: WebRTC STUN/TURN IP-leak probe
         "aa.online-metrix.net"
