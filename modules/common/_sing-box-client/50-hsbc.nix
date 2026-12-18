@@ -37,9 +37,19 @@ let
       ];
     }
     {
-      rule_set = [
-        "geosite-hsbc"
-        "geosite-liveperson"
+      type = "logical";
+      mode = "and";
+      rules = [
+        {
+          rule_set = [
+            "geosite-hsbc"
+            "geosite-liveperson"
+          ];
+        }
+        {
+          invert = true;
+          rule_set = [ "geosite-hsbc-cn" ];
+        }
       ];
     }
   ];
@@ -76,6 +86,10 @@ in
         {
           tag = "geosite-hsbc";
           url = "${urlPrefix}/geo/geosite/hsbc.srs";
+        }
+        {
+          tag = "geosite-hsbc-cn";
+          url = "${urlPrefix}/geo/geosite/hsbc-cn.srs";
         }
         {
           tag = "geosite-liveperson";
