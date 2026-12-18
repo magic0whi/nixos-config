@@ -1,33 +1,39 @@
-Based on NVIDIA/open-gpu-kernel-modules#1631 and #1655.
+Based on NVIDIA/open-gpu-kernel-modules#1631 and #1655, extended for atomic KMS
+(Wayland) DPMS active-blanking on broken USB-C DP Alt Mode sinks.
 
 Adds a runtime-tunable `nvidia_modeset.dp_sink_no_d3` module parameter (0644)
 to work around DisplayPort / USB-C DP Alt Mode sinks that wedge after DPMS
-link power-down / DPCD SET_POWER=D3:
+link power-down, DPCD SET_POWER=D3, or stream detach:
   0 = upstream behaviour
   1 = skip DPCD SET_POWER=D3 during shutdown/reboot (system_state > SYSTEM_RUNNING)
   2 = always skip DPCD SET_POWER=D3 on external DP sinks
-  3 = also skip powerdownLink() on external DP sinks during stream detach / DPMS off
+  3 = also skip link power-down (powerdownLink / configurePowerState(false))
+      on external DP sinks during stream detach / DPMS off
+  4 = also keep external DP video stream active with disabled planes/cursor
+      across DRM atomic DPMS off (!bActive while system_state <= SYSTEM_RUNNING),
+      preventing sink no-signal standby wedges (e.g. C340SCA USB-C MCU)
 
-eDP panels are never affected.
+eDP panels and non-DP connectors are never affected.
 
 diff --git a/kernel-open/nvidia-modeset/nvidia-modeset-linux.c b/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
-index 69f853f..919dbad 100644
+index 69f853f..f3a809d 100644
 --- a/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
 +++ b/kernel-open/nvidia-modeset/nvidia-modeset-linux.c
-@@ -122,6 +122,12 @@ MODULE_PARM_DESC(force_frl_rate,
+@@ -122,6 +122,13 @@ MODULE_PARM_DESC(force_frl_rate,
  static int force_frl_rate = 0;
  module_param_named(force_frl_rate, force_frl_rate, int, 0444);
  
 +MODULE_PARM_DESC(dp_sink_no_d3,
 +                 "Control DP sink D3 / link power-down on external DP outputs "
-+                 "(0=default, 1=skip D3 on shutdown, 2=always skip D3, 3=keep link alive)");
++                 "(0=default, 1=skip D3 on shutdown, 2=always skip D3, "
++                 "3=keep link alive, 4=keep stream active and blank planes on DPMS off)");
 +static int dp_sink_no_d3 = 0;
 +module_param_named(dp_sink_no_d3, dp_sink_no_d3, int, 0644);
 +
  MODULE_PARM_DESC(conceal_vrr_caps,
                   "Conceal all display VRR capabilities");
  static bool conceal_vrr_caps = false;
-@@ -223,6 +229,22 @@ enum NvKmsFrlRateForce nvkms_force_frl_rate(void)
+@@ -223,6 +230,27 @@ enum NvKmsFrlRateForce nvkms_force_frl_rate(void)
      return NVKMS_FRL_RATE_FORCE_NONE;
  }
  
@@ -44,22 +50,28 @@ index 69f853f..919dbad 100644
 +
 +NvBool nvkms_dp_keep_link_alive(void)
 +{
-+    return dp_sink_no_d3 >= 3;
++    return dp_sink_no_d3 >= 3 && system_state <= SYSTEM_RUNNING;
++}
++
++NvBool nvkms_dp_keep_stream_active(void)
++{
++    return dp_sink_no_d3 >= 4 && system_state <= SYSTEM_RUNNING;
 +}
 +
  NvBool nvkms_conceal_vrr_caps(void)
  {
      return conceal_vrr_caps;
 diff --git a/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h b/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
-index 8097941..6fbaa39 100644
+index 8097941..4bf8f76 100644
 --- a/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
 +++ b/kernel-open/nvidia-modeset/nvidia-modeset-os-interface.h
-@@ -119,6 +119,8 @@ enum NvKmsFrlRateForce {
+@@ -119,6 +119,9 @@ enum NvKmsFrlRateForce {
  NvBool nvkms_test_fail_alloc_core_channel(enum NvKmsFailAllocCoreChannelMethod method);
  enum NvKmsFrlRateForce nvkms_force_frl_rate(void);
  NvBool nvkms_conceal_vrr_caps(void);
 +NvBool nvkms_dp_skip_sink_d3(void);
 +NvBool nvkms_dp_keep_link_alive(void);
++NvBool nvkms_dp_keep_stream_active(void);
  NvBool nvkms_enhanced_pcon_support(void);
  NvBool nvkms_output_rounding_fix(void);
  NvBool nvkms_disable_hdmi_frl(void);
@@ -133,16 +145,438 @@ index a4bf9e0..09734e4 100644
                  powerdownLink(!main->skipPowerdownEdpPanelWhenHeadDetach() && !bKeepOdAlive);
          }
          if (this->policyModesetOrderMitigation && this->modesetOrderMitigation)
+diff --git a/src/common/displayport/src/dp_deviceimpl.cpp b/src/common/displayport/src/dp_deviceimpl.cpp
+index 1e2a623..fded93d 100644
+--- a/src/common/displayport/src/dp_deviceimpl.cpp
++++ b/src/common/displayport/src/dp_deviceimpl.cpp
+@@ -1299,7 +1299,7 @@ void DeviceImpl::setPanelPowerParams(bool bSinkPowerStateD0, bool bPanelPowerSta
+     // Going to Suspend (D3)
+     if (!bSinkPowerStateD0)
+     {
+-        if (this->bypassDpcdPowerOff())
++        if (this->bypassDpcdPowerOff() || (!connector->main->isEDP() && dpKeepLinkAliveOnPowerdown()))
+         {
+             DP_PRINTF(DP_NOTICE, "DP-DEV> Bypassing 600h write for this display");
+             return;
+@@ -1319,7 +1319,7 @@ void DeviceImpl::setPanelPowerParams(bool bSinkPowerStateD0, bool bPanelPowerSta
+                     shadow.highestAssessedLC = connector->highestAssessedLC;
+             }
+         }
+-        else
++        else if (!dpSkipSinkD3())
+         {
+ 
+             if (connector->pCoupledConnector)
+diff --git a/src/nvidia-modeset/kapi/include/nvkms-kapi-internal.h b/src/nvidia-modeset/kapi/include/nvkms-kapi-internal.h
+index 4cdfe36..5562eb0 100644
+--- a/src/nvidia-modeset/kapi/include/nvkms-kapi-internal.h
++++ b/src/nvidia-modeset/kapi/include/nvkms-kapi-internal.h
+@@ -153,6 +153,9 @@ struct NvKmsKapiDevice {
+         NvU32 currFlipNotifierIndex;
+     } layerState[NVKMS_KAPI_MAX_HEADS][NVKMS_MAX_LAYERS_PER_HEAD];
+ 
++    NvBool headHwActive[NVKMS_KAPI_MAX_HEADS];
++    NvBool headBlankedForDpms[NVKMS_KAPI_MAX_HEADS];
++
+     void *privateData;
+ 
+     void (*eventCallback)(const struct NvKmsKapiEvent *event);
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index 242b3e6..ea996f4 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -976,10 +976,19 @@ failed:
+     return NULL;
+ }
+ 
++static void ResetHeadDpmsBlankState(struct NvKmsKapiDevice *device)
++{
++    nvkms_memset(device->headHwActive, 0, sizeof(device->headHwActive));
++    nvkms_memset(device->headBlankedForDpms, 0,
++                 sizeof(device->headBlankedForDpms));
++}
++
+ static NvBool GrabOwnership(struct NvKmsKapiDevice *device)
+ {
+     struct NvKmsGrabOwnershipParams paramsGrab = { };
+ 
++    ResetHeadDpmsBlankState(device);
++
+     if (device->hKmsDevice == 0x0) {
+         return NV_TRUE;
+     }
+@@ -996,6 +1005,8 @@ static void ReleaseOwnership(struct NvKmsKapiDevice *device)
+ {
+     struct NvKmsReleaseOwnershipParams paramsRelease = { };
+ 
++    ResetHeadDpmsBlankState(device);
++
+     if (device->hKmsDevice == 0x0) {
+         return;
+     }
+@@ -1077,6 +1088,8 @@ static NvBool GrantSubOwnership
+     struct NvKmsGrantPermissionsParams paramsGrant = { };
+     struct NvKmsPermissions *perm = &paramsGrant.request.permissions;
+ 
++    ResetHeadDpmsBlankState(device);
++
+     if (device->hKmsDevice == 0x0) {
+         return NV_TRUE;
+     }
+@@ -1098,6 +1111,8 @@ static NvBool RevokeSubOwnership
+ {
+     struct NvKmsRevokePermissionsParams paramsRevoke = { };
+ 
++    ResetHeadDpmsBlankState(device);
++
+     if (device->hKmsDevice == 0x0) {
+         return NV_TRUE;
+     }
+@@ -3338,6 +3353,74 @@ static NvBool GetOutputTransferFunction(
+     return NV_TRUE;
+ }
+ 
++static NvBool IsHeadExternalDp(
++    struct NvKmsKapiDevice *device,
++    const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig)
++{
++    NvU32 i;
++
++    if (headModeSetConfig->numDisplays == 0) {
++        return NV_FALSE;
++    }
++
++    for (i = 0; i < headModeSetConfig->numDisplays; i++) {
++        struct NvKmsQueryDpyStaticDataParams paramsDpyStatic = { };
++        struct NvKmsQueryConnectorStaticDataParams paramsConnector = { };
++
++        paramsDpyStatic.request.deviceHandle = device->hKmsDevice;
++        paramsDpyStatic.request.dispHandle   = device->hKmsDisp;
++        paramsDpyStatic.request.dpyId        =
++            nvNvU32ToDpyId(headModeSetConfig->displays[i]);
++
++        if (!nvkms_ioctl_from_kapi_try_pmlock(
++                device->pKmsOpen,
++                NVKMS_IOCTL_QUERY_DPY_STATIC_DATA,
++                &paramsDpyStatic, sizeof(paramsDpyStatic))) {
++            return NV_FALSE;
++        }
++
++        if (paramsDpyStatic.reply.mobileInternal) {
++            return NV_FALSE;
++        }
++
++        paramsConnector.request.deviceHandle    = device->hKmsDevice;
++        paramsConnector.request.dispHandle      = device->hKmsDisp;
++        paramsConnector.request.connectorHandle =
++            paramsDpyStatic.reply.connectorHandle;
++
++        if (!nvkms_ioctl_from_kapi_try_pmlock(
++                device->pKmsOpen,
++                NVKMS_IOCTL_QUERY_CONNECTOR_STATIC_DATA,
++                &paramsConnector, sizeof(paramsConnector))) {
++            return NV_FALSE;
++        }
++
++        if (paramsConnector.reply.type != NVKMS_CONNECTOR_TYPE_DP) {
++            return NV_FALSE;
++        }
++    }
++
++    return NV_TRUE;
++}
++
++static NvBool CanFlipInactiveExternalDpHead(
++    struct NvKmsKapiDevice *device,
++    const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig,
++    NvU32 head)
++{
++    return !headModeSetConfig->bActive &&
++           device->headHwActive[head] &&
++           nvkms_dp_keep_stream_active() &&
++           IsHeadExternalDp(device, headModeSetConfig);
++}
++
++static void InitDisabledLayerConfig(
++    struct NvKmsKapiLayerRequestedConfig *disabledLayer)
++{
++    nvkms_memset(disabledLayer, 0, sizeof(*disabledLayer));
++    disabledLayer->config.csc = NVKMS_IDENTITY_CSC_MATRIX;
++}
++
+ /*
+  * Helper function to convert NvKmsKapiRequestedModeSetConfig
+  * to NvKmsSetModeParams.
+@@ -3365,7 +3448,10 @@ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+             &requestedConfig->headRequestedConfig[head];
+         const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig =
+             &headRequestedConfig->modeSetConfig;
++        struct NvKmsKapiCursorRequestedConfig disabledCursor = { };
++        struct NvKmsKapiLayerRequestedConfig disabledLayer;
+         struct NvKmsSetModeOneHeadRequest *paramsHead;
++        NvBool keepBlankedDpActive;
+         enum NvKmsOutputTf tf;
+         NvU32 layer;
+         NvU32 i;
+@@ -3380,7 +3466,14 @@ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+             continue;
+         }
+ 
+-        if (params->request.commit && !headModeSetConfig->bActive) {
++        keepBlankedDpActive =
++            params->request.commit &&
++            !headModeSetConfig->bActive &&
++            nvkms_dp_keep_stream_active() &&
++            IsHeadExternalDp(device, headModeSetConfig);
++
++        if (params->request.commit && !headModeSetConfig->bActive &&
++            !keepBlankedDpActive) {
+             continue;
+         }
+ 
+@@ -3418,15 +3511,22 @@ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+                 headModeSetConfig->olutFpNormScale;
+         }
+ 
+-        NvKmsKapiCursorConfigToKms(&headRequestedConfig->cursorRequestedConfig,
+-                                   &paramsHead->flip,
+-                                   NV_TRUE /* bFromKmsSetMode */);
++        InitDisabledLayerConfig(&disabledLayer);
++
++        NvKmsKapiCursorConfigToKms(
++            keepBlankedDpActive ?
++                &disabledCursor :
++                &headRequestedConfig->cursorRequestedConfig,
++            &paramsHead->flip,
++            NV_TRUE /* bFromKmsSetMode */);
+         for (layer = 0;
+              layer < ARRAY_LEN(headRequestedConfig->layerRequestedConfig);
+              layer++) {
+ 
+             const struct NvKmsKapiLayerRequestedConfig *layerRequestedConfig =
+-                &headRequestedConfig->layerRequestedConfig[layer];
++                keepBlankedDpActive ?
++                    &disabledLayer :
++                    &headRequestedConfig->layerRequestedConfig[layer];
+ 
+             if (!NvKmsKapiLayerConfigToKms(device,
+                                            layerRequestedConfig,
+@@ -3569,6 +3669,29 @@ static NvBool KmsSetMode(
+         status = NV_FALSE;
+     }
+ 
++    if (commit && status) {
++        NvU32 dispIdx = device->dispIdx;
++        NvU32 head;
++
++        for (head = 0;
++             head < ARRAY_LEN(requestedConfig->headRequestedConfig); head++) {
++            if ((requestedConfig->headsMask & (1 << head)) == 0x0) {
++                continue;
++            }
++
++            if (!nvDpyIdListIsEmpty(
++                    params->request.disp[dispIdx].head[head].dpyIdList)) {
++                device->headHwActive[head] = NV_TRUE;
++                device->headBlankedForDpms[head] =
++                    !requestedConfig->headRequestedConfig[head].
++                        modeSetConfig.bActive;
++            } else {
++                device->headHwActive[head] = NV_FALSE;
++                device->headBlankedForDpms[head] = NV_FALSE;
++            }
++        }
++    }
++
+ done:
+ 
+     if (params != NULL) {
+@@ -3579,6 +3702,7 @@ done:
+ }
+ 
+ static NvBool IsHeadConfigValid(
++    struct NvKmsKapiDevice *device,
+     const struct NvKmsFlipParams *params,
+     const struct NvKmsKapiRequestedModeSetConfig *requestedConfig,
+     const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig,
+@@ -3592,7 +3716,8 @@ static NvBool IsHeadConfigValid(
+         return NV_FALSE;
+     }
+ 
+-    if (params->request.commit && !headModeSetConfig->bActive) {
++    if (params->request.commit && !headModeSetConfig->bActive &&
++        !CanFlipInactiveExternalDpHead(device, headModeSetConfig, head)) {
+         return NV_FALSE;
+     }
+     return NV_TRUE;
+@@ -3633,21 +3758,38 @@ static NvBool KmsFlip(
+         const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig =
+             &headRequestedConfig->modeSetConfig;
+ 
++        struct NvKmsKapiCursorRequestedConfig disabledCursor = { };
++        struct NvKmsKapiLayerRequestedConfig disabledLayer;
+         struct NvKmsFlipCommonParams *flipParams = NULL;
++        NvBool blankHead;
++        NvBool forceFullFlip;
+ 
+         NvU32 layer;
+ 
+-        if (!IsHeadConfigValid(params, requestedConfig, headModeSetConfig, head)) {
++        if (!IsHeadConfigValid(device, params, requestedConfig,
++                               headModeSetConfig, head)) {
+             continue;
+         }
+ 
++        blankHead = CanFlipInactiveExternalDpHead(device, headModeSetConfig,
++                                                  head);
++        forceFullFlip =
++            blankHead ||
++            (headModeSetConfig->bActive &&
++             (headRequestedConfig->flags.activeChanged ||
++              device->headBlankedForDpms[head]));
++        InitDisabledLayerConfig(&disabledLayer);
++
+         pFlipHead[params->request.numFlipHeads].head = head;
+         flipParams = &pFlipHead[params->request.numFlipHeads].flip;
+         params->request.numFlipHeads++;
+ 
+-        NvKmsKapiCursorConfigToKms(&headRequestedConfig->cursorRequestedConfig,
+-                                   flipParams,
+-                                   NV_FALSE /* bFromKmsSetMode */);
++        NvKmsKapiCursorConfigToKms(
++            blankHead ?
++                &disabledCursor :
++                &headRequestedConfig->cursorRequestedConfig,
++            flipParams,
++            forceFullFlip);
+ 
+         for (layer = 0;
+              layer < ARRAY_LEN(headRequestedConfig->layerRequestedConfig);
+@@ -3655,7 +3797,9 @@ static NvBool KmsFlip(
+ 
+             const struct NvKmsKapiLayerRequestedConfig
+                 *layerRequestedConfig =
+-                 &headRequestedConfig->layerRequestedConfig[layer];
++                    blankHead ?
++                        &disabledLayer :
++                        &headRequestedConfig->layerRequestedConfig[layer];
+ 
+             status = NvKmsKapiLayerConfigToKms(device,
+                                                layerRequestedConfig,
+@@ -3663,7 +3807,7 @@ static NvBool KmsFlip(
+                                                head,
+                                                flipParams,
+                                                commit,
+-                                               NV_FALSE /* bFromKmsSetMode */);
++                                               forceFullFlip);
+ 
+             if (status != NV_TRUE) {
+                 goto done;
+@@ -3720,7 +3864,7 @@ static NvBool KmsFlip(
+             flipParams->dithering.mode = headModeSetConfig->dithering.mode;
+         }
+ 
+-        if (headModeSetConfig->vrrEnabled) {
++        if (headModeSetConfig->bActive && headModeSetConfig->vrrEnabled) {
+             flipParams->allowVrr = NV_TRUE;
+         }
+ 
+@@ -3793,10 +3937,14 @@ static NvBool KmsFlip(
+ 
+          NvU32 layer;
+ 
+-         if (!IsHeadConfigValid(params, requestedConfig, headModeSetConfig, pFlipHead[i].head)) {
++         if (!IsHeadConfigValid(device, params, requestedConfig,
++                                headModeSetConfig, pFlipHead[i].head)) {
+             continue;
+          }
+ 
++         device->headBlankedForDpms[pFlipHead[i].head] =
++             !headModeSetConfig->bActive;
++
+          for (layer = 0;
+               layer < ARRAY_LEN(headRequestedConfig->layerRequestedConfig);
+               layer++) {
+@@ -3830,6 +3978,7 @@ static NvBool ApplyModeSetConfig(
+     const NvBool commit)
+ {
+     NvBool bRequiredModeset = NV_FALSE;
++    NvBool anyDpmsFlipHead = NV_FALSE;
+     NvU32  head;
+ 
+     if (device == NULL || requestedConfig == NULL) {
+@@ -3843,13 +3992,28 @@ static NvBool ApplyModeSetConfig(
+             &requestedConfig->headRequestedConfig[head];
+         const struct NvKmsKapiHeadModeSetConfig *headModeSetConfig =
+             &headRequestedConfig->modeSetConfig;
++        NvBool activeChangedNeedsModeset;
++        NvBool canKeepDpActive;
+ 
+         if ((requestedConfig->headsMask & (1 << head)) == 0x0) {
+             continue;
+         }
+ 
++        activeChangedNeedsModeset = headRequestedConfig->flags.activeChanged;
++        canKeepDpActive =
++            device->headHwActive[head] &&
++            nvkms_dp_keep_stream_active() &&
++            (headRequestedConfig->flags.activeChanged ||
++             !headModeSetConfig->bActive) &&
++            IsHeadExternalDp(device, headModeSetConfig);
++
++        if (canKeepDpActive) {
++            activeChangedNeedsModeset = NV_FALSE;
++            anyDpmsFlipHead = NV_TRUE;
++        }
++
+         bRequiredModeset =
+-            headRequestedConfig->flags.activeChanged       ||
++            activeChangedNeedsModeset                      ||
+             headRequestedConfig->flags.displaysChanged     ||
+             headRequestedConfig->flags.modeChanged         ||
+             headRequestedConfig->flags.colorFormatChanged  ||
+@@ -3871,7 +4035,8 @@ static NvBool ApplyModeSetConfig(
+          * any such head.
+          */
+         if (!commit &&
+-            headModeSetConfig->numDisplays != 0 && !headModeSetConfig->bActive) {
++            headModeSetConfig->numDisplays != 0 && !headModeSetConfig->bActive &&
++            !canKeepDpActive) {
+             bRequiredModeset = TRUE;
+         }
+ 
+@@ -3880,11 +4045,17 @@ static NvBool ApplyModeSetConfig(
+         }
+     }
+ 
+-    if (bRequiredModeset) {
+-        return KmsSetMode(device, requestedConfig, replyConfig, commit);
++    if (!bRequiredModeset) {
++        if (KmsFlip(device, requestedConfig, replyConfig, commit)) {
++            return NV_TRUE;
++        }
++        if (!anyDpmsFlipHead) {
++            return NV_FALSE;
++        }
++        ResetHeadDpmsBlankState(device);
+     }
+ 
+-    return KmsFlip(device, requestedConfig, replyConfig, commit);
++    return KmsSetMode(device, requestedConfig, replyConfig, commit);
+ }
+ 
+ /*
 diff --git a/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h b/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
-index 8097941..6fbaa39 100644
+index 8097941..4bf8f76 100644
 --- a/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
 +++ b/src/nvidia-modeset/os-interface/include/nvidia-modeset-os-interface.h
-@@ -119,6 +119,8 @@ enum NvKmsFrlRateForce {
+@@ -119,6 +119,9 @@ enum NvKmsFrlRateForce {
  NvBool nvkms_test_fail_alloc_core_channel(enum NvKmsFailAllocCoreChannelMethod method);
  enum NvKmsFrlRateForce nvkms_force_frl_rate(void);
  NvBool nvkms_conceal_vrr_caps(void);
 +NvBool nvkms_dp_skip_sink_d3(void);
 +NvBool nvkms_dp_keep_link_alive(void);
++NvBool nvkms_dp_keep_stream_active(void);
  NvBool nvkms_enhanced_pcon_support(void);
  NvBool nvkms_output_rounding_fix(void);
  NvBool nvkms_disable_hdmi_frl(void);
