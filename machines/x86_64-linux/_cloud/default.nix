@@ -28,6 +28,7 @@ let
             modules = (with features; common.base ++ common.services ++ nixos.base) ++ [
               ./common
               (groupDir + "/_common") # Per-provider overrides (e.g. root partition layout)
+              (mylib.relToRoot "modules/nixos_headless/binfmt.nix")
             ];
             hmModules = features.hm.common.base;
           }
