@@ -41,6 +41,8 @@
         "${common}/sing-box-client.nix"
         "${common}/ssh.nix"
       ];
+      # NOTE: For cloud VM's only, todo, rearrange to extract really common used
+      # e.g. traefik, nix-ssh-serve, prometheus,
       services =
         let
           services = "modules/services";
@@ -48,6 +50,7 @@
         map mylib.relToRoot [
           "${services}/authelia-online.nix"
           "${services}/garage.nix"
+          "${services}/nix-ssh-serve.nix"
           "${services}/prometheus-exporters.nix"
           "${services}/sing-box.nix"
           "${services}/traefik.nix"
