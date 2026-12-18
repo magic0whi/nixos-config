@@ -28,6 +28,7 @@
               patches = (old.patches or [ ]) ++ [ ../pkgs/patches/deploy-rs-copy-plain-drv.patch ];
             });
           };
+          inherit (inputs.thinkorswim-flake.legacyPackages.${prev.stdenv.hostPlatform.system}) thinkorswim;
           # Take sing-box from a newer nixpkgs
           # inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box;
         })
