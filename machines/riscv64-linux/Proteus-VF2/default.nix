@@ -18,7 +18,7 @@ let
     let
       common = "modules/common";
       nixos_headless = "modules/nixos_headless";
-      nixos_gui = "modules/nixos_gui";
+      # nixos_gui = "modules/nixos_gui";
     in
     (with inputs; [
       nixos-hardware.nixosModules.starfive-visionfive-2
@@ -70,7 +70,7 @@ let
       # "${nixos_headless}/secureboot.nix"
       # "${nixos_headless}/zfs.nix"
 
-      "${nixos_gui}/kmscon.nix"
+      # "${nixos_gui}/kmscon.nix"
     ];
   hmModules =
     let
@@ -94,7 +94,7 @@ let
       "${common_headless}/gpg.nix"
       # "${common_headless}/nix.nix" No
       # "${common_headless}/nvim" No
-      # "${common_headless}/packages.nix"
+      "${common_headless}/packages.nix"
       "${common_headless}/ssh.nix"
       # "${common_headless}/syncthing.nix" # No
       "${common_headless}/zellij.nix"
