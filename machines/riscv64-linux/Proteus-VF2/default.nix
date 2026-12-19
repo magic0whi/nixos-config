@@ -4,6 +4,8 @@
   inputs,
   lib,
   machineConfigs,
+  mkConst,
+  mkMypkg,
   mylib,
   mypkg,
   ...
@@ -316,22 +318,29 @@ let
     builtins.mapAttrs
       (
         _: buildPlatform:
+        let
+          # `mypkg` and `const` use the native riscv64 nixpkgs, so their
+          # packages would be built natively under QEMU.
+          # Rebuild the package parts from a cross nixpkgs instead
+          cross_pkgs = inputs.nixpkgs.legacyPackages.${buildPlatform}.pkgsCross.riscv64;
+          is_cross = buildPlatform != null;
+        in
         inputs.nixpkgs.lib.nixosSystem (
           mylib.mkOsConfiguration {
             inherit
-              const
               hmModules
               machineConfigs
               mylib
-              mypkg
               name
               ;
+            const = if is_cross then mkConst cross_pkgs else const;
+            mypkg = if is_cross then mkMypkg cross_pkgs else mypkg;
             machinePath = ./.;
-            modules = modules ++ lib.optional (buildPlatform != null) { nixpkgs = { inherit buildPlatform; }; };
+            modules = modules ++ lib.optional is_cross { nixpkgs = { inherit buildPlatform; }; };
             overlays =
               (with features; common.baseOverlays ++ nixos.seat.guiOverlays)
               ++ [ commonOverlay ]
-              ++ lib.optional (buildPlatform != null) crossOverlay;
+              ++ lib.optional is_cross crossOverlay;
           }
         )
       )
