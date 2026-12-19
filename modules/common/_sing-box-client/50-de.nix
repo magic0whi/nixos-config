@@ -19,6 +19,7 @@ let
         "bybit.eu"
         "tink.com" # Easy bank transfer
         "bunq.com"
+        "deepl.com" # German service
       ];
     }
     {
