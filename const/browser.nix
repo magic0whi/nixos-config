@@ -6,7 +6,7 @@
 #   - `curl -s "https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/" | jq -r '.guid'`
 # - Chrome:
 #   - chrome://extensions (enable Developer mode)
-#   - https://chromewebstore.google.com/detail/<name>/ddkjiahejlhfcafbddmgiahcphecmpfhC
+#   - https://chromewebstore.google.com/detail/<name>/ddkjiahejlhfcafbddmgiahcphecmpfh
 lib:
 let
   exts = {
