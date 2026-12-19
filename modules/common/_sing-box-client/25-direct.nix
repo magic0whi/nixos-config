@@ -44,37 +44,23 @@ in
       in
       lib.mkMerge [
         (lib.mkOrder noSniffPri (
-          mkSbRules out (
-            # BEGIN Processes rules
-            [
-              # Tor & I2P
-              {
-                process_name = [
-                  "snowflake-pt-client"
-                  "snowflake-client.exe"
-                  "i2pd"
-                  "tor"
-                  "tor.exe"
-                ];
-              }
-              { process_path_regex = [ ".*snowflake.*" ]; }
-              # Misc
-              {
-                process_name = [
-                  "aria2c"
-                  "monerod"
-                  "syncthing"
-                  "syncthing.exe"
-                ];
-              }
-              { process_path_regex = [ ".*localsend.*" ]; }
-            ]
-            # Libvirt
-            ++ lib.optional (isLinux && (!isMobile) && config.virtualisation.libvirtd.enable) {
-              source_ip_cidr = [ const.networking.libvirtNetCidr ];
+          mylib.mkSbRules' false
+            {
+              action = "bypass";
+              outbound = out;
             }
-            # END Processes rules
-          )
+            (
+              [
+                # I2P
+                { process_name = [ "i2pd" ]; }
+                # Misc
+                { process_path_regex = [ ".*localsend.*" ]; }
+              ]
+              # Libvirt VMs
+              ++ lib.optional (isLinux && (!isMobile) && config.virtualisation.libvirtd.enable) {
+                source_ip_cidr = [ const.networking.libvirtNetCidr ];
+              }
+            )
         ))
 
         (lib.mkOrder sniffPri (mkSbRules out rules))

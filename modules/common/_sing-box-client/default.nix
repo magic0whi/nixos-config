@@ -164,7 +164,19 @@ lib.mkMerge (
         (lib.mkMerge [
           # darwin only allow naming of the form "utun*"
           (lib.mkIf (!isDarwin) { interface_name = "sing0"; })
-          (lib.mkIf isLinux { auto_redirect = true; })
+          (lib.mkIf isLinux {
+            auto_redirect = true;
+            # Default marks 0x2022..0x2024 set bit 0x2000, colliding with Podman
+            # netavark's `meta mark & 0x2000 == 0x2000 masquerade` rule and SNATing
+            # all forwarded LAN UDP/DNS traffic onto sing0's own IP
+            auto_redirect_input_mark = "0x0222";
+            auto_redirect_output_mark = "0x0223";
+            auto_redirect_reset_mark = "0x0224";
+            # With auto_redirect handling TCP in kernel sockets, sing0 only carries
+            # UDP/ICMP; gvisor + mtu < 49152 enables IFF_VNET_HDR and 128-packet BatchRead
+            # Default: 4064 on Apple Network Extension, 9000 on Android; 65535 on Linux, macOS CLI, and Windows
+            mtu = 9000;
+          })
           (lib.mkIf (!isMobile) {
             # sing-box will automatically bypass local NIC addresses to nftables with @inet4_local_address_set and
             # @inet6_local_address_set address set. NOTE: automatically added rules don't bypass DNS hijack
@@ -188,6 +200,8 @@ lib.mkMerge (
               "10.89.0.0/16"
             ];
           })
+          # Bypass CN IPs in kernel nftables when 53-cn.nix (!isRouter) is enabled; DNS hijack runs earlier in the chain
+          (lib.mkIf (isLinux && !isMobile && !isRouter) { route_exclude_address_set = [ "geoip-cn" ]; })
           # FakeIP-only mode
           (lib.mkIf (isServer && isFakeIP) {
             route_address =
@@ -199,9 +213,25 @@ lib.mkMerge (
                 fakeip_server.inet6_range
               ];
           })
-          (lib.mkIf (!isMobile && (config.services.aria2.enable or false)) {
-            exclude_uid = [ config.users.users.aria2.uid ];
-          })
+          (
+            let
+              service_uid =
+                enabled: user:
+                let
+                  uid = config.users.users.${user}.uid or null;
+                in
+                lib.optional (enabled && uid != null) uid;
+              uids = lib.optionals (isLinux && !isMobile) (
+                with config.services;
+                (service_uid (aria2.enable) "aria2")
+                ++ (service_uid (tor.enable) "tor")
+                ++ (service_uid (syncthing.enable) (config.services.syncthing.user))
+                # i2pd uses DynamicUser = true (no static UID); bypassed via action = "bypass" in 25-direct.nix
+                ++ (service_uid (monero.enable) "monero")
+              );
+            in
+            lib.mkIf (uids != [ ]) { exclude_uid = uids; }
+          )
           {
             tag = "Tun";
             type = "tun";
@@ -209,7 +239,7 @@ lib.mkMerge (
               "172.31.255.253/30"
               "fdfe:dcba:9876::1/126"
             ];
-            stack = "mixed";
+            stack = if isLinux then "gvisor" else "mixed";
             auto_route = true;
             # strict_route = true;
 
@@ -225,6 +255,7 @@ lib.mkMerge (
         {
           tag = "Direct";
           type = "direct";
+          bind_address_no_port = isLinux;
         }
         {
           tag = "Block";
