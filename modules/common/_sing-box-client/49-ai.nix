@@ -21,8 +21,6 @@ let
         "api-siri-prod.apple.com"
         "guzzoni.smoot.apple.com"
         "tether.edge.apple"
-
-        "opencode.ai"
       ];
       domain_suffix = [
         "commandcode.ai"
