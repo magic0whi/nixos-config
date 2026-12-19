@@ -18,6 +18,7 @@
       };
       GUI = {
         ApplicationTheme = "auto";
+        CheckForUpdates = false;
         ColorPasswords = true;
         CompactMode = false;
         MinimizeOnClose = true;
