@@ -107,7 +107,7 @@ let
       firefox = "{2e5ff8c8-32fe-46d0-9fc8-6b8986621f3c}";
     };
     header-editor-lite = {
-      chrome = "eningockdidmgiojffjmkdblpjocbhgh?hl=ja";
+      chrome = "eningockdidmgiojffjmkdblpjocbhgh";
       firefox = "headereditor-v3-amo@addon.firefoxcn.net";
     };
     foxyproxy-standard = {
