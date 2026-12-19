@@ -21,6 +21,7 @@
     optimise.automatic = true; # Add a timer to do optimise periodically
     extraOptions = ''
       warn-dirty = false
+      http-connections = 12 # default 25
     '';
     settings = lib.mkMerge [
       (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) { auto-optimise-store = true; }) # Optimise the store after each build
@@ -35,10 +36,10 @@
         substituters = [
           "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
           "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
-          "https://mirror.nyist.edu.cn/nix-channels/store"
+          # "https://mirror.nyist.edu.cn/nix-channels/store" # 429
           # "https://mirrors.sustech.edu.cn/nix-channels/store"
           "https://mirror.nju.edu.cn/nix-channels/store"
-          "https://mirrors.ha.edu.cn/nix-channels/store"
+          # "https://mirrors.ha.edu.cn/nix-channels/store" # 429
           "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
 
           "https://nix-community.cachix.org"
