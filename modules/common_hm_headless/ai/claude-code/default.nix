@@ -41,9 +41,11 @@ in
       feedbackSurveyRate = 0;
       tui = "fullscreen";
       env = {
+        # Don't terminate tasks on memory pressure
+        CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP = "1";
         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
-        DISABLE_TELEMETRY = "1";
         DISABLE_ERROR_REPORTING = "1";
+        DISABLE_TELEMETRY = "1";
       };
       autoMode = import (inputs.agent-skills + "/claude-code-auto.nix");
     };
