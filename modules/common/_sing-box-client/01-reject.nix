@@ -42,6 +42,9 @@ let
         # Wechat
         "dns.wechat.com"
         "dns.weixin.qq.com.cn"
+
+        # Xiaomi Mi Home / MiIO cloud (UDP 8053; raw IPs are GeoDNS answers for this host)
+        "ot.io.mi.com"
       ];
       domain_regex = [
         # ByteDance TNC (Traffic Network Control / HTTPDNS)
