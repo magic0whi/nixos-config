@@ -56,6 +56,20 @@
   };
 
   services.vnstat.enable = true;
+
+  # Raise virtual TUN TX ring from Linux's 500-packet default so bursts on
+  # sing0 / et-main do not drop with SKB_DROP_REASON_FULL_RING
+  systemd.network.links."10-tun" = {
+    matchConfig.Driver = "tun";
+    linkConfig.TransmitQueueLength = 4096;
+  };
+
+  # `net.core.default_qdisc = "cake"` attaches CAKE to virtual TUN rings too,
+  # where `tun_net_xmit` never stops the netdev queue so CAKE gets no
+  # backpressure and only adds lock/hash overhead
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="net", ENV{ID_NET_DRIVER}=="tun", RUN+="${pkgs.iproute2}/bin/tc qdisc replace dev %k root pfifo_fast"
+  '';
   ## END network.nix
   ## BEGIN journald.nix
   services.journald.settings.Journal = {
