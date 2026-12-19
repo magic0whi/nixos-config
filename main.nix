@@ -7,33 +7,37 @@
 }:
 let
   ## BEGIN Functions
-  mk_mypkg = pkgs: import ./pkgs { inherit pkgs inputs; };
+  mkMypkg = pkgs: import ./pkgs { inherit pkgs inputs; };
+  mkConst =
+    pkgs:
+    inputs.meta-flake.const
+    // import ./const {
+      inherit
+        inputs
+        pkgs
+        mylib
+        lib
+        ;
+      inherit (self) nixosConfigurations darwinConfigurations;
+    };
   # The args given to machines
   mk_machine_args =
     system:
     let
       pkgs = inputs.nixpkgs.legacyPackages.${system};
-      mypkg = mk_mypkg pkgs;
     in
     {
       inherit
         inputs
         lib
         system
-        mypkg
+        # For machines whose packages come from another nixpkgs than
+        # `legacyPackages.${system}`, e.g. cross-compiled ones
+        mkMypkg
+        mkConst
         ;
-
-      const =
-        inputs.meta-flake.const
-        // import ./const {
-          inherit
-            inputs
-            pkgs
-            mylib
-            lib
-            ;
-          inherit (self) nixosConfigurations darwinConfigurations;
-        };
+      mypkg = mkMypkg pkgs;
+      const = mkConst pkgs;
       mylib =
         let
           mylib_pkg_funcs = mylib.mkForPkgs pkgs;
@@ -96,7 +100,7 @@ in
       };
       packages =
         (nixos_machines.${system}.packages or { })
-        // (lib.filterAttrs (_: lib.meta.availableOn { inherit system; }) (mk_mypkg inputs.nixpkgs.legacyPackages.${system}));
+        // (lib.filterAttrs (_: lib.meta.availableOn { inherit system; }) (mkMypkg inputs.nixpkgs.legacyPackages.${system}));
       checks = inputs.deploy-rs.lib.${system}.deployChecks (
         self.deploy
         // {
