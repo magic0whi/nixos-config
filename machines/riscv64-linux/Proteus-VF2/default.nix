@@ -313,11 +313,29 @@ let
             });
           };
         };
+      # Native riscv64 builds run on x86_64 builders under qemu-user, where some
+      # tests always fail. Only appended when the tests run, so the cross
+      # variants keep their hashes
+      skip_tests =
+        script: pkg:
+        pkg.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + lib.optionalString (old.doCheck or false) script;
+        });
+      skip_coreutils_tests = skip_tests ''
+        # `ulimit -v` kills qemu-user, which reserves a huge guest address space;
+        sed '2i echo Skipping split suffix-length test && exit 77' -i ./tests/split/suffix-length.sh
+        # qemu-user doesn't forward the signal dispositions env sets
+        sed '2i echo Skipping env signal-handler test && exit 77' -i ./tests/env/env-signal-handler.sh
+      '';
     in
     {
       python3 = skip_numpy_check prev.python3;
       # Also override python313 explicitly in case any package references it directly
       python313 = skip_numpy_check prev.python313;
+      coreutils = skip_coreutils_tests prev.coreutils;
+      coreutils-full = skip_coreutils_tests prev.coreutils-full;
+      # qemu-user returns ENOPROTOOPT for IPV6_MULTICAST_IF
+      libuv = skip_tests "sed '/udp_multicast_interface6/d' -i test/test-list.h\n" prev.libuv;
     };
 
   nixosCfgs =
