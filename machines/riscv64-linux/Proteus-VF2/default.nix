@@ -232,9 +232,7 @@ let
       # `AC_CHECK_FILE` refuses to run when cross compiling; the file never exists
       # in the sandbox, so answer the cache variable like a native build would
       adcli = prev.adcli.overrideAttrs (old: {
-        configureFlags = old.configureFlags or [ ] ++ [
-          "ac_cv_file__usr_share_selinux_devel_Makefile=no"
-        ];
+        configureFlags = old.configureFlags or [ ] ++ [ "ac_cv_file__usr_share_selinux_devel_Makefile=no" ];
       });
       # 1. Po4a is a build-time doc tool, but sits in `buildInputs`, which drags in
       #   target perl modules that can't cross-build (no dynamic loading in the
@@ -291,6 +289,14 @@ let
           '';
         });
       };
+      # `yarn-berry.yarnBerryConfigHook` is accessed as a passthru attribute on `yarn-berry`,
+      # so Nixpkgs splicing doesn't substitute it with `buildPackages.yarn-berry`: it pulls in
+      # the target (riscv64) `yarn-berry-offline`, which segfaults under `qemu-riscv64`.
+      prettier = prev.prettier.override { yarn-berry = prev.buildPackages.yarn-berry; };
+      # yt-dlp's default JS runtime, deno, needs rusty-v8's own rustc, whose cross build
+      # panics in bootstrap (`symlink_file ... File exists`). QuickJS is plain C and one of
+      # the runtimes yt-dlp supports
+      yt-dlp = prev.yt-dlp.override { jsRuntime = prev.quickjs-ng; };
     };
 
   # numpy's test suite can't run while cross-compiling and is pointless under QEMU,
