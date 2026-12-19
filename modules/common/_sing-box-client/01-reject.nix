@@ -70,7 +70,10 @@ in
             mode = "and";
             rules = [
               {
-                domain = [ "dns.google" ];
+                domain = [
+                  "dns.google"
+                  "dns.google.com" # Used by Bybit
+                ];
                 domain_suffix = [ "cloudflare-dns.com" ];
                 port = [ 443 ];
               }

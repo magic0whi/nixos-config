@@ -14,9 +14,12 @@ let
   out = "Germany";
   rules = [
     {
+      domain = [ "s3.ap-southeast-1.amazonaws.com" ]; # Bybit app path-style S3 bucket
       domain_suffix = [
         "bonify.de"
         "bybit.eu"
+        "bybitx.global"
+        "ng-dex.com"
         "tink.com" # Easy bank transfer
         "bunq.com"
         "deepl.com" # German service
