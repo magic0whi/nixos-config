@@ -132,4 +132,5 @@ rec {
   mkDefaultResticCfg = import ./restic.nix lib username backupTimes.restic;
 
   browserExts = import ./browser.nix lib;
+  chromePolicies = import ./chrome-policies.nix lib browserExts.chrome;
 }
