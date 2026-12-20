@@ -14,8 +14,8 @@ lib: {
     to = "off";
   };
   # TODO: may not necessary
-  # Ignore brief connectivity blips (up to 10s) so a device switched off on purpose stays off
-  # conditions = lib.singleton "{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() >= 10 }}";
+  # Ignore brief connectivity blips (up to 30s) so a device switched off on purpose stays off
+  conditions = lib.singleton "{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() >= 30 }}";
   actions = lib.singleton {
     action = "homeassistant.turn_on";
     target.entity_id = "{{ trigger.entity_id }}";
