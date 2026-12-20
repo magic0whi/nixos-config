@@ -32,10 +32,12 @@
     settings = {
       noAutoDownload = true;
       noAutoUpdate = true;
+
       noBird = true;
       noStats = true;
       noUpdatePill = true;
       noUsageStats = true;
+
       redact = true;
       redactPersonal = true; # Mask personal data
       redactRules = [
@@ -48,13 +50,16 @@
           regex = ''\b62\d{14,17}\b'';
         }
       ];
-      redactWordsAnyCase = true; # Case insensitive
+      redactAllow = [ "洛天依" ];
+      redactModelScore.astrlink-guard = 0.85;
       redactWords = [
         "magpie"
         "cliproxyapi"
         "cli-proxy-api"
         "HappyEyeballsV3"
       ];
+      redactWordsAnyCase = true; # Case insensitive
+
       inherit (const) timeZone; # magpie fallback to GMT in systemd
       tray = "window";
     };
