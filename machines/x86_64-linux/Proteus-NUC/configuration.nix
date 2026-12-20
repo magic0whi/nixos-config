@@ -55,10 +55,26 @@
     # Limit ZFS ARC to 8 GiB
     "zfs.zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}"
 
-    # "i915.enable_guc=2"
-    # "i915.mitigations=off"
+    "i915.mitigations=off"
 
-    "mitigations=off"
+    # Spectre v1 swapgs barriers stay off (user->kernel disabled)
+    "mitigations=auto,no_user_kernel,no_user_user,no_guest_guest,no_cross_thread"
+    # `eIBRS` + `PBRSB`: hardware, ~0% normal overhead
+    "spectre_v2=eibrs"
+    # BHI SW loop: few % typical, ~5–12% in syscall/DB benchmarks; let BHI/Host-from-VM
+    # protection only on VM exit, 0% outside VM exit
+    "spectre_bhi=vmexit"
+    # SSB and Spectre-v2-user: ~0% baseline, opt-in via `prctl` (no baseline cost;
+    # browsers/secrets can still opt in)
+    "spectre_v2_user=prctl"
+    # SSBD MSR only toggles for processes that explicitly opt in via `prctl()`
+    "spec_store_bypass_disable=prctl"
+    # ITS stays unmitigated. Cost: `on`: ~1–3%; `vmexit`: 0% on this CPU (`vmexit`
+    # is a no-op on `06_8DH` because eIBRS guest/host isolation is unaffected)
+    "indirect_target_selection=vmexit"
+    # GDS stays off. Cost: ~5–7% geomean on Tiger Lake, up to ~20–39% on AVX2/AVX-512
+    # gather workloads
+    "gather_data_sampling=off"
 
     "bgrt_disable"
     # "quiet"

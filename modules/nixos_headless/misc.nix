@@ -36,6 +36,8 @@
 
   ## BEGIN sysctl.nix
   boot.kernel.sysctl = {
+    # Default 3, set to 0 or 1 to avoid decompressing 2^3 pages for one faulted page (for ZRAM).
+    "page-cluster" = 0;
     "net.ipv4.tcp_congestion_control" = "bbr";
     "net.core.default_qdisc" = "cake";
     "net.ipv4.tcp_fastopen" = 3; # Enable TFO on both outgoing and incoming
@@ -86,7 +88,10 @@
   ## END journald.nix
   ## BEGIN tweaks.nix
   # TIP: `swapon -s` to list swaps and their priority
-  zramSwap.enable = true;
+  zramSwap = {
+    enable = true;
+    memoryPercent = 75; # Default 50
+  };
   systemd.oomd.settings.OOM = {
     DefaultMemoryPressureLimit = "75%";
     DefaultMemoryPressureDurationSec = "10s";

@@ -155,7 +155,13 @@ in
               "x-gvfs-trash"
             ];
           };
-          vm-images = { inherit type; };
+          vm-images = {
+            inherit type;
+            options = {
+              compression = "off";
+              logbias = "throughput";
+            };
+          };
         };
     };
   };

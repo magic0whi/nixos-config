@@ -53,7 +53,13 @@ in
     xe-sriov
   ];
   boot.kernelParams = [
-    "intel_iommu=on"
+    # `pt` gives host-owned devices (NVMe, I225-V, NVIDIA, i915) identity DMA
+    # mappings -> less IOTLB/DMA overhead, VFIO-assigned SR-IOV VFs still get
+    # their own translated IOMMU domain.
+    # Caveat: `boltctl` policy is `iommu`; host DMA protection for hot-plugged
+    # Thunderbolt devices relies on the IOMMU. `iommu=pt` weakens that protection;
+    # reasonable trade-off if TB peripheral is trusted.
+    "intel_iommu=pt"
     # Gen11
     "i915.enable_guc=3"
     "i915.max_vfs=7"
