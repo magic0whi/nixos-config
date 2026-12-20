@@ -8,7 +8,7 @@
     nixpkgs.follows = "meta-flake/nixpkgs";
     flake-parts.follows = "meta-flake/flake-parts";
     # Take sing-box from a newer nixpkgs
-    # nixpkgs-sing-box.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
+    nixpkgs-mainline.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Pinned as of 2026-11-29, branch: master
     home-manager = {
       url = "git+https://git.proteus.eu.org/proteus/home-manager";

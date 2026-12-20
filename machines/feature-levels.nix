@@ -29,8 +29,17 @@
             });
           };
           inherit (inputs.thinkorswim-flake.legacyPackages.${prev.stdenv.hostPlatform.system}) thinkorswim;
-          # Take sing-box from a newer nixpkgs
-          # inherit (nixpkgs-sing-box.legacyPackages.${prev.stdenv.hostPlatform.system}) sing-box;
+          # Take sing-box (and matching cronet-go) from mainline nixpkgs, pinned to 1.14.10
+          sing-box = nixpkgs-mainline.legacyPackages.${prev.stdenv.hostPlatform.system}.sing-box.overrideAttrs (
+            finalAttrs: prevAttrs: {
+              version = "1.14.10";
+              src = prevAttrs.src.override {
+                tag = "v${finalAttrs.version}";
+                hash = "sha256-4o0TyKvWvWUemtue4zj5fPYaBIEOINosQoa96U3mREE=";
+              };
+              vendorHash = "sha256-m75QKJWYsIJxxUIShwAnDXHu2NDW2SURQUBQjvR0GJo=";
+            }
+          );
         })
       ];
       seat = map mylib.relToRoot [
