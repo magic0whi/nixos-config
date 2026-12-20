@@ -174,10 +174,11 @@ in
       extraOptions = [
         "--network=${network}"
         "--health-cmd=rabbitmq-diagnostics -q check_running"
-        "--health-interval=5s"
-        "--health-timeout=5s"
-        "--health-retries=3"
-        "--health-start-period=5s"
+        # rabbitmq-diagnostics regularly takes >5s under load; a timeout makes the container unhealthy
+        "--health-interval=30s"
+        "--health-timeout=30s"
+        "--health-retries=5"
+        "--health-start-period=60s"
       ];
     };
   };
