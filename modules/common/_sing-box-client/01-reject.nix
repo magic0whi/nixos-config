@@ -149,10 +149,6 @@ in
                   domain_suffix = [ "cloudflare-dns.com" ];
                   port = [ 443 ];
                 }
-                {
-                  invert = true;
-                  process_name = [ "doggo" ];
-                }
               ];
             }
           ]
