@@ -38,7 +38,12 @@ let
     dnsServerCfg = {
       default = {
         server = "8.8.8.8";
-        type = "tls";
+        # NOTE: Prefer DoH over DoT here:
+        # 1. 8.8.8.8:853 omits RFC 7828 EDNS0 TCP Keepalive, so sing-box's DoT multiplexer expires idle connections
+        #    after 10s (re-paying the ~300ms naive + TLS handshake), whereas HTTP/2 stays warm for minutes.
+        # 2. DoH negotiates h2 via ALPN on the first connection without DoT's extra reuse-probe connection, and
+        #    isolates query timeouts per stream.
+        type = "https";
       };
       direct = {
         server = domestic_dns;
