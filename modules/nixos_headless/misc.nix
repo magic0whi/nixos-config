@@ -39,7 +39,7 @@
     # Default 3, set to 0 or 1 to avoid decompressing 2^3 pages for one faulted page (for ZRAM).
     "page-cluster" = 0;
     "net.ipv4.tcp_congestion_control" = "bbr";
-    "net.core.default_qdisc" = "cake";
+    "net.core.default_qdisc" = lib.mkDefault "cake";
     "net.ipv4.tcp_fastopen" = 3; # Enable TFO on both outgoing and incoming
     "net.ipv4.tcp_mtu_probing" = 1; # Do MTU discovery when ICMP black hole detected
   };

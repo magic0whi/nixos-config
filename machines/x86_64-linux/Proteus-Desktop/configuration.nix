@@ -11,6 +11,24 @@ let
   hostname = config.networking.hostName;
 in
 {
+  ## BEGIN hardware.nix
+  boot.kernelParams = [
+    # Limit ZFS ARC to 8 GiB
+    "zfs.zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}"
+
+    # All attack vectors off; future-proof equivalent of mitigations=off. Protects
+    # against local untrusted userspace/container code escalating to kernel memory onl
+    "mitigations=auto,no_user_kernel,no_user_user,no_guest_host,no_guest_guest,no_cross_thread"
+
+    # SSB and Spectre-v2-user: ~0% baseline, opt-in via `prctl` (no baseline cost;
+    # browsers/secrets can still opt in)
+    "spectre_v2_user=prctl"
+    # ~0%, SSBD MSR only toggles for processes that explicitly opt in via `prctl()`
+    "spec_store_bypass_disable=prctl"
+    # Optional; verify after boot that spectre_v2 stays "Vulnerable" (no retpoline)
+    # and shows "IBPB: conditional; STIBP: conditional".
+  ];
+  ## END hardware.nix
   ## BEGIN network.nix
   vars.hostAddrs.${hostname} = {
     easytier = {
@@ -68,10 +86,17 @@ in
   );
   # Ref: https://wiki.archlinux.org/title/Sysctl#Change_TCP_keepalive_parameters
   boot.kernel.sysctl = {
-    "net.ipv4.tcp_keepalive_time" = 60; # Default: 7200s (2 hrs). Start probing after 60 seconds of idle
+    "net.core.default_qdisc" = "fq_codel";
+
+    # Default 7,500,000; raising to 16 MiB can help Nextcloud/Syncthing/WAN-ish transfers
+    "net.core.rmem_max" = 16 * 1024 * 1024;
+    "net.core.wmem_max" = 16 * 1024 * 1024;
+
     "net.ipv4.tcp_keepalive_intvl" = 10; # Default: 75s Probe every 10 seconds
     "net.ipv4.tcp_keepalive_probes" = 6; # Default: 9. Drop connection after 6 failed probes
+    "net.ipv4.tcp_keepalive_time" = 60; # Default: 7200s (2 hrs). Start probing after 60 seconds of idle
   };
+  # CAKE adds per-packet CPU overhead; throughput under routing/sing-box is CPU-bound
   ## END sing-box-client.nix
   ## BEGIN zfs.nix
   networking.hostId = "953b2f69"; # ZFS requires this
