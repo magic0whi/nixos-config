@@ -139,6 +139,20 @@ let
             fi
           '';
         });
+      # `ibus`'s configure looks up `vapigen.pc` with the target pkg-config,
+      # whose `PKG_CONFIG_PATH` only includes target `buildInputs` under
+      # `strictDeps`. `vala` is a build tool in `nativeBuildInputs`
+      # (`buildPackages.vala`), so its `lib/pkgconfig/vapigen.pc` is invisible to
+      # configure and it reports "Build vala binding no", then fails to compile
+      # `engine/simple` because `--pkg=ibus-1.0` was never generated. Put
+      # build-platform `vala`'s pkg-config dir on the search path
+      fix_ibus_vala =
+        pkg:
+        pkg.overrideAttrs (old: {
+          preConfigure = old.preConfigure or "" + ''
+            export PKG_CONFIG_PATH="${prev.buildPackages.vala}/lib/pkgconfig''${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          '';
+        });
     in
     {
       # Chromium drives one `clang_base_path` for both host tools and target code
@@ -297,6 +311,57 @@ let
       # panics in bootstrap (`symlink_file ... File exists`). QuickJS is plain C and one of
       # the runtimes yt-dlp supports
       yt-dlp = prev.yt-dlp.override { jsRuntime = prev.quickjs-ng; };
+      # `ncdu`'s build doesn't read a target from the Zig setup hook, so Zig
+      # defaults to `native-native` (x86_64) and `translate-c` parses riscv64
+      # glibc headers with the wrong ABI (`struct sigevent` incomplete). With
+      # the target set, Zig still defaults to an older glibc and its bundled
+      # libc stubs lack the versioned symbols (`__isoc23_*@GLIBC_2.38`) that the
+      # target glibc headers use, so pass the target glibc version too
+      ncdu = prev.ncdu.overrideAttrs (old: {
+        zigBuildFlags = old.zigBuildFlags or [ ] ++ [ "-Dtarget=riscv64-linux-gnu.${prev.stdenv.cc.libc.version}" ];
+      });
+      # `ibus` and the `libOnly` variant used by sdl3 both fail on vapigen lookup;
+      # the variant's package calls `ibus.override { libOnly = true; }`, which
+      # keeps this `overrideAttrs`
+      ibus = fix_ibus_vala prev.ibus;
+      # Mercurial's Makefile invokes `cargo rustc` itself instead of the
+      # `cargoBuildHook`, so cargo gets no `--target` and builds for the build
+      # platform; cc-rs then passes `-m64` to riscv64 gcc. Point cargo at the
+      # target; the cargo setup hook already configures the target linker.
+      # Cargo then nests the output under the target triple, but setup.py looks
+      # for it in `rust/target/release`; teach setup.py to include the target.
+      # PyO3 0.27 can't detect the target Python without `PYO3_CROSS_LIB_DIR`
+      # and needs the version when cross-compiling. Leave native builds alone
+      mercurial =
+        if prev.stdenv.buildPlatform == prev.stdenv.hostPlatform then
+          prev.mercurial
+        else
+          prev.mercurial.overrideAttrs (old: {
+            env = (old.env or { }) // {
+              CARGO_BUILD_TARGET = prev.stdenv.hostPlatform.rust.rustcTargetSpec;
+              PYO3_CROSS_PYTHON_VERSION = prev.python3Packages.python.pythonVersion;
+            };
+            postPatch = old.postPatch or "" + ''
+              substituteInPlace setup.py \
+                --replace-fail \
+                  "rusttargetdir = os.path.join('rust', 'target', 'release')" \
+                  'rusttargetdir = os.path.join("rust", "target", os.environ.get("CARGO_BUILD_TARGET", ""), "release")'
+            '';
+          });
+      # `nix-init`'s `preBuild` runs a helper (`cargo run -p license-store-cache`)
+      # for the build platform with no `--target`, but the build environment's
+      # pkg-config still points at target libraries, so zstd-sys links the
+      # riscv64 libzstd into an x86_64 binary. Point that helper at the
+      # build-platform pkg-config and zstd
+      nix-init = prev.nix-init.overrideAttrs (old: {
+        preBuild =
+          lib.replaceStrings
+            [ "cargo run -p license-store-cache" ]
+            [
+              "PKG_CONFIG=${prev.pkgsBuildBuild.pkg-config}/bin/pkg-config PKG_CONFIG_PATH=${lib.getDev prev.buildPackages.zstd}/lib/pkgconfig cargo run -p license-store-cache"
+            ]
+            old.preBuild;
+      });
     };
 
   # numpy's test suite can't run while cross-compiling and is pointless under QEMU,
@@ -304,13 +369,24 @@ let
   commonOverlay =
     _: prev:
     let
-      skip_numpy_check =
+      # numpy's test suite can't run while cross-compiling and is pointless
+      # under QEMU, so every variant skips it. pycairo's test suite writes a
+      # file named with invalid UTF-8 (`\xff\xff\xff`); the NUC's `utf8only`
+      # ZFS datasets reject that, so skip that test when tests run
+      skip_python_checks =
         python:
         python.override {
           packageOverrides = _: pyprev: {
             numpy = pyprev.numpy.overridePythonAttrs (_: {
               doCheck = false;
             });
+            pycairo =
+              if pyprev.pycairo.doInstallCheck or false then
+                pyprev.pycairo.overridePythonAttrs (old: {
+                  disabledTests = (old.disabledTests or [ ]) ++ [ "test_fspaths" ];
+                })
+              else
+                pyprev.pycairo;
           };
         };
       # Native riscv64 builds run on x86_64 builders under qemu-user, where some
@@ -327,15 +403,45 @@ let
         # qemu-user doesn't forward the signal dispositions env sets
         sed '2i echo Skipping env signal-handler test && exit 77' -i ./tests/env/env-signal-handler.sh
       '';
+      # The NUC's ZFS datasets normalize filenames to NFD (`normalization=formD`).
+      # Git's tests assume a normalization-preserving filesystem: t0050's
+      # TODO tests unexpectedly pass, and t7527's Unicode fsmonitor test fails
+      skip_git_tests =
+        pkg:
+        pkg.overrideAttrs (old: {
+          preInstallCheck =
+            (old.preInstallCheck or "")
+            + lib.optionalString (old.doInstallCheck or false) ''
+              disable_test t0050-filesystem
+              disable_test t7527-builtin-fsmonitor 'Unicode nfc'
+            '';
+        });
+      # Node's test suite creates filenames with invalid UTF-8 / lone surrogate
+      # bytes; the NUC's utf8only ZFS datasets reject them with EILSEQ
+      skip_nodejs_tests =
+        pkg:
+        pkg.overrideAttrs (old: {
+          checkFlags =
+            if old.doCheck or false then
+              map (
+                flag: if lib.hasPrefix "CI_SKIP_TESTS=" flag then flag + ",test-fileurltopathbuffer,test-fs-readdir-ucs2" else flag
+              ) (old.checkFlags or [ ])
+            else
+              old.checkFlags or [ ];
+        });
     in
     {
-      python3 = skip_numpy_check prev.python3;
-      # Also override python313 explicitly in case any package references it directly
-      python313 = skip_numpy_check prev.python313;
+      python3 = skip_python_checks prev.python3;
+      # `python3Packages` is built from `python314.pkgs`, and packages may also
+      # reference `python313` directly, so override both explicitly
+      python313 = skip_python_checks prev.python313;
+      python314 = skip_python_checks prev.python314;
       coreutils = skip_coreutils_tests prev.coreutils;
       coreutils-full = skip_coreutils_tests prev.coreutils-full;
       # qemu-user returns ENOPROTOOPT for IPV6_MULTICAST_IF
       libuv = skip_tests "sed '/udp_multicast_interface6/d' -i test/test-list.h\n" prev.libuv;
+      git = skip_git_tests prev.git;
+      nodejs-slim_24 = skip_nodejs_tests prev.nodejs-slim_24;
     };
 
   nixosCfgs =
