@@ -15,6 +15,7 @@
 let
 
   out = "Cybersecurity";
+  cn_override_rules = [ (import ./_geetest.nix) ]; # Need realIpPri
   rules = [
     {
       # Google STUN: WebRTC ICE probe (overrides geosite-google so STUN IP matches Cybersecurity)
@@ -135,7 +136,7 @@ in
 {
   dns =
     if isFakeIP then
-      { rules = lib.mkOrder realIpPri (mkFakeIpRules rules); }
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules (cn_override_rules ++ rules)); }
     else
       {
         servers = lib.singleton (
@@ -145,7 +146,14 @@ in
             detour = out;
           }
         );
-        rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
+        rules =
+          let
+            mkSbRules = mylib.mkSbRules true;
+          in
+          lib.mkMerge [
+            (lib.mkOrder realIpPri (mkSbRules out cn_override_rules))
+            (lib.mkOrder fakeIpPri (mkSbRules out rules))
+          ];
       };
   outbounds = lib.singleton (
     selectorCfg
@@ -160,7 +168,7 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder sniffPri (mkSbRules out rules))
+        (lib.mkOrder sniffPri (mkSbRules out (cn_override_rules ++ rules)))
         (lib.mkOrder noSniffPri (mkSbRules out [ { rule_set = [ "geoip-cloudflare" ]; } ]))
       ];
     rule_set =

@@ -16,6 +16,7 @@ let
       map (name: import (mylib.relToRoot "modules/common/_sing-box-client/_${name}.nix")) [
         "alipayhk"
         "bankhk"
+        "geetest"
         "okx"
         "wechat"
       ]
