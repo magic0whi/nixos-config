@@ -14,23 +14,14 @@ let
   out = "Germany";
   rules = [
     {
-      domain = [ "s3.ap-southeast-1.amazonaws.com" ]; # Bybit app path-style S3 bucket
       domain_suffix = [
         "bonify.de"
-        "bybit.eu"
-        "bybitx.global"
-        "ng-dex.com"
         "tink.com" # Easy bank transfer
         "bunq.com"
         "deepl.com" # German service
       ];
     }
-    {
-      rule_set = [
-        "geosite-n26"
-        "geosite-bybit"
-      ];
-    }
+    { rule_set = "geosite-n26"; }
   ];
 in
 {
@@ -41,19 +32,12 @@ in
       lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
   route = {
     rules = lib.mkOrder sniffPri (mylib.mkSbRules false out rules);
-    rule_set =
-      let
-        inherit (ruleSetCfg) urlPrefix defaultCfg;
-      in
-      map (rule_set: defaultCfg // rule_set) [
-        {
-          tag = "geosite-bybit";
-          url = "${urlPrefix}/geo/geosite/bybit.srs";
-        }
-        {
-          tag = "geosite-n26";
-          url = "${urlPrefix}/geo/geosite/n26.srs";
-        }
-      ];
+    rule_set = lib.singleton (
+      ruleSetCfg.defaultCfg
+      // {
+        tag = "geosite-n26";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/n26.srs";
+      }
+    );
   };
 }
