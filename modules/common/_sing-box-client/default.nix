@@ -156,6 +156,10 @@ lib.mkMerge (
             pkgs.sing-box-dashboard;
       };
       inbounds = [
+        # NOTE: sing-box will automatically bypass local NIC addresses to nftables
+        # with @inet4_local_address_set and @inet6_local_address_set address set.
+        # WARN: sing-box's auto_redirect `dns_mode = "hijack"` DNATs port 53 from
+        # every source in @inet4_local_address_set,
         {
           listen = if isRouter then "0.0.0.0" else "127.0.0.1";
           listen_port = 2080;
@@ -181,29 +185,6 @@ lib.mkMerge (
             # UDP/ICMP; gvisor + mtu < 49152 enables IFF_VNET_HDR and 128-packet BatchRead
             # Default: 4064 on Apple Network Extension, 9000 on Android; 65535 on Linux, macOS CLI, and Windows
             mtu = 9000;
-          })
-          (lib.mkIf (!isMobile) {
-            # sing-box will automatically bypass local NIC addresses to nftables with @inet4_local_address_set and
-            # @inet6_local_address_set address set. NOTE: automatically added rules don't bypass DNS hijack
-            # Also note: these only exclude the target IP CIDR, if you add libvirt's net, DNS queries sent from VMs
-            # would still be hijacked by sing-box
-            route_exclude_address = [
-              # I have custom NS setup, so I still need to specify here to prevent sing-box hijack my NS queries
-              "10.0.0.0/24"
-              "fdfe:dcba:9877::/64"
-            ]
-            # Don't hijack DNS query to local NS
-            ++ (
-              let
-                hostAddrs = config.vars.hostAddrs.${config.networking.hostName};
-              in
-              lib.optionals (hostAddrs ? wire) (with hostAddrs.wire; lib.optional hasIpv4 ipv4 ++ lib.optional hasIpv6 ipv6)
-            )
-            # Don't hijack container DNS (aardvark-dns) or host-gateway traffic when podman is enabled
-            ++ lib.optionals (config.virtualisation.podman.enable or false) [
-              "10.88.0.0/16"
-              "10.89.0.0/16"
-            ];
           })
           # Bypass CN IPs in kernel nftables when 53-cn.nix (!isRouter) is enabled; DNS hijack runs earlier in the chain
           (lib.mkIf (isLinux && !isMobile && !isRouter) { route_exclude_address_set = [ "geoip-cn" ]; })
