@@ -5,8 +5,9 @@
   mylib,
   ruleSetCfg,
   selectorCfg,
-  fakeIpPri,
+  realIpPri,
   sniffPri,
+  mkFakeIpRules,
   ...
 }:
 let
@@ -48,12 +49,23 @@ let
         "survicate.com"
         "survicate-cdn.com"
 
-        # WeChat Channels (视频号): feed API, video CDN and live-stream CDN. `video.qq.com` also serves Tencent Video
+        # WeChat Channels (视频号) & Live (直播): feed API, Finder video CDNs, and live-stream CDNs.
+        # Excludes shared `sni.cdn.weixin.qq.com` (C2C/Moments CDN SNI), `video.qq.com` (Moments `wxsns*.video.qq.com`),
+        # and `wxqcloud.qq.com` (Mini Program launch codes)
+        "channels-aladin.wxqcloud.qq.com"
         "channels.weixin.qq.com"
-        "sni.cdn.weixin.qq.com"
-        "video.qq.com"
+        "cwxlive.qlogo.cn"
+        "finder.video.qq.com"
+        "finder.video.qq.com.cn"
+        "findera4.video.qq.com"
+        "findermp.video.qq.com"
+        "findermp.video.qq.com.cn"
+        "findeross.weixin.qq.com"
+        "findershort.weixin.qq.com"
+        "livepull.myqcloud.com"
+        "livepullipv6.myqcloud.com"
+        "wechat-channels.logdata.qq.com"
         "wxlivecdn.com"
-        "wxqcloud.qq.com"
 
         # Misc
         "adalyser.com" # Adalyser: TV/ad attribution
@@ -94,21 +106,25 @@ let
   ];
 in
 {
-  dns = lib.mkIf (!isFakeIP) {
-    servers = lib.singleton (
-      dnsServerCfg.direct
-      // {
-        tag = out;
-        detour = out;
-      }
-    );
-    rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules rules); }
+    else
+      {
+        servers = lib.singleton (
+          dnsServerCfg.direct
+          // {
+            tag = out;
+            detour = out;
+          }
+        );
+        rules = lib.mkOrder realIpPri (mylib.mkSbRules true out rules);
+      };
   outbounds = lib.singleton (
     selectorCfg
     // {
       tag = out;
-      default = "Direct";
+      default = "Block";
     }
   );
   route = {
