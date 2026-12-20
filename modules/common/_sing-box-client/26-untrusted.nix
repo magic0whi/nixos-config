@@ -45,6 +45,7 @@ in
                   domain = [ "ctldl.windowsupdate.com" ];
                   domain_suffix = [
                     "wechat.com"
+                    "wechatpay.cn"
                     "weixin.qq.com"
                   ];
                 }
