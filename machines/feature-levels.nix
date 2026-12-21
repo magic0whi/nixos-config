@@ -22,6 +22,7 @@
         magpie.overlays.default
         deploy-rs.overlays.default
         (_final: prev: {
+          inherit (inputs.nur-packages.packages.${prev.stdenv.hostPlatform.system}) thinkorswim;
           # https://github.com/serokell/deploy-rs/issues/413 (`--remote-build` fails on Lix)
           deploy-rs = prev.deploy-rs // {
             deploy-rs = prev.deploy-rs.deploy-rs.overrideAttrs (old: {

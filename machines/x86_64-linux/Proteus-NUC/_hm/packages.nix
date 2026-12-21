@@ -10,6 +10,7 @@
     intel-undervolt
 
     nixpaks.wechat
+    pkgs.thinkorswim
   ];
   programs.obsidian.enable = true;
 }

@@ -144,6 +144,10 @@
       url = "github:yetone/magpie-releases";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nur-packages = {
+      url = "git+https://git.proteus.eu.org/proteus/nur-packages";
+      inputs.meta-flake.follows = "meta-flake";
+    };
   };
   outputs =
     inputs@{ meta-flake, flake-parts, ... }:
