@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ const, pkgs, ... }:
 {
   services = {
     printing.enable = true; # Enable CUPS to print documents.
@@ -33,4 +33,10 @@
     ACTION=="change", SUBSYSTEM=="scsi_disk", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="a583", ATTR{provisioning_mode}="unmap"
     ACTION=="add", SUBSYSTEM=="block", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="a583", RUN+="${pkgs.systemd}/bin/udevadm trigger --action=change --subsystem-match=scsi_disk"
   '';
+
+  hardware.sane.enable = true;
+  environment.systemPackages = with pkgs; [ simple-scan ];
+  # Needed for SSH/headless use; a locally logged-in desktop user gets
+  # access automatically through udev uaccess rules.
+  users.users.${const.username}.extraGroups = [ "scanner" ];
 }
