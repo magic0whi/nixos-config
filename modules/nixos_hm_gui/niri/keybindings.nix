@@ -14,20 +14,25 @@ let
 in
 {
   home.packages = [
-    # Simple script to pick color quickly
+    # Simple script to pick color quickly using niri's built-in picker
     (pkgs.writeShellApplication {
       name = "colorpicker";
       runtimeInputs = with pkgs; [
-        hyprpicker # color picker
+        niri # color picker (`niri msg pick-color`)
         imagemagick # Provides 'convert'
         libnotify # notify-send
+        wl-clipboard # Provides 'wl-copy'
       ];
       text = ''
-        color=$(hyprpicker)
-        image=/tmp/$color.png
+        picked=$(niri msg pick-color)
+        # niri prints "Picked color: rgb(r, g, b)" then "Hex: #rrggbb",
+        # or "No color was picked." if cancelled.
+        color=''${picked##*$'\n'}
+        color=''${color#Hex: }
+        image=/tmp/"$color".png
 
-        if [ -n "$color" ]; then
-          echo "$color" | tr -d "\n" | wl-copy # Copy color code to clipboard
+        if [[ "$color" =~ ^#[0-9a-fA-F]{6}$ ]]; then
+          printf '%s' "$color" | wl-copy # Copy color code to clipboard
           convert -size 48x48 xc:"$color" "$image" # Generate preview
           # Notify about it
           notify-send -h string:x-canonical-private-synchronous:sys-notify -u low -i "$image" "$color, copied to clipboard."
