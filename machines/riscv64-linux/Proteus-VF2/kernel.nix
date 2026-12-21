@@ -91,16 +91,4 @@
       extraMeta.branch = "6.12";
     }
   );
-
-  # Loaded by the ECR6600U driver on probe; not in linux-firmware
-  hardware.firmware = [
-    (pkgs.runCommand "ecr6600u-firmware" { } ''
-      install -Dm644 ${
-        pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/starfive-tech/buildroot/70e7c10de57195237ee4ae95f3c87637a39429b0/package/starfive/starfive-firmware/ECR6600U-usb-wifi/ECR6600U_transport.bin";
-          hash = "sha256-hYn8kUdFCoB8osOEOjoYGvnyOPWpXbSLxs2a3PnevpY=";
-        }
-      } $out/lib/firmware/ECR6600U_transport.bin
-    '')
-  ];
 }
