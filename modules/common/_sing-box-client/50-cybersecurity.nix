@@ -49,8 +49,9 @@ let
         "forter.com" # Forter: fraud prevention & behavioral biometrics (e.g. Binance)
 
         # FingerprintJS: device fingerprinting API (TURN probes blocked in
-        # ads-and-telemetry; e.g. Coinbase, TrueLayer)
+        # ads-and-telemetry; e.g. Coinbase, TrueLayer, N26)
         "fpjs.io"
+        "openfpcdn.io" # FingerprintJS Pro CDN / monitoring (e.g. N26)
 
         # Intercom EU CDNs missing from geosite-intercom (e.g. Wealthify)
         "intercomassets.eu"
@@ -100,7 +101,7 @@ let
         # Split (Harness FME): feature flags (may gate app features, don't block)
         "split.io"
 
-        # Statsig:
+        # Statsig (e.g. N26):
         "statsig.com" # feature flags / experiments (rotating domains, don't block)
         "statsigapi.net" # events + config API
         "statsigcdn.com" # CDN
@@ -121,7 +122,7 @@ let
     }
     {
       rule_set = [
-        "geosite-cloudflare" # Cloudflare WAF / Turnstile (e.g. Coinbase, TrueLayer)
+        "geosite-cloudflare" # Cloudflare WAF / Turnstile (e.g. Coinbase, TrueLayer, N26)
 
         # OneTrust / CookieLaw / Cookiebot (blocking can break banking/fintech UIs; e.g. Coinbase, Cloudflare)
         "geosite-consent-management"
