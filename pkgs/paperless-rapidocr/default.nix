@@ -12,7 +12,7 @@
 }:
 pythonPackages.buildPythonPackage {
   pname = "paperless-rapidocr";
-  version = "0.5.1";
+  version = "0.5.2";
   format = "pyproject";
 
   src = ./.;

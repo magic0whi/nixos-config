@@ -33,6 +33,12 @@ JUNK_CHAR_RE = re.compile("[\ufffd\ufffe\uffff]")
 
 CJK_FONT = "china-s"  # MuPDF built-in Droid Sans Fallback (covers zh-Hans/zh-Hant)
 DEFAULT_DPI = 300
+# RapidOCR's Global.max_side_len defaults to 2000; elongated images (e.g. tall
+# mobile screenshots or long receipts) get crushed along the short axis unless
+# tiled into overlapping strips first.
+TILE_MAX_SIDE = 2000
+TILE_OVERLAP = 240
+TILE_ASPECT_RATIO = 2.0
 
 _engine = None
 _TRUTHY = {"1", "true", "yes", "on", "auto"}
@@ -309,6 +315,83 @@ def _load_as_pdf(
     return pymupdf.open("pdf", pdf_bytes), img_dpi
 
 
+def _tile_ranges(
+    total: int,
+    tile_len: int = TILE_MAX_SIDE,
+    overlap: int = TILE_OVERLAP,
+) -> list[tuple[int, int, float, float]]:
+    """Return ``(start, end, own_start, own_end)`` strips partitioning ``[0, total)``."""
+    if total <= tile_len:
+        return [(0, total, 0.0, float(total))]
+    step = max(1, tile_len - overlap)
+    starts = list(range(0, max(1, total - overlap), step))
+    if starts[-1] + tile_len < total:
+        starts.append(max(0, total - tile_len))
+    if len(starts) >= 2 and starts[-1] == starts[-2]:
+        starts.pop()
+    ranges: list[tuple[int, int, float, float]] = []
+    for idx, start in enumerate(starts):
+        end = min(total, start + tile_len)
+        own_start = (
+            0.0
+            if idx == 0
+            else (min(total, starts[idx - 1] + tile_len) + start) / 2.0
+        )
+        own_end = (
+            float(total)
+            if idx == len(starts) - 1
+            else (end + starts[idx + 1]) / 2.0
+        )
+        ranges.append((start, end, own_start, own_end))
+    return ranges
+
+
+def _ocr_image(engine, img: Image.Image) -> list:
+    """Run RapidOCR on *img*, tiling elongated images to avoid severe downscaling."""
+    width, height = img.size
+    long_side = max(width, height)
+    short_side = max(1, min(width, height))
+    if long_side <= TILE_MAX_SIDE or long_side / short_side <= TILE_ASPECT_RATIO:
+        output = engine(img)
+        if output.boxes is None or output.txts is None or output.scores is None:
+            return []
+        return list(zip(output.boxes.tolist(), output.txts, output.scores))
+
+    vertical = height >= width
+    strips = _tile_ranges(height if vertical else width)
+    logger.info(
+        "RapidOCR: tiling %dx%d page into %d %s strips",
+        width,
+        height,
+        len(strips),
+        "vertical" if vertical else "horizontal",
+    )
+    kept: list = []
+    for start, end, own_start, own_end in strips:
+        crop = (
+            img.crop((0, start, width, end))
+            if vertical
+            else img.crop((start, 0, end, height))
+        )
+        output = engine(crop)
+        if output.boxes is None or output.txts is None or output.scores is None:
+            continue
+        for box, text, score in zip(output.boxes.tolist(), output.txts, output.scores):
+            if vertical:
+                shifted = [[pt[0], pt[1] + start] for pt in box]
+                center = (
+                    min(pt[1] for pt in shifted) + max(pt[1] for pt in shifted)
+                ) / 2.0
+            else:
+                shifted = [[pt[0] + start, pt[1]] for pt in box]
+                center = (
+                    min(pt[0] for pt in shifted) + max(pt[0] for pt in shifted)
+                ) / 2.0
+            if own_start <= center < own_end:
+                kept.append((shifted, text, score))
+    return kept
+
+
 def ocr_document(
     src: Path,
     dst: Path | None,
@@ -344,20 +427,11 @@ def ocr_document(
         for index in range(limit):
             page = doc[index]
             pix = page.get_pixmap(dpi=page_dpi, colorspace=pymupdf.csRGB, alpha=False)
-            png = tmpdir / f"page-{index}.png"
-            pix.save(png)
-            output = engine(str(png))
-            raw_lines = (
-                list(zip(output.boxes.tolist(), output.txts, output.scores))
-                if output.boxes is not None
-                and output.txts is not None
-                and output.scores is not None
-                else []
-            )
+            page_img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            raw_lines = _ocr_image(engine, page_img)
             lines = _reading_order(raw_lines)
             all_text.extend(text for _box, text, _conf in lines)
             _insert_text_layer(page, lines, pix)
-            png.unlink(missing_ok=True)
 
         text = "\n".join(t for t in all_text if t.strip())
         if dst is not None:
