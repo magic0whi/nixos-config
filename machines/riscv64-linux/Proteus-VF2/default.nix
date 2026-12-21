@@ -104,7 +104,7 @@ let
       # common.seat
       # "${common_headless}/ai" No
       # "${common_headless}/cloud-providers.nix" No
-      # "${common_headless}/dev-env.nix"
+      "${common_headless}/dev-env.nix"
       # "${common_headless}/rclone.nix" No
       "${common_headless}/git.nix"
       "${common_headless}/gpg.nix"

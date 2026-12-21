@@ -1,0 +1,138 @@
+--- a/hadrian/src/Settings/Packages.hs	2026-12-21 07:49:21.358539942 +0800
++++ b/hadrian/src/Settings/Packages.hs	2026-12-21 07:49:21.401539400 +0800
+@@ -35,6 +35,7 @@
+     ffiIncludeDir  <- getSetting FfiIncludeDir
+     ffiLibraryDir  <- getSetting FfiLibDir
+     stageVersion <- readVersion <$> (expr $ ghcVersionStage stage)
++    crossStage0 <- andM [expr cross, stage0]
+ 
+     mconcat
+         --------------------------------- base ---------------------------------
+@@ -161,7 +162,7 @@
+           -- the Stage1 libraries, as we already know that the bootstrap
+           -- compiler comes with the same versions as the one we are building.
+           --
+-            builder (Cabal Setup) ? cabalExtraDirs ffiIncludeDir ffiLibraryDir
++            builder (Cabal Setup) ? not crossStage0 ? cabalExtraDirs ffiIncludeDir ffiLibraryDir
+           , builder (Cabal Flags) ? mconcat
+             [ ifM stage0
+                 (andM [cross, bootCross] `cabalFlag` "internal-interpreter")
+@@ -215,7 +216,7 @@
+ 
+         -------------------------------- terminfo ------------------------------
+         , package terminfo ?
+-          builder (Cabal Setup) ? cabalExtraDirs cursesIncludeDir cursesLibraryDir
++          builder (Cabal Setup) ? not crossStage0 ? cabalExtraDirs cursesIncludeDir cursesLibraryDir
+ 
+         -------------------------------- hsc2hs --------------------------------
+         , package hsc2hs ?
+@@ -250,6 +251,7 @@
+ 
+     backend <- getBignumBackend
+     check   <- getBignumCheck
++    crossStage0 <- andM [cross, stage0]
+ 
+     mconcat
+           [ -- select BigNum backend
+@@ -277,7 +279,7 @@
+ 
+                        -- Ensure that the ghc-bignum package registration includes
+                        -- knowledge of the system gmp's library and include directories.
+-                     , notM (flag GmpInTree) ? cabalExtraDirs includesGmp librariesGmp
++                     , notM (flag GmpInTree) ? not crossStage0 ? cabalExtraDirs includesGmp librariesGmp
+                      ]
+                   ]
+                _ -> mempty
+@@ -306,6 +308,10 @@
+     path           <- getBuildPath
+     top            <- expr topDirectory
+     useSystemFfi   <- getFlag UseSystemFfi
++    useLibdw       <- getFlag UseLibdw
++    useLibnuma     <- getFlag UseLibnuma
++    useLibzstd     <- getFlag UseLibzstd
++    crossStage0    <- andM [cross, stage0]
+     ffiIncludeDir  <- getSetting FfiIncludeDir
+     ffiLibraryDir  <- getSetting FfiLibDir
+     libdwIncludeDir   <- getSetting LibdwIncludeDir
+@@ -452,16 +458,16 @@
+           , flag UseLibpthread              `cabalFlag` "need-pthread"
+           , flag UseLibbfd                  `cabalFlag` "libbfd"
+           , flag NeedLibatomic              `cabalFlag` "need-atomic"
+-          , flag UseLibdw                   `cabalFlag` "libdw"
+-          , flag UseLibnuma                 `cabalFlag` "libnuma"
+-          , flag UseLibzstd                 `cabalFlag` "libzstd"
++          , (useLibdw && not crossStage0) `cabalFlag` "libdw"
++          , (useLibnuma && not crossStage0) `cabalFlag` "libnuma"
++          , (useLibzstd && not crossStage0) `cabalFlag` "libzstd"
+           , flag StaticLibzstd              `cabalFlag` "static-libzstd"
+           , queryTargetTarget tgtSymbolsHaveLeadingUnderscore `cabalFlag` "leading-underscore"
+           , ghcUnreg                        `cabalFlag` "unregisterised"
+           , ghcEnableTNC                    `cabalFlag` "tables-next-to-code"
+           , Debug `wayUnit` way             `cabalFlag` "find-ptr"
+           ]
+-        , builder (Cabal Setup) ? mconcat
++        , builder (Cabal Setup) ? not crossStage0 ? mconcat
+               [ cabalExtraDirs libdwIncludeDir libdwLibraryDir
+               , cabalExtraDirs libnumaIncludeDir libnumaLibraryDir
+               , cabalExtraDirs libzstdIncludeDir libzstdLibraryDir
+@@ -476,7 +482,7 @@
+         , builder HsCpp ? pure
+           [ "-DTOP="             ++ show top ]
+ 
+-        , builder HsCpp ? flag UseLibdw ? arg "-DUSE_LIBDW" ]
++        , builder HsCpp ? (useLibdw && not crossStage0) ? arg "-DUSE_LIBDW" ]
+ 
+ -- Compile various performance-critical pieces *without* -fPIC -dynamic
+ -- even when building a shared library.  If we don't do this, then the
+--- a/hadrian/src/Settings/Builders/Cabal.hs	2026-12-21 07:49:21.372539766 +0800
++++ b/hadrian/src/Settings/Builders/Cabal.hs	2026-12-21 07:49:21.397539450 +0800
+@@ -184,10 +184,12 @@
+ 
+ configureArgs :: Args -> Args -> Args
+ configureArgs cFlags' ldFlags' = do
++    crossStage0 <- andM [cross, stage0]
+ 
+     top  <- expr topDirectory
+     pkg  <- getPackage
+-    let conf key expr = do
++    let targetSetting s = if crossStage0 then pure "" else getSetting s
++        conf key expr = do
+             values <- unwords <$> expr
+             not (null values) ?
+                 arg ("--configure-option=" ++ key ++ "=" ++ values)
+@@ -203,11 +205,11 @@
+     mconcat
+         [ conf "CFLAGS"   cFlags
+         , conf "LDFLAGS"  ldFlags
+-        , conf "--with-iconv-includes"    $ arg =<< getSetting IconvIncludeDir
+-        , conf "--with-iconv-libraries"   $ arg =<< getSetting IconvLibDir
+-        , conf "--with-gmp-includes"      $ arg =<< getSetting GmpIncludeDir
+-        , conf "--with-gmp-libraries"     $ arg =<< getSetting GmpLibDir
+-        , conf "--with-curses-libraries"  $ arg =<< getSetting CursesLibDir
++        , conf "--with-iconv-includes"    $ arg =<< targetSetting IconvIncludeDir
++        , conf "--with-iconv-libraries"   $ arg =<< targetSetting IconvLibDir
++        , conf "--with-gmp-includes"      $ arg =<< targetSetting GmpIncludeDir
++        , conf "--with-gmp-libraries"     $ arg =<< targetSetting GmpLibDir
++        , conf "--with-curses-libraries"  $ arg =<< targetSetting CursesLibDir
+         -- ROMES:TODO: how is the Host set to TargetPlatformFull? That would be the target
+         , conf "--host"                   $ arg =<< getSetting TargetPlatformFull
+         , conf "--with-cc" $ arg =<< getBuilderPath . (Cc CompileC) =<< getStage
+--- a/hadrian/src/Settings/Builders/Hsc2Hs.hs	2026-12-21 07:49:21.385539602 +0800
++++ b/hadrian/src/Settings/Builders/Hsc2Hs.hs	2026-12-21 07:49:21.393539501 +0800
+@@ -10,6 +10,7 @@
+ hsc2hsBuilderArgs :: Args
+ hsc2hsBuilderArgs = builder Hsc2Hs ? do
+     stage   <- getStage
++    crossStage0 <- andM [cross, stage0]
+     ccPath  <- getBuilderPath $ Cc CompileC stage
+     gmpDir  <- getSetting GmpIncludeDir
+     top     <- expr topDirectory
+@@ -24,7 +25,7 @@
+     mconcat [ arg $ "--cc=" ++ ccPath
+             , arg $ "--ld=" ++ ccPath
+             , notM isWinTarget ? notM (flag CrossCompiling) ? arg "--cross-safe"
+-            , pure $ map ("-I" ++) (words gmpDir)
++            , not crossStage0 ? pure (map ("-I" ++) (words gmpDir))
+             , map ("--cflag=" ++) <$> getCFlags
+             , map ("--lflag=" ++) <$> getLFlags
+             , notStage0 ? flag CrossCompiling ? arg "--cross-compile"
