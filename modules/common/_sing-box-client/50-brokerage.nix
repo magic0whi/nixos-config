@@ -15,6 +15,9 @@
 let
 
   out = "Brokerage";
+  direct_out = "Direct";
+  # Schwab silently drops connections from hosting/VPN IP ranges
+  direct_rules = lib.singleton { domain_regex = [ ''^(update-)?thinkorswim-desktop.*\.schwab\.com$'' ]; };
   rules = lib.singleton {
     rule_set = [
       "geosite-ibkr"
@@ -26,7 +29,7 @@ in
 
   dns =
     if isFakeIP then
-      { rules = lib.mkOrder realIpPri (mkFakeIpRules rules); }
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules (direct_rules ++ rules)); }
     else
       {
         servers = lib.singleton (
@@ -36,7 +39,10 @@ in
             detour = out;
           }
         );
-        rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
+        rules = lib.mkMerge [
+          (lib.mkOrder realIpPri (mylib.mkSbRules true direct_out direct_rules))
+          (lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules))
+        ];
       };
   outbounds = lib.singleton (
     selectorCfg
@@ -64,7 +70,7 @@ in
           )
         ))
 
-        (lib.mkOrder sniffPri (mkSbRules out rules))
+        (lib.mkOrder sniffPri (mkSbRules direct_out direct_rules ++ mkSbRules out rules))
       ];
     rule_set =
       let

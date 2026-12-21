@@ -113,7 +113,8 @@ in
         '';
       };
     })
-    # sing-box hijacks peers' DNS queries to the custom NS (BIND on 10.0.0.3:53).
+    # sing-box hijacks DNS queries to the custom NS (BIND on 10.0.0.3:53) from both et-main peers (prerouting)
+    # and the local host when a peer runs sing-box itself (output).
     (lib.optionalAttrs (not_darwin && (config.services.easytier.enable or false)) {
       nftables.tables."sing-box-easytier-dns-bypass" = {
         family = "inet";
