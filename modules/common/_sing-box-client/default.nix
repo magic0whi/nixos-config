@@ -186,7 +186,11 @@ lib.mkMerge (
             # Default: 4064 on Apple Network Extension, 9000 on Android; 65535 on Linux, macOS CLI, and Windows
             mtu = 9000;
           })
-          # Bypass CN IPs in kernel nftables when 53-cn.nix (!isRouter) is enabled; DNS hijack runs earlier in the chain
+          # Let systemd-resolved handle DNS first so its EasyTier split-DNS zones resolve via BIND, while
+          # everything else is forwarded to sing-box's TUN DNS address for FakeIP/routing. Unlike `hijack`,
+          # `native` does not DNAT port 53, so LAN clients using the gateway's resolved stub are not intercepted.
+          (lib.mkIf (isLinux && !isMobile) { dns_mode = "native"; })
+          # Bypass CN IPs in kernel nftables when 53-cn.nix (!isRouter) is enabled
           (lib.mkIf (isLinux && !isMobile && !isRouter) { route_exclude_address_set = [ "geoip-cn" ]; })
           # FakeIP-only mode
           (lib.mkIf (isServer && isFakeIP) {

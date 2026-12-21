@@ -92,8 +92,9 @@ in
           ];
         in
         [ "${prefix}.10,${prefix}.240,12h" ];
-      # Tell DHCP clients to use 223.5.5.5 as their DNS server so sing-box can hijack
-      dhcp-option = [ "option:dns-server,223.5.5.5" ];
+      # Point DHCP clients at systemd-resolved (listening on the wire IPv4 address) so split DNS for the EasyTier
+      # zones resolves via BIND; sing-box no longer hijacks port 53.
+      dhcp-option = [ "option:dns-server,${config.vars.hostAddrs.${hostname}.wire.ipv4NoCidr}" ];
     };
   };
   networking.nat = {
