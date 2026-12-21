@@ -21,6 +21,8 @@
     "console=tty0"
     "console=ttyS0,115200"
     "earlycon=sbi"
+    # kmscon renders in software (no render node), so keep the framebuffer at 1080p
+    "video=HDMI-A-1:1920x1080@60"
   ];
 
   # Since VF2 is now under a sing-box gateway, don't autostart

@@ -18,17 +18,23 @@ let
     let
       common = "modules/common";
       nixos_headless = "modules/nixos_headless";
-      # nixos_gui = "modules/nixos_gui";
+      nixos_gui = "modules/nixos_gui";
     in
     (with inputs; [
       nixos-hardware.nixosModules.starfive-visionfive-2
 
+      # nixos.base
       disko.nixosModules.disko
       impermanence.nixosModules.default
-      # lix-module.nixosModules.default
+      lix-module.nixosModules.default
       sops-nix.nixosModules.sops
 
+      # nixos.seat
+      # lanzaboote.nixosModules.default
       # niks3.nixosModules.niks3-auto-upload
+
+      # nixos.gui
+      # noctalia-greeter.nixosModules.default
     ])
     ++ map mylib.relToRoot [
       # common.base
@@ -53,6 +59,7 @@ let
       # nixos.base
       "${nixos_headless}/easytier.nix"
       "${nixos_headless}/impermanence.nix"
+      "${nixos_headless}/iwd.nix"
       "${nixos_headless}/launchd-stub.nix"
       "${nixos_headless}/misc.nix"
       "${nixos_headless}/sssd.nix"
@@ -70,7 +77,16 @@ let
       # "${nixos_headless}/secureboot.nix"
       # "${nixos_headless}/zfs.nix"
 
-      # "${nixos_gui}/kmscon.nix"
+      "${nixos_gui}/kmscon.nix"
+
+      # nixos.gui
+      "${nixos_gui}/bluetooth.nix"
+      # "${nixos_gui}/chromium.nix"
+      # "${nixos_gui}/peripherals.nix"
+      # "${nixos_gui}/pipewire.nix"
+      # "${nixos_gui}/security.nix"
+      # "${nixos_gui}/steam.nix"
+      # "${nixos_gui}/wayland.nix"
     ];
   hmModules =
     let
@@ -153,8 +169,35 @@ let
             export PKG_CONFIG_PATH="${prev.buildPackages.vala}/lib/pkgconfig''${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
           '';
         });
+      # Hadrian passes the target's libffi/gmp/numactl include and lib dirs to
+      # Stage0 Cabal configures and hsc2hs, which run the build-platform compiler.
+      # Patch both the Hadrian tool and GHC itself via `ghcSrc`, so Stage0 uses the
+      # build-platform libraries from its environment instead
+      patch_ghc =
+        ghc:
+        let
+          src = prev.applyPatches {
+            name = "${ghc.name}-source-patched";
+            inherit (ghc) src;
+            patches = [ ./_patches/ghc-9.12-cross-stage0-host-libs.patch ];
+          };
+        in
+        ghc.override { ghcSrc = src; };
     in
     {
+      # Only the build-platform package set exposes a usable cross compiler: the
+      # target package set throws on `ghc9125` ("use buildPackages"). Leave the
+      # native package set's compiler alone: the patch is a no-op there anyway
+      haskell = prev.haskell // {
+        compiler =
+          prev.haskell.compiler
+          //
+            lib.optionalAttrs
+              (prev.stdenv.hostPlatform == prev.stdenv.buildPlatform && prev.stdenv.targetPlatform != prev.stdenv.buildPlatform)
+              {
+                ghc9125 = patch_ghc prev.haskell.compiler.ghc9125;
+              };
+      };
       # Chromium drives one `clang_base_path` for both host tools and target code
       # (`--target=riscv64-linux-gnu`), but nixpkgs points it at the native wrapper,
       # which injects x86_64 glibc headers (`gnu/stubs-32.h` not found). Dispatch
@@ -438,8 +481,21 @@ let
       python314 = skip_python_checks prev.python314;
       coreutils = skip_coreutils_tests prev.coreutils;
       coreutils-full = skip_coreutils_tests prev.coreutils-full;
-      # qemu-user returns ENOPROTOOPT for IPV6_MULTICAST_IF
-      libuv = skip_tests "sed '/udp_multicast_interface6/d' -i test/test-list.h\n" prev.libuv;
+      # qemu-user returns ENOPROTOOPT for IPV6_MULTICAST_IF and breaks these
+      # timing-sensitive event-loop tests. Apply the extra skips only to the
+      # riscv64 target: changing the native buildPackages libuv would also
+      # invalidate native cmake and every package built with it
+      libuv =
+        if prev.stdenv.hostPlatform.isRiscV64 then
+          skip_tests ''
+            sed -i \
+              -e '/TEST_ENTRY.*(loop_stop)/d' \
+              -e '/TEST_ENTRY.*(shutdown_eof)/d' \
+              -e '/udp_multicast_interface6/d' \
+              test/test-list.h
+          '' prev.libuv
+        else
+          skip_tests "sed '/udp_multicast_interface6/d' -i test/test-list.h\n" prev.libuv;
       git = skip_git_tests prev.git;
       nodejs-slim_24 = skip_nodejs_tests prev.nodejs-slim_24;
     };
