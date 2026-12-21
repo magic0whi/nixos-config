@@ -28,7 +28,6 @@
               patches = (old.patches or [ ]) ++ [ ../pkgs/patches/deploy-rs-copy-plain-drv.patch ];
             });
           };
-          inherit (inputs.thinkorswim-flake.legacyPackages.${prev.stdenv.hostPlatform.system}) thinkorswim;
           # Take sing-box (and matching cronet-go) from mainline nixpkgs, pinned to 1.14.10
           sing-box = nixpkgs-mainline.legacyPackages.${prev.stdenv.hostPlatform.system}.sing-box.overrideAttrs (
             finalAttrs: prevAttrs: {

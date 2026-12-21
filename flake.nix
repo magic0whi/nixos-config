@@ -144,10 +144,6 @@
       url = "github:yetone/magpie-releases";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    thinkorswim-flake = {
-      url = "gitlab:yisraeldov/thinkorswim-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
   outputs =
     inputs@{ meta-flake, flake-parts, ... }:
