@@ -36,6 +36,7 @@ jobs:
               --override-input meta-flake/nixpkgs "github:NixOS/nixpkgs/$(rev_of nixpkgs)"
               --override-input nix-darwin "github:magic0whi/nix-darwin/$(rev_of nix-darwin)"
               --override-input dns-nix "github:magic0whi/dns.nix/$(rev_of dns-nix)"
+              --override-input nur-packages "github:magic0whi/nur-packages/$(rev_of nur-packages)"
             )
           fi
 
