@@ -45,7 +45,7 @@ in
       noti_prefix = "${noctalia_prefix} notification-show";
     in
     ''
-      // =========================== keybindings.kdl =================================
+      // =========================== keybind.kdl =================================
       switch-events {
         lid-close { spawn "${pkgs.writeShellScript "lid-close" ''
           set -euo pipefail
