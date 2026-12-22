@@ -152,7 +152,7 @@
     };
     # A modern replacement for `ls`, useful in bash/zsh prompt, but not in nushell
     eza = {
-      enable = if pkgs.stdenv.hostPlatform.isRiscV64 then false else true;
+      enable = true;
       enableZshIntegration = false;
       git = true;
       icons = "auto";

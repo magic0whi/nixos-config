@@ -1,11 +1,10 @@
 {
-  lib,
   mypkg,
   pkgs,
   ...
 }:
 {
-  # programs.yt-dlp.enable = !pkgs.stdenv.hostPlatform.isRiscV64;
+  # programs.yt-dlp.enable = true;
   home.packages =
     (with pkgs; [
       ytfzf # find and watch youtube videos from the terminal
@@ -32,6 +31,8 @@
       nix-index # A small utility to index nix store paths
       nix-init # Generate nix derivation from url
       nix-melt # A TUI flake.lock viewer, ref: https://github.com/nix-community/nix-melt
+      nix-output-monitor # Command `nom`, works just like `nix` with more fancy output
+      nix-tree # A TUI to visualize the dependency graph of a nix derivation, ref: https://github.com/utdemir/nix-tree
 
       just # A command runner like make, but simpler
 
@@ -87,14 +88,6 @@
 
       # android-tools
     ])
-    # NOTE: Requires bootstrap GHC
-    ++ lib.optionals (!pkgs.stdenv.hostPlatform.isRiscV64) (
-      with pkgs;
-      [
-        nix-output-monitor # Command `nom`, works just like `nix` with more fancy output
-        nix-tree # A TUI to visualize the dependency graph of a nix derivation, ref: https://github.com/utdemir/nix-tree
-      ]
-    )
     ++ (with mypkg; [
       flatten-symlinks # Replace symlinks to from `/nix/store` to editable files for debugging
 
