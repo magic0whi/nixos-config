@@ -7,7 +7,7 @@ pkgs.testers.runNixOSTest {
   nodes =
     let
       shared_cfg = {
-        imports = [ (mylib.relToRoot "machines/x86_64-linux/_cloud/common/traffic-quota.nix") ];
+        imports = [ (mylib.relToRoot "machines/_cloud/common/traffic-quota.nix") ];
         services.trafficQuota.enable = true;
       };
     in

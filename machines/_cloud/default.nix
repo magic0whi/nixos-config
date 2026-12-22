@@ -5,9 +5,16 @@
   mypkg,
   const,
   features,
+  lib,
+  system,
   ...
 }:
-groupDir:
+{
+  # groupDir: machines/<system>/<provider>, one subdir per host plus an optional `_common`
+  groupDir,
+  # providerDir: provider config shared across systems (e.g. machines/_cloud/OCI)
+  providerDir ? null,
+}:
 let
   names = map (p: baseNameOf p) (mylib.scanPath groupDir);
   nixos_configurations =
@@ -25,11 +32,17 @@ let
               ;
             machinePath = groupDir + "/${name}";
             overlays = with features; common.baseOverlays;
-            modules = (with features; common.base ++ common.services ++ nixos.base) ++ [
-              ./common
-              (groupDir + "/_common") # Per-provider overrides (e.g. root partition layout)
-              (mylib.relToRoot "modules/nixos_headless/binfmt.nix")
-            ];
+            modules =
+              (with features; common.base ++ common.services ++ nixos.base)
+              ++ [
+                { nixpkgs.hostPlatform = system; }
+                ./common
+                (mylib.relToRoot "modules/nixos_headless/binfmt.nix")
+              ]
+              # Per-provider shared configs (e.g. root partition layout, TODO make a specialArgs const.disko.btrfsLayout)
+              ++ lib.optional (providerDir != null) providerDir
+              # Per-provider, per-system overrides (e.g. x86-only kernel modules)
+              ++ lib.optional (builtins.pathExists (groupDir + "/_common")) (groupDir + "/_common");
             hmModules = features.hm.common.base;
           }
         );
