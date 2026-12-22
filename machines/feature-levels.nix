@@ -29,18 +29,8 @@
               patches = (old.patches or [ ]) ++ [ ../pkgs/patches/deploy-rs-copy-plain-drv.patch ];
             });
           };
-          # Take sing-box (and matching cronet-go) from mainline nixpkgs, pinned to 1.14.10
-          sing-box = nixpkgs-mainline.legacyPackages.${prev.stdenv.hostPlatform.system}.sing-box.overrideAttrs (
-            finalAttrs: prevAttrs: {
-              version = "1.14.10";
-              src = prevAttrs.src.override {
-                tag = "v${finalAttrs.version}";
-                hash = "sha256-4o0TyKvWvWUemtue4zj5fPYaBIEOINosQoa96U3mREE=";
-              };
-              vendorHash = "sha256-m75QKJWYsIJxxUIShwAnDXHu2NDW2SURQUBQjvR0GJo=";
-            }
-          );
         })
+        (import (mylib.relToRoot "overlays/sing-box.nix") nixpkgs-mainline)
       ];
       seat = map mylib.relToRoot [
         "${common}/fonts.nix"
