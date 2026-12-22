@@ -39,7 +39,15 @@ in
     }
   );
   route = {
-    rules = lib.mkOrder sniffPri (mylib.mkSbRules false out rules);
+    rules = lib.mkOrder sniffPri (
+      # TODO: TEST: Pin to IPv4: signup-api is IPv4-only while the Akamai front end is dual-stack, and a v4/v6 mix within one
+      # session fails card verification with "A network change was detected"
+      mylib.mkSbRules' false {
+        action = "resolve";
+        strategy = "ipv4_only";
+      } rules
+      ++ mylib.mkSbRules false out rules
+    );
     rule_set = lib.singleton (
       ruleSetCfg.defaultCfg
       // {

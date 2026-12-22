@@ -36,12 +36,17 @@ let
         "braze.com"
         "braze.eu"
 
+        "cardinalcommerce.com" # Cardinal Commerce (Visa): 3-D Secure card authentication (follows CyberSource)
+
         # Cisco AppDynamics (e.g. Skrill/ Parsafe)
         "appdynamics.com" # agent CDN
         "eum-appdynamics.com" # app performance monitoring
 
         # Cookie Information: CMP missing from geosite-consent-management (e.g. Wealthify)
         "cookieinformation.com"
+
+        # CyberSource (Visa): hosted card form + Decision Manager fraud scoring (e.g. Oracle Cloud signup)
+        "cybersource.com"
 
         "datadome.co" # DataDome: bot protection / WAF SDK (e.g. PayPal)
         "dyneti.com" # Dyneti: payment card scan anti-fraud SDK (e.g. PayPal)
@@ -169,7 +174,15 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder sniffPri (mkSbRules out (cn_override_rules ++ rules)))
+        (lib.mkOrder sniffPri (
+          # TODO: TEST: Pin to IPv4 so fraud SDKs see the same egress IP as IPv4-only merchant APIs (e.g. Oracle signup-api vs
+          # dual-stack hCaptcha / Akamai front ends); a v4/v6 mix triggers "network change" errors
+          mylib.mkSbRules' false {
+            action = "resolve";
+            strategy = "ipv4_only";
+          } rules
+          ++ mkSbRules out (cn_override_rules ++ rules)
+        ))
         (lib.mkOrder noSniffPri (mkSbRules out [ { rule_set = [ "geoip-cloudflare" ]; } ]))
       ];
     rule_set =
