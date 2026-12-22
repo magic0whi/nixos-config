@@ -75,12 +75,14 @@ in
       backupDir = "${const.storagePath}/Backups/forgejo";
       interval = const.backupTimes.forgejo;
       type = "tar.zst";
+      # Age by mtime only: restic reads bump atime, and any chmod bumps ctime, either of which would keep
+      # systemd-tmpfiles from ever expiring a dump (the default uses the newest of atime/mtime/ctime)
+      age = "m:3d"; # ~3.5G per daily dump; restic only needs the newest
     };
   };
 
-  systemd.services.forgejo-dump.serviceConfig.ExecStartPost = [
-    "+${pkgs.coreutils}/bin/chmod -R g+r ${config.services.forgejo.dump.backupDir}"
-  ];
+  systemd.services.forgejo-dump.serviceConfig.ExecStartPost =
+    lib.singleton "+${pkgs.findutils}/bin/find ${config.services.forgejo.dump.backupDir} -type f ! -perm -g+r -exec ${pkgs.coreutils}/bin/chmod g+r {} +";
 
   systemd.services.forgejo = lib.mkMerge [
     # Wait for LDAP to be online
