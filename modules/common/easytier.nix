@@ -57,7 +57,7 @@ in
         ipv6 = config.vars.hostAddrs.${config.networking.hostName}.easytier.ipv6;
         flags = lib.mkMerge [
           {
-            accept_dns = true; # Enable Magic DNS
+            # accept_dns = true; # Enable Magic DNS, conflict with my "50-overlay-dns"
             # tld_dns_zone = const.domain; # Comment-out as it override my custom DNS route
             # Ref: https://easytier.cn/en/guide/network/host-public-server.html#disable-forwarding
             relay_network_whitelist = ""; # Disable forwarding for other networks
