@@ -53,7 +53,7 @@
     ]
     ++
       map mk_build_machines
-        # (builtins.genList (i: "Proteus-NixOS-${toString i}") 7)
+        # const.cloudNodes
         (
           map (i: "Proteus-NixOS-${toString i}") [
             0
