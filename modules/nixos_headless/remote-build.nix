@@ -51,7 +51,15 @@
       )
       (mk_build_machines "Proteus-Desktop" // { maxJobs = 2; })
     ]
-    ++ map mk_build_machines (builtins.genList (i: "Proteus-NixOS-${toString i}") 7);
+    ++
+      map mk_build_machines
+        # (builtins.genList (i: "Proteus-NixOS-${toString i}") 7)
+        (
+          map (i: "Proteus-NixOS-${toString i}") [
+            0
+            1
+          ]
+        );
   # optional, useful when the builder has a faster internet connection than yours
   nix.extraOptions = "builders-use-substitutes = true";
 }
