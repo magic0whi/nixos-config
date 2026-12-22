@@ -154,11 +154,7 @@
     inputs@{ meta-flake, flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       debug = true;
-      systems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-        "riscv64-linux"
-      ];
+      inherit (meta-flake.const) systems;
       imports = [
         ./checks.nix
         ./dev-shells.nix
