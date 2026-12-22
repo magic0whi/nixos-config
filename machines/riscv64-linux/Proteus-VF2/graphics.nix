@@ -23,4 +23,9 @@
     kmscube
     glmark2 # `glmark2-es2-drm`
   ];
+  # Console before kmscon starts (fbcon). Only the monitor's EDID 1080p60 (148.5 MHz)
+  # passes `inno_hdmi`'s pixel-clock table; the GTF mode this also adds is rejected
+  boot.kernelParams = [ "video=HDMI-A-1:1920x1080@60" ];
+  # kmscon ignores `video=` and takes the monitor's preferred mode (4K30 here)
+  services.kmscon.config.mode = "1920x1080@60";
 }
