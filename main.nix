@@ -60,7 +60,7 @@ let
   ## BEGIN Variables
   nixos_machines = import_each_system [
     "x86_64-linux"
-    # "aarch64-linux"
+    "aarch64-linux"
     "riscv64-linux"
   ];
   darwin_machines = import_each_system [ "aarch64-darwin" ];
