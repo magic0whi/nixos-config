@@ -1,5 +1,6 @@
 {
   lib,
+  config,
   const,
   pkgs,
   ...
@@ -33,17 +34,7 @@
         trusted-users = [ const.username ];
         # TIP: command line args on emergency: `--options substituers http://xxx`
         # Substituers here will be prefer than the official (https://cache.nixos.org)
-        substituters = [
-          "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
-          "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
-          # "https://mirror.nyist.edu.cn/nix-channels/store" # 429
-          # "https://mirrors.sustech.edu.cn/nix-channels/store"
-          "https://mirror.nju.edu.cn/nix-channels/store"
-          # "https://mirrors.ha.edu.cn/nix-channels/store" # 429
-          "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
-
-          "https://nix-community.cachix.org"
-        ];
+        substituters = [ "https://nix-community.cachix.org" ];
         trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
         sandbox =
           if pkgs.stdenv.hostPlatform.isDarwin then
@@ -65,6 +56,18 @@
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
         ];
       }
+      (lib.mkIf (config.time.timeZone == "Asia/Hong_Kong") {
+        # NOTE: Nix sorts substituters by the Priority each cache advertises in its `nix-cache-info`
+        substituters = lib.mkBefore [
+          "https://mirror.sjtu.edu.cn/nix-channels/store" # status: https://mirror.sjtu.edu.cn/
+          "https://mirrors.ustc.edu.cn/nix-channels/store" # status: https://mirrors.ustc.edu.cn/status/
+          # "https://mirror.nyist.edu.cn/nix-channels/store" # 429
+          # "https://mirrors.sustech.edu.cn/nix-channels/store"
+          "https://mirror.nju.edu.cn/nix-channels/store"
+          # "https://mirrors.ha.edu.cn/nix-channels/store" # 429
+          "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
+        ];
+      })
     ];
   };
 }
