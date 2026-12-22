@@ -15,4 +15,12 @@
     img-gpu-powervr
     mesa-pvr
   ];
+  environment.systemPackages = with pkgs; [
+    img-gpu-powervr # Vendor self-tests: `rgx_compute_test`, `ocl_unit_test`, `pvrdebug`
+    clinfo
+    vulkan-tools # `vulkaninfo`, `vkcube`
+    mesa-demos # `eglinfo`, `es2_info`
+    kmscube
+    glmark2 # `glmark2-es2-drm`
+  ];
 }
