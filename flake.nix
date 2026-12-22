@@ -146,6 +146,7 @@
     };
     nur-packages = {
       url = "git+https://git.proteus.eu.org/proteus/nur-packages";
+      # url = "path:/home/proteus/Proteus/Projects-Ref/nur-packages";
       inputs.meta-flake.follows = "meta-flake";
     };
   };

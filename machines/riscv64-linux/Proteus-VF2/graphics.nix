@@ -4,13 +4,6 @@
 # vendor and GBM backend that hands rendering to the blob (`img-gpu-powervr`)
 { pkgs, ... }:
 {
-  nixpkgs.overlays = [
-    (final: _: {
-      img-gpu-powervr = final.callPackage ./_pkgs/img-gpu-powervr.nix { };
-      mesa-pvr = final.callPackage ./_pkgs/mesa-pvr.nix { };
-    })
-  ];
-
   hardware.graphics.extraPackages = with pkgs; [
     img-gpu-powervr
     mesa-pvr

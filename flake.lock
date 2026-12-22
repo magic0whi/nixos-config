@@ -813,11 +813,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1797827530,
-        "narHash": "sha256-KD8GtcIWaoG+FcqOQQ2Wb8vYX1CpXVTIPghEIo6tdFk=",
+        "lastModified": 1797916827,
+        "narHash": "sha256-Ox2vSBZ1z66lLI5u98AgvvvDVjxNHC/WivjMWzta2q4=",
         "ref": "refs/heads/main",
-        "rev": "94e9d8bebd61e87deb580de8bd5cccec95338bcd",
-        "revCount": 5,
+        "rev": "b09e519b63facd8f376749529e000d0e63b521e4",
+        "revCount": 6,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nur-packages"
       },
