@@ -56,7 +56,6 @@ in
             # Ref: https://easytier.cn/en/guide/network/host-public-server.html#disable-forwarding
             relay_network_whitelist = ""; # Disable forwarding for other networks
             relay_all_peer_rpc = true; # Help others hole punching
-            multi_thread = true;
           }
           (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) { dev_name = "et-main"; })
         ];

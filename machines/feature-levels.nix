@@ -22,15 +22,7 @@
         magpie.overlays.default
         deploy-rs.overlays.default
         nur-packages.overlays.default
-        (_final: prev: {
-          # https://github.com/serokell/deploy-rs/issues/413 (`--remote-build` fails on Lix)
-          deploy-rs = prev.deploy-rs // {
-            deploy-rs = prev.deploy-rs.deploy-rs.overrideAttrs (old: {
-              patches = (old.patches or [ ]) ++ [ ../pkgs/patches/deploy-rs-copy-plain-drv.patch ];
-            });
-          };
-        })
-        (import (mylib.relToRoot "overlays/sing-box.nix") nixpkgs-mainline)
+        (import (mylib.relToRoot "overlays/packages.nix") nixpkgs-mainline)
       ];
       seat = map mylib.relToRoot [
         "${common}/fonts.nix"
