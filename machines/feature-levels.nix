@@ -68,6 +68,7 @@
           "${headless}/impermanence.nix"
           "${headless}/launchd-stub.nix"
           "${headless}/misc.nix"
+          "${headless}/scx-loader.nix"
           "${headless}/sssd.nix"
           "${headless}/systemd-resolved.nix"
         ];
@@ -84,7 +85,6 @@
           "${headless}/krnl-compat.nix"
           "${headless}/packages.nix"
           "${headless}/power-mgmt.nix"
-          "${headless}/scx-loader.nix"
           "${headless}/secureboot.nix"
           "${headless}/zfs.nix"
 
