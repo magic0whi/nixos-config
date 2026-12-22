@@ -32,6 +32,12 @@ in
     allowSystemForward = true;
     instances.main = {
       environmentFiles = [ config.sops.templates."easytier.env".path ];
+      # easytier-core sets up logging from CLI/env only; a TOML `[console_logger]` is
+      # ignored. The default (`info`) logs every connection attempt
+      extraArgs = [
+        "--console-log-level"
+        "warn"
+      ];
       settings = {
         network_name = const.domain;
         ipv4 = config.vars.hostAddrs.${hostname}.easytier.ipv4;
