@@ -40,10 +40,14 @@ in
                   ];
                 }
                 {
-                  # Windows CTL updates (plain HTTP) and WeChat/Weixin MMTLS short-link (HTTP framing on port 80)
                   invert = true;
+                  # Windows CTL updates
                   domain = [ "ctldl.windowsupdate.com" ];
                   domain_suffix = [
+                    # XiaoAi speaker speech gateway
+                    "speech.ai.xiaomi.com"
+
+                    # WeChat/Weixin MMTLS short-link
                     "wechat.com"
                     "wechatpay.cn"
                     "weixin.qq.com"
