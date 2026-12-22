@@ -474,6 +474,16 @@ let
         });
     in
     {
+      # optics' tests need inspection-testing, which is broken on riscv64 (it relies on GHC's
+      # DWARF register mappings). nixpkgs already skips vector's tests for this, not optics'
+      haskell = prev.haskell // {
+        packageOverrides = lib.composeExtensions prev.haskell.packageOverrides (
+          hfinal: hprev: {
+            optics =
+              if hfinal.inspection-testing.meta.broken then prev.haskell.lib.compose.dontCheck hprev.optics else hprev.optics;
+          }
+        );
+      };
       python3 = skip_python_checks prev.python3;
       # `python3Packages` is built from `python314.pkgs`, and packages may also
       # reference `python313` directly, so override both explicitly
