@@ -29,11 +29,11 @@ let
       lix-module.nixosModules.default
       sops-nix.nixosModules.sops
 
-      # nixos.seat
+      # nixos.seat.tui
       # lanzaboote.nixosModules.default
       # niks3.nixosModules.niks3-auto-upload
 
-      # nixos.gui
+      # nixos.seat.gui
       # noctalia-greeter.nixosModules.default
     ])
     ++ map mylib.relToRoot [
@@ -65,7 +65,7 @@ let
       "${nixos_headless}/sssd.nix"
       "${nixos_headless}/systemd-resolved.nix"
 
-      # nixos.seat
+      # nixos.seat.tui
       # "${nixos_headless}/binfmt.nix"
       # "${nixos_headless}/fhs.nix"
       "${nixos_headless}/fonts.nix"
@@ -79,8 +79,8 @@ let
 
       "${nixos_gui}/kmscon.nix"
 
-      # nixos.gui
-      "${nixos_gui}/bluetooth.nix"
+      # nixos.seat.gui
+      # "${nixos_gui}/bluetooth.nix"
       # "${nixos_gui}/chromium.nix"
       # "${nixos_gui}/peripherals.nix"
       # "${nixos_gui}/pipewire.nix"
