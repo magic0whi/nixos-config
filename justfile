@@ -223,6 +223,10 @@ nodes:
 proteus-desktop:
     deploy --skip-checks --auto-rollback false --magic-rollback false .#Proteus-Desktop -- --verbose --show-trace
 
+[linux]
+proteus-vf2:
+    deploy --skip-checks --auto-rollback false --magic-rollback false .#Proteus-VF2_x86_64-linux -- --verbose --show-trace
+
 [macos]
 proteus-desktop:
     deploy --skip-checks --auto-rollback false --magic-rollback false --remote-build .#Proteus-Desktop -- \

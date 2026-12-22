@@ -550,8 +550,12 @@ in
   packages = builtins.mapAttrs (_: cfg: cfg.config.system.build.diskoImages) (
     lib.filterAttrs (_: cfg: !cfg.pkgs.stdenv.buildPlatform.isDarwin) nixosCfgs
   );
-  deploy_nodes.${name} = mylib.mkDeployNode {
-    nics = nixosCfgs.${name}.config.vars.hostAddrs.${name};
-    nixosCfg = nixosCfgs.${name};
-  };
+  # Skip the aarch64-darwin variant: its kernel, BPF and glibc parts only build on Linux
+  deploy_nodes = builtins.mapAttrs (
+    _: nixosCfg:
+    mylib.mkDeployNode {
+      nics = nixosCfg.config.vars.hostAddrs.${name};
+      inherit nixosCfg;
+    }
+  ) (lib.filterAttrs (_: cfg: !cfg.pkgs.stdenv.buildPlatform.isDarwin) nixosCfgs);
 }

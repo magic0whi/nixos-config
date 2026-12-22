@@ -46,7 +46,6 @@ let
         // mylib_pkg_funcs
         // {
           mkOsConfiguration = mylib_pkg_funcs.mkOsConfiguration_unwrapped inputs;
-          mkDeployNode = mylib.mkDeployNode_unwrapped inputs.deploy-rs.lib;
         };
 
       features = import ./machines/feature-levels.nix { inherit mylib inputs; };
@@ -77,13 +76,7 @@ in
     deploy = {
       interactiveSudo = true;
       fastConnection = true;
-      nodes =
-        let
-          machine_blacklist = [ "Proteus-VF2" ];
-        in
-        lib.filterAttrs (name: _: !builtins.elem name machine_blacklist) (
-          lib.mergeAttrsList (map (i: i.deploy_nodes or { }) (nixos_machines_values ++ darwin_machines_values))
-        );
+      nodes = lib.mergeAttrsList (map (i: i.deploy_nodes or { }) (nixos_machines_values ++ darwin_machines_values));
     };
   };
   perSystem =
@@ -101,7 +94,8 @@ in
       packages =
         (nixos_machines.${system}.packages or { })
         // (lib.filterAttrs (_: lib.meta.availableOn { inherit system; }) (mkMypkg inputs.nixpkgs.legacyPackages.${system}));
-      checks = inputs.deploy-rs.lib.${system}.deployChecks (
+      # `inputs.deploy-rs.lib.${system}` lacks riscv64-linux, the overlay's `lib` doesn't
+      checks = (inputs.nixpkgs.legacyPackages.${system}.extend inputs.deploy-rs.overlays.default).deploy-rs.lib.deployChecks (
         self.deploy
         // {
           # Only check configs that have the same CPU architecture as the current system

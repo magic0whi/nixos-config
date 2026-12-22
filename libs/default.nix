@@ -99,8 +99,7 @@ in
     else
       null;
 
-  mkDeployNode_unwrapped =
-    deployLib:
+  mkDeployNode =
     {
       nics,
       nixosCfg,
@@ -111,9 +110,7 @@ in
       sshUser = "root";
       interactiveSudo = false; # I use the root user to ssh deploy
       profiles.system = {
-        path =
-          deployLib.${nixosCfg.pkgs.stdenv.hostPlatform.system}.activate.${if isDarwin then "darwin" else "nixos"}
-            nixosCfg;
+        path = nixosCfg.pkgs.deploy-rs.lib.activate.${if isDarwin then "darwin" else "nixos"} nixosCfg;
         user = "root";
       };
     };
