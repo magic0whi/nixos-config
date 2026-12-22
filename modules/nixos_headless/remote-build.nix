@@ -49,7 +49,7 @@
           speedFactor = 3; # NOTE: signed integer, default 1
         }
       )
-      (mk_build_machines "Proteus-Desktop" // { maxJobs = 1; })
+      (mk_build_machines "Proteus-Desktop" // { maxJobs = 2; })
     ]
     ++ map mk_build_machines (builtins.genList (i: "Proteus-NixOS-${toString i}") 7);
   # optional, useful when the builder has a faster internet connection than yours
