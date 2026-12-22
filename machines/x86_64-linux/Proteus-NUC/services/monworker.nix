@@ -40,12 +40,12 @@ in
     lib.genAttrs
       (builtins.concatMap
         (name: [
-          "${name}/models"
-          "${name}/config"
+          "${data_path}/${name}/models"
+          "${data_path}/${name}/config"
         ])
         [
-          "monworker-cuda"
-          "monworker-igpu"
+          "cuda"
+          "igpu"
         ]
       )
       (_: {
