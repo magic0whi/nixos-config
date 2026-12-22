@@ -812,11 +812,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797921032,
-        "narHash": "sha256-XMpYBtV6vk9BYlQAkw/0mZB7niuXnLHys+XgxMjQWeg=",
+        "lastModified": 1797923688,
+        "narHash": "sha256-VjVzNkZsq/Arc/8cxSCPtvv27EsN6jgJhzFU7bJ1UiM=",
         "ref": "refs/heads/main",
-        "rev": "3ca2764ee56e3fbbacc109f18d6811e484ab5736",
-        "revCount": 12,
+        "rev": "d6a33f59b894638959a3bf50a2e15f3f7a4eecfa",
+        "revCount": 13,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nur-packages"
       },
