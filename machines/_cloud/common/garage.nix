@@ -8,12 +8,7 @@
 let
   rpc_port = 3901;
   hostname = config.networking.hostName;
-
-  # The btrfs filesystem sits directly on the partition (OCI) or inside a LUKS
-  # container (GCP)
-  mount_point =
-    (with config.disko.devices.disk.main.content.partitions.root; content.subvolumes or content.content.subvolumes)
-    ."@garage".mountpoint;
+  mount_point = "/mnt/garage";
 in
 {
   networking.firewall.allowedTCPPorts = [ rpc_port ];

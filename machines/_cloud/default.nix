@@ -39,7 +39,7 @@ let
                 ./common
                 (mylib.relToRoot "modules/nixos_headless/binfmt.nix")
               ]
-              # Per-provider shared configs (e.g. root partition layout, TODO make a specialArgs const.disko.btrfsLayout)
+              # Per-provider shared configs (e.g. root partition wrapping around const.disko.mkBtrfsLayout)
               ++ lib.optional (providerDir != null) providerDir
               # Per-provider, per-system overrides (e.g. x86-only kernel modules)
               ++ lib.optional (builtins.pathExists (groupDir + "/_common")) (groupDir + "/_common");

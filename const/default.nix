@@ -129,6 +129,8 @@ rec {
 
   syncthing = ./syncthing.nix; # Usage: imports = [ const.syncthing ];
 
+  disko = import ./disko.nix lib;
+
   mkDefaultResticCfg = import ./restic.nix lib username backupTimes.restic;
 
   browserExts = import ./browser.nix lib;
