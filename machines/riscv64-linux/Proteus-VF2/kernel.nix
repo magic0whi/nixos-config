@@ -36,6 +36,11 @@
         # StarFive's copy builds another `ov5640.ko`, clashing with mainline's
         # `VIDEO_OV5640` module, which drives the same sensor
         VIN_SENSOR_OV5640 = no;
+
+        # Wave511 H.264/HEVC decoder as a V4L2 M2M device (`h264_v4l2m2m` in FFmpeg,
+        # `v4l2h264dec` in GStreamer). The vendor defconfig only reaches it through
+        # `COMPILE_TEST`; see `_kernel/wave5-starfive.patch`
+        VIDEO_WAVE_VPU = module;
       };
       kernelPatches =
         import ./_kernel/stable.nix { inherit lib pkgs; }
@@ -74,6 +79,10 @@
           {
             name = "img-rogue-assign-str";
             patch = ./_kernel/img-rogue-assign-str.patch;
+          }
+          {
+            name = "wave5-starfive";
+            patch = ./_kernel/wave5-starfive.patch;
           }
           {
             name = "ecrnx-link-id";

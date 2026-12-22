@@ -1,0 +1,14 @@
+StarFive's tree adds a JH7110 (`starfive,vdec`) match to the `wave5` V4L2 decoder,
+but leaves Kconfig on TI K3 only, so the vendor defconfig needs `COMPILE_TEST`.
+
+--- a/drivers/media/platform/chips-media/wave5/Kconfig
++++ b/drivers/media/platform/chips-media/wave5/Kconfig
+@@ -3,7 +3,7 @@
+ 	tristate "Chips&Media Wave Codec Driver"
+ 	depends on V4L_MEM2MEM_DRIVERS
+ 	depends on VIDEO_DEV && OF
+-	depends on ARCH_K3 || COMPILE_TEST
++	depends on ARCH_K3 || ARCH_STARFIVE || COMPILE_TEST
+ 	select VIDEOBUF2_DMA_CONTIG
+ 	select VIDEOBUF2_VMALLOC
+ 	select V4L2_MEM2MEM_DEV

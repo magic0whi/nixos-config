@@ -1,0 +1,18 @@
+# GPU: PowerVR Rogue BXE-4-32, driven by the vendor kernel's `pvrsrvkm` (DDK 1.19).
+# nixpkgs' Mesa has no driver for it (upstream `powervr` only supports newer DDKs and
+# GPUs), so GLES goes through Imagination's Mesa 22.1 fork (`mesa-pvr`), a glvnd EGL
+# vendor and GBM backend that hands rendering to the blob (`img-gpu-powervr`)
+{ pkgs, ... }:
+{
+  nixpkgs.overlays = [
+    (final: _: {
+      img-gpu-powervr = final.callPackage ./_pkgs/img-gpu-powervr.nix { };
+      mesa-pvr = final.callPackage ./_pkgs/mesa-pvr.nix { };
+    })
+  ];
+
+  hardware.graphics.extraPackages = with pkgs; [
+    img-gpu-powervr
+    mesa-pvr
+  ];
+}

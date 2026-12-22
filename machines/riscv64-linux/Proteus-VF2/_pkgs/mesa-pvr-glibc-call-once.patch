@@ -1,0 +1,41 @@
+Newer glibc (2.44 here) declares C11 `once_flag`/`call_once` in <stdlib.h> (with
+`_GNU_SOURCE`), clashing with Mesa 22.1's own C11 threads shim. Use glibc's, which
+has the same representation (`pthread_once_t`); Mesa 22.3 switched to the system
+<threads.h> for the same reason.
+
+--- a/include/c11/threads_posix.h
++++ b/include/c11/threads_posix.h
+@@ -51,7 +51,9 @@
+ #include <pthread.h>
+
+ /*---------------------------- macros ----------------------------*/
++#ifndef __once_flag_defined
+ #define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
++#endif
+ #ifdef INIT_ONCE_STATIC_INIT
+ #define TSS_DTOR_ITERATIONS PTHREAD_DESTRUCTOR_ITERATIONS
+ #else
+@@ -66,7 +68,9 @@
+ typedef pthread_t       thrd_t;
+ typedef pthread_key_t   tss_t;
+ typedef pthread_mutex_t mtx_t;
++#ifndef __once_flag_defined
+ typedef pthread_once_t  once_flag;
++#endif
+
+
+ /*
+@@ -90,11 +94,13 @@
+
+ /*--------------- 7.25.2 Initialization functions ---------------*/
+ // 7.25.2.1
++#ifndef __once_flag_defined
+ static inline void
+ call_once(once_flag *flag, void (*func)(void))
+ {
+     pthread_once(flag, func);
+ }
++#endif
+
+
+ /*------------- 7.25.3 Condition variable functions -------------*/
