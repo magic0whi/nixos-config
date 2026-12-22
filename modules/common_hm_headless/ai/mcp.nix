@@ -84,7 +84,7 @@ in
 
         # Log in by asking the agent to run `bili_login` and scanning the QR code
         bilibili = {
-          command = lib.getExe mypkg.bilibili-mcp;
+          command = lib.getExe pkgs.bilibili-mcp;
           env.BILIBILI_MCP_STATE_DIR = "${config.xdg.stateHome}/bilibili-mcp";
         };
 
@@ -125,7 +125,7 @@ in
           command = lib.getExe pkgs.nodejs_24;
           args = [
             (inputs.agent-skills + "/scripts/paperless-mcp-masked.mjs")
-            (lib.getExe mypkg.paperless-mcp)
+            (lib.getExe pkgs.paperless-mcp)
           ];
           env = {
             PAPERLESS_URL = "https://paperless.${const.domain}";

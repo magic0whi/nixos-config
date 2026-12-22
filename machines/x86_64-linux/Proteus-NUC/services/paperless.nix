@@ -144,7 +144,7 @@ in
             ps;
       in
       [
-        (pkgs.callPackage (mylib.relToRoot "pkgs/paperless-rapidocr") { pythonPackages = p; })
+        (pkgs.paperless-rapidocr.override { pythonPackages = p; })
         p.rapidocr
       ];
 

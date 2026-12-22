@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  mypkg,
   pkgs,
   xdgRel,
   ...
@@ -11,8 +10,8 @@
     enable = lib.mkEnableOption "The xiaohongshu-mcp server";
     package = lib.mkOption {
       type = lib.types.package;
-      default = mypkg.xiaohongshu-mcp;
-      defaultText = lib.literalExpression "mypkg.xiaohongshu-mcp";
+      default = pkgs.xiaohongshu-mcp;
+      defaultText = lib.literalExpression "pkgs.xiaohongshu-mcp";
       description = "The xiaohongshu-mcp package to use.";
     };
     listen = lib.mkOption {
