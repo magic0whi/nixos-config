@@ -1,4 +1,10 @@
-{ inputs, pkgs, ... }:
+{
+  config,
+  const,
+  inputs,
+  pkgs,
+  ...
+}:
 {
   disko.imageBuilder =
     let
@@ -80,53 +86,9 @@
           # NOTE 100% partition has very low priority,
           # ref: https://github.com/nix-community/disko/blob/115e5211780054d8a890b41f0b7734cafad54dfe/lib/types/gpt.nix#L116
           size = "100%";
-          content = {
-            type = "btrfs";
-            extraArgs = [ "-f" ]; # Override existing partition
-            # mountpoint = "/btrfs-root";
-            subvolumes = {
-              # I no longer prefer btrfs subvolume naming convention
-              "/rootfs" = {
-                mountpoint = "/";
-                mountOptions = [
-                  "discard=async"
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
-              "/nix" = {
-                mountpoint = "/nix";
-                mountOptions = [
-                  "discard=async"
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
-              "/home" = {
-                mountpoint = "/home";
-                mountOptions = [
-                  "discard=async"
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
-              "/persistent" = {
-                mountpoint = "/persistent";
-                mountOptions = [
-                  "discard=async"
-                  "compress=zstd"
-                ];
-              };
-              "/swap" = {
-                mountpoint = "/.swapvol";
-                swap.hibernate-test.size = "8G";
-                mountOptions = [
-                  "nodatacow"
-                  "discard=async"
-                  "noatime"
-                ];
-              };
-            };
+          content = const.disko.mkBtrfsLayout {
+            inherit config;
+            swapSize = "8G";
           };
         };
       };
