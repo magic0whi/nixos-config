@@ -17,6 +17,15 @@ in
   # TODO: Drop once nixpkgs has 2.7.1
   easytier = final.callPackage (mainline_recipe "easytier") { };
 
+  # scx 1.1.4's vendored libbpf-sys fails on aarch64: newer arm64 uapi headers (asm/sigcontext.h, asm/ptrace.h) use
+  # `__u128`, which libbpf's include/linux/types.h shim doesn't define. 1.1.5 builds (and is cached on Hydra)
+  # TODO: Drop once nixpkgs has scx 1.1.5
+  scx =
+    if !is_cross && prev.stdenv.hostPlatform.isAarch64 then
+      nixpkgs-mainline.legacyPackages.${prev.stdenv.hostPlatform.system}.scx
+    else
+      prev.scx;
+
   # sing-box (and matching cronet-go) from mainline nixpkgs, pinned to 1.14.10. Native
   # hosts take mainline's package set as is
   sing-box =
