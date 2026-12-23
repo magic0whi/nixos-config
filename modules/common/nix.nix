@@ -8,6 +8,19 @@
 {
   environment.systemPackages = [ pkgs.git ]; # Required by flake
   nix = {
+    # NOTE:
+    # - Nix always prefer build remotely, the job is built locally only if no remote is free.
+    #   Ref: https://github.com/NixOS/nix/issues/2589
+    # - Each machine lists its builders in machines/<system>/<host>/remote-build.nix, using `mylib.mkBuildMachineCfg`
+    #
+    # Ref:
+    # 1. https://nix.dev/manual/nix/2.36/advanced-topics/distributed-builds.html
+    # 2. https://nixos.wiki/wiki/Distributed_build
+    distributedBuilds = true; # Just a toggle for `nix.buildMachines`
+
+    # set local's max-job to 0 to force remote building (disable local building)
+    # settings.max-jobs = 0;
+
     # package = pkgs.nixVersions.latest; # Use latest nix, default is pkgs.nix
     gc = lib.mkMerge [
       {
@@ -23,6 +36,7 @@
     extraOptions = ''
       warn-dirty = false
       http-connections = 12 # default 25
+      builders-use-substitutes = true # Useful when the builder has a faster internet connection
     '';
     settings = lib.mkMerge [
       # Every x86 host I run has AVX2 (v3). Packages built with

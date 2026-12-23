@@ -88,9 +88,6 @@
           "${headless}/zfs.nix"
 
           "${gui}/kmscon.nix"
-
-          # Not all machines needs:
-          # "${headless}/remote-build.nix"
         ];
 
         gui =

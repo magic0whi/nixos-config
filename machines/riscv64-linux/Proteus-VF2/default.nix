@@ -71,7 +71,6 @@ let
       "${nixos_headless}/krnl-compat.nix"
       "${nixos_headless}/packages.nix"
       "${nixos_headless}/power-mgmt.nix"
-      "${nixos_headless}/remote-build.nix"
       "${nixos_headless}/scx-loader.nix"
       # "${nixos_headless}/secureboot.nix"
       # "${nixos_headless}/zfs.nix"

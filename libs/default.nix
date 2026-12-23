@@ -16,7 +16,7 @@ in
     filterIPRule: defCfg: rules:
     map (rule: defCfg // rule) (if filterIPRule then builtins.filter ip_rule_filter rules else rules);
 
-  # Generate one `nix.buildMachines` entry (See modules/nixos_headless/remote-build.nix)
+  # Generate one `nix.buildMachines` entry
   mkBuildMachineCfg =
     {
       config,

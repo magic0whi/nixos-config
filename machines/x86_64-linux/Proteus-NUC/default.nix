@@ -41,7 +41,6 @@ let
           in
           [
             "modules/nixos_headless/iwd.nix"
-            "modules/nixos_headless/remote-build.nix"
 
             "${services}/darknet.nix"
             "${services}/nix-ssh-serve.nix"

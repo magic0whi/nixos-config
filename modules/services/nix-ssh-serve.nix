@@ -1,8 +1,8 @@
 { const, ... }:
 {
-  # Remote builder endpoint for machines that shouldn't hold a personal SSH key
-  # (see `modules/nixos_headless/remote-build.nix`). They log in as `nix-ssh` with
-  # their own host key; sshd forces `nix-daemon --stdio`, so the key can't get a shell.
+  # Remote builder endpoint for machines that shouldn't hold a personal SSH key.
+  # They log in as `nix-ssh` with their own host key; sshd forces `nix-daemon --stdio`,
+  # so the key can't get a shell.
   nix.sshServe = {
     enable = true;
     protocol = "ssh-ng";
