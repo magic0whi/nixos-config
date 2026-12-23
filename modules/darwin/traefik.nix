@@ -19,7 +19,16 @@ let
     if cfg.staticConfigFile == null then
       format.generate "traefik-static.toml" (
         lib.recursiveUpdate cfg.staticConfigOptions {
-          providers.file.filename = "${dynamicConfigFile}";
+          providers.file = {
+            filename = "${dynamicConfigFile}";
+            # The file provider watches the parent directory of `filename`
+            # recursively. Because the generated config lives in /nix/store,
+            # watching would make Traefik open every store file, exhaust its
+            # file descriptor limit, and pin the whole store as open-fd GC roots.
+            # The store path changes on rebuild, which restarts the daemon, so
+            # watching is not needed.
+            watch = false;
+          };
         }
       )
     else
