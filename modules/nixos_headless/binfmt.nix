@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   ...
@@ -15,12 +14,12 @@
     ];
 
     # For riscv64 container
-    registrations = lib.mkIf config.virtualisation.podman.enable {
-      riscv64-linux = {
-        interpreter = "${pkgs.pkgsStatic.qemu-user}/bin/qemu-riscv64";
-        fixBinary = true;
-        wrapInterpreterInShell = false;
-      };
-    };
+    # registrations = lib.mkIf config.virtualisation.podman.enable {
+    #   riscv64-linux = {
+    #     interpreter = "${pkgs.pkgsStatic.qemu-user}/bin/qemu-riscv64";
+    #     fixBinary = true;
+    #     wrapInterpreterInShell = false;
+    #   };
+    # };
   };
 }
