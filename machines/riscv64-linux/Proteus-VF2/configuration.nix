@@ -11,6 +11,8 @@
     };
     wire.name = "end1";
   };
+  # The U74 cores lack AES instructions; ChaCha20 is ~2x faster than the default AES-GCM
+  services.easytier.instances.main.extraSettings.flags.encryption_algorithm = "chacha20";
   # Since VF2 is now under a sing-box gateway, don't autostart
   systemd.services.sing-box.wantedBy = lib.mkForce [ ];
   # BEGIN u-boot.nix
