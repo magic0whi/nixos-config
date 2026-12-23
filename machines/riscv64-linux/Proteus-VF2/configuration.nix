@@ -2,10 +2,16 @@
   config,
   const,
   lib,
+  mylib,
+  mySecrets,
+  pkgs,
   ...
 }:
+let
+  inherit (config.networking) hostName;
+in
 {
-  vars.hostAddrs.${config.networking.hostName} = {
+  vars.hostAddrs.${hostName} = {
     easytier = {
       ipv4 = "10.0.0.11/24";
       ipv6 = "fdfe:dcba:9877::11/64";
@@ -16,10 +22,26 @@
   # Transparent bridge: end0 (to the router) and end1 (devices) share one L2
   # segment, so devices behind VF2 still get DHCPv4 and IPv6 RAs.
   systemd.network = {
+    links."10-gmac" = {
+      matchConfig.Driver = "st_gmac";
+      # Only the first matching .link applies, so repeat 99-default.link's policies (end0/end1 are onboard names)
+      linkConfig = {
+        NamePolicy = "keep kernel database onboard slot path";
+        AlternativeNamesPolicy = "database onboard slot path mac";
+        MACAddressPolicy = "persistent";
+        # The JH7110 GMACs run their DMA in threshold mode, so stmmac has no TX checksum offload and no TSO.
+        # - With GRO on, incoming packets are merged into large frames. To forward
+        #   them out the other port, the kernel has to split them up and checksum
+        #   every frame again in software, all on the one core handling <out-iface>'s RX.
+        #   That core hit its limit at ~640 Mbps.
+        # - With GRO off: bridged iperf3 644 -> 938 Mbps; VF2's own traffic still reaches ~925 Mbps
+        GenericReceiveOffload = false;
+      };
+    };
     netdevs."20-br0".netdevConfig = {
       Kind = "bridge";
       Name = "br0";
-      MACAddress = const.macAddrs.${config.networking.hostName}.end0; # so the router keeps VF2's lease
+      MACAddress = const.macAddrs.${hostName}.end0; # so the router keeps VF2's lease
     };
     networks."30-br0-ports" = {
       matchConfig.Name = "end0 end1";
