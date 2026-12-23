@@ -110,7 +110,7 @@ let
     let
       # numpy's test suite can't run while cross-compiling and is pointless
       # under QEMU, so every variant skips it. pycairo's test suite writes a
-      # file named with invalid UTF-8 (`\xff\xff\xff`); the NUC's `utf8only`
+      # file named with invalid UTF-8 (`\xff\xff\xff`); the builder's `utf8only`
       # ZFS datasets reject that, so skip that test when tests run
       skip_python_checks =
         python:
@@ -142,32 +142,6 @@ let
         # qemu-user doesn't forward the signal dispositions env sets
         sed '2i echo Skipping env signal-handler test && exit 77' -i ./tests/env/env-signal-handler.sh
       '';
-      # The NUC's ZFS datasets normalize filenames to NFD (`normalization=formD`).
-      # Git's tests assume a normalization-preserving filesystem: t0050's
-      # TODO tests unexpectedly pass, and t7527's Unicode fsmonitor test fails
-      skip_git_tests =
-        pkg:
-        pkg.overrideAttrs (old: {
-          preInstallCheck =
-            (old.preInstallCheck or "")
-            + lib.optionalString (old.doInstallCheck or false) ''
-              disable_test t0050-filesystem
-              disable_test t7527-builtin-fsmonitor 'Unicode nfc'
-            '';
-        });
-      # Node's test suite creates filenames with invalid UTF-8 / lone surrogate
-      # bytes; the NUC's utf8only ZFS datasets reject them with EILSEQ
-      skip_nodejs_tests =
-        pkg:
-        pkg.overrideAttrs (old: {
-          checkFlags =
-            if old.doCheck or false then
-              map (
-                flag: if lib.hasPrefix "CI_SKIP_TESTS=" flag then flag + ",test-fileurltopathbuffer,test-fs-readdir-ucs2" else flag
-              ) (old.checkFlags or [ ])
-            else
-              old.checkFlags or [ ];
-        });
     in
     {
       # optics' tests need inspection-testing, which is broken on riscv64 (it relies on GHC's
@@ -202,8 +176,28 @@ let
           '' prev.libuv
         else
           skip_tests "sed '/udp_multicast_interface6/d' -i test/test-list.h\n" prev.libuv;
-      git = skip_git_tests prev.git;
-      nodejs-slim_24 = skip_nodejs_tests prev.nodejs-slim_24;
+      # The builder's ZFS datasets normalize filenames to NFD (`normalization=formD`).
+      # Git's tests assume a normalization-preserving filesystem: t0050's
+      # TODO tests unexpectedly pass, and t7527's Unicode fsmonitor test fails
+      git = prev.git.overrideAttrs (old: {
+        preInstallCheck =
+          (old.preInstallCheck or "")
+          + lib.optionalString (old.doInstallCheck or false) ''
+            disable_test t0050-filesystem
+            disable_test t7527-builtin-fsmonitor 'Unicode nfc'
+          '';
+      });
+      # Node's test suite creates filenames with invalid UTF-8 / lone surrogate
+      # bytes; the builder's utf8only ZFS datasets reject them with EILSEQ
+      nodejs-slim_24 = prev.nodejs-slim_24.overrideAttrs (old: {
+        checkFlags =
+          if old.doCheck or false then
+            map (
+              flag: if lib.hasPrefix "CI_SKIP_TESTS=" flag then flag + ",test-fileurltopathbuffer,test-fs-readdir-ucs2" else flag
+            ) (old.checkFlags or [ ])
+          else
+            old.checkFlags or [ ];
+      });
     };
 
   nixosCfgs =
