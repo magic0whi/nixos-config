@@ -4,12 +4,12 @@
   ...
 }:
 let
-  hostname = config.networking.hostName;
-  sub = "${hostname}.sb";
+  inherit (config.networking) hostName;
+  sub = "${hostName}.sb";
 in
 {
   vars = {
-    hostAddrs.${hostname}.easytier.subdomains = {
+    hostAddrs.${hostName}.easytier.subdomains = {
       A = [ sub ];
       AAAA = [ sub ];
     };
