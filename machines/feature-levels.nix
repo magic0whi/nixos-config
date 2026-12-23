@@ -64,7 +64,6 @@
         ++ map mylib.relToRoot [
           "modules/vars/hm-firewall.nix"
 
-          "${headless}/easytier.nix"
           "${headless}/impermanence.nix"
           "${headless}/launchd-stub.nix"
           "${headless}/misc.nix"

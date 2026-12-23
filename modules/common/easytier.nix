@@ -9,11 +9,12 @@
 }:
 let
   hostname = config.networking.hostName;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 in
 {
   sops =
     let
-      mkRestartUnits = lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
+      mkRestartUnits = lib.optionalAttrs (!isDarwin) {
         restartUnits = map (name: "easytier-${name}.service") (builtins.attrNames config.services.easytier.instances);
       };
     in
@@ -63,11 +64,27 @@ in
             relay_network_whitelist = ""; # Disable forwarding for other networks
             relay_all_peer_rpc = true; # Help others hole punching
           }
-          (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) { dev_name = "et-main"; })
+          (lib.mkIf (!isDarwin) { dev_name = "et-main"; })
         ];
         stun_servers = [ "txt:stun.easytier.cn" ] ++ const.networking.stunServers.udp;
         tcp_stun_servers = [ "txt:stun-tcp.easytier.cn" ] ++ const.networking.stunServers.tcp;
         stun_servers_v6 = [ "txt:stun-v6.easytier.cn" ] ++ const.networking.stunServers.udpV6;
+      };
+    };
+  };
+
+  networking = lib.mkIf (!isDarwin) {
+    firewall = {
+      extraInputRules = ''
+        iifname "${config.services.easytier.instances.main.extraSettings.flags.dev_name}" ip daddr 100.100.100.101 accept
+      '';
+      allowedTCPPortRanges = lib.singleton {
+        from = 11010;
+        to = 11013;
+      };
+      allowedUDPPortRanges = lib.singleton {
+        from = 11010;
+        to = 11012;
       };
     };
   };

@@ -46,6 +46,7 @@ let
 
             "${services}/authelia-online.nix"
             "${services}/darknet.nix"
+            "${services}/easytier-online.nix"
             "${services}/garage.nix"
             "${services}/ldap-online.nix"
             "${services}/nix-ssh-serve.nix"

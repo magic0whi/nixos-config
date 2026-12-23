@@ -57,7 +57,6 @@ let
       "${common}/ssh.nix"
 
       # nixos.base
-      "${nixos_headless}/easytier.nix"
       "${nixos_headless}/impermanence.nix"
       "${nixos_headless}/iwd.nix"
       "${nixos_headless}/launchd-stub.nix"
