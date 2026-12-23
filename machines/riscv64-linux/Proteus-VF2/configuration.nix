@@ -34,12 +34,13 @@ in
         AlternativeNamesPolicy = "database onboard slot path mac";
         MACAddressPolicy = "persistent";
         # The JH7110 GMACs run their DMA in threshold mode, so stmmac has no TX checksum offload and no TSO.
-        # - With GRO on, incoming packets are merged into large frames. To forward
-        #   them out the other port, the kernel has to split them up and checksum
-        #   every frame again in software, all on the one core handling <out-iface>'s RX.
-        #   That core hit its limit at ~640 Mbps.
-        # - With GRO off: bridged iperf3 644 -> 938 Mbps; VF2's own traffic still reaches ~925 Mbps
-        GenericReceiveOffload = false;
+        # - Plain GRO: frames forwarded across br0 must be re-segmented and checksummed in software on the
+        #   ingress port's RX core, capping the bridge at ~620 Mbps.
+        # - GRO off: the bridge reaches ~930 Mbps, but VF2's own (sing-box gateway) receive drops to ~440 Mbps.
+        # - GRO + fraglist GRO (rx-gro-list): forwarded aggregates are split back along their original frame
+        #   boundaries, so both reach ~930 Mbps.
+        GenericReceiveOffload = true;
+        GenericReceiveOffloadList = true;
       };
     };
     netdevs."20-br0".netdevConfig = {
