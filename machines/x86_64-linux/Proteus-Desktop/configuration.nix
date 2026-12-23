@@ -60,7 +60,7 @@ in
   hardware.graphics.extraPackages = [ (pkgs.intel-vaapi-driver.override { enableHybridCodec = true; }) ];
   environment.systemPackages = [ pkgs.smartmontools ];
   ## END hardware.nix
-  ## BEGIN sing-box-client.nix
+  ## BEGIN sing-box-gateway.nix
   networking.firewall.allowedTCPPorts = [ 2080 ];
   # For split DNS
   services.resolved.settings.Resolve.DNSStubListenerExtra = [ config.vars.hostAddrs.${hostname}.wire.ipv4NoCidr ];
@@ -86,6 +86,7 @@ in
   );
   # Ref: https://wiki.archlinux.org/title/Sysctl#Change_TCP_keepalive_parameters
   boot.kernel.sysctl = {
+    # CAKE adds per-packet CPU overhead; throughput under routing/sing-box is CPU-bound
     "net.core.default_qdisc" = "fq_codel";
 
     # Default 7,500,000; raising to 16 MiB can help Nextcloud/Syncthing/WAN-ish transfers
@@ -96,8 +97,7 @@ in
     "net.ipv4.tcp_keepalive_probes" = 6; # Default: 9. Drop connection after 6 failed probes
     "net.ipv4.tcp_keepalive_time" = 60; # Default: 7200s (2 hrs). Start probing after 60 seconds of idle
   };
-  # CAKE adds per-packet CPU overhead; throughput under routing/sing-box is CPU-bound
-  ## END sing-box-client.nix
+  ## END sing-box-gateway.nix
   ## BEGIN zfs.nix
   networking.hostId = "953b2f69"; # ZFS requires this
   ## END zfs.nix
