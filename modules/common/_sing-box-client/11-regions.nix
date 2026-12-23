@@ -45,7 +45,10 @@ let
     {
       tag = "Germany";
       type = "selector";
-      outbounds = [ "Proteus-NixOS-3" ];
+      outbounds = [
+        "Proteus-NixOS-3"
+        "Proteus-NixOS-7"
+      ];
     }
     # {
     #   tag = "Others";
