@@ -37,6 +37,7 @@ let
             "${common}/packages.nix"
 
             "${headless}/binfmt.nix"
+            "${headless}/cachyos-kernel.nix"
             "${headless}/krnl-compat.nix"
             "${headless}/packages.nix"
             "${headless}/scx-loader.nix"

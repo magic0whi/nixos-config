@@ -71,12 +71,14 @@
           "https://cache.numtide.com"
           "https://hyprland.cachix.org"
           "https://noctalia.cachix.org"
+          "https://cache.lantian.pub/lantian"
         ];
         extra-trusted-public-keys = [
           const.nixCache.publicKey
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         ];
       }
       (lib.mkIf (config.time.timeZone == "Asia/Hong_Kong") {

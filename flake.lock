@@ -199,6 +199,22 @@
         "type": "github"
       }
     },
+    "flake-compat_3": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -385,17 +401,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795690376,
-        "narHash": "sha256-5Vq2Lwp6EngTvyIxzft7LJvwe759fzMC0mmhpu5vP3Y=",
+        "lastModified": 1797937753,
+        "narHash": "sha256-B11144A1ctA8Zz6a9nq69vTffjN+HSRUhk6CcKcchQg=",
         "owner": "strongtz",
         "repo": "i915-sriov-dkms",
-        "rev": "8818629b42156779a94a1ac5ce865e424b53bd25",
+        "rev": "28cdefc17ddce610fe608d8ba224016ed6315d27",
         "type": "github"
       },
       "original": {
         "owner": "strongtz",
-        "ref": "2026.11.26",
         "repo": "i915-sriov-dkms",
+        "rev": "28cdefc17ddce610fe608d8ba224016ed6315d27",
         "type": "github"
       }
     },
@@ -594,6 +610,29 @@
         "type": "github"
       }
     },
+    "nix-cachyos-kernel": {
+      "inputs": {
+        "flake-compat": "flake-compat_3",
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1797978802,
+        "narHash": "sha256-bw2ZUPLhIS1qK347hxzJED/LCZLrJV8zZ0DmY5VEcMk=",
+        "owner": "xddxdd",
+        "repo": "nix-cachyos-kernel",
+        "rev": "1e39e1a21e2e6452cf797b305929956fce6b8779",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xddxdd",
+        "ref": "release",
+        "repo": "nix-cachyos-kernel",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -709,6 +748,22 @@
     },
     "nixpkgs_2": {
       "locked": {
+        "lastModified": 1797958690,
+        "narHash": "sha256-2pJhkEkZ3Pz6KNF1GfdcaPlzGO0WbijWihMIXruUTkY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ffe81c1c3387509a8f9d2062a62847df3b723caf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable-small",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
         "lastModified": 1793977579,
         "narHash": "sha256-WrSODdZFVIs/Hh2NzC0bY+ROByi0bATg8WfePX8dPj8=",
         "owner": "NixOS",
@@ -723,7 +778,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
+    "nixpkgs_4": {
       "locked": {
         "lastModified": 1794644783,
         "narHash": "sha256-Qiji3lsueSxl/ngykvc6AEQJnqXRhOMDtUp66DPCxfw=",
@@ -739,7 +794,7 @@
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "systems": "systems_4"
       },
       "locked": {
@@ -809,7 +864,7 @@
         "meta-flake": [
           "meta-flake"
         ],
-        "nixpkgs": "nixpkgs_3"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
         "lastModified": 1797923688,
@@ -894,6 +949,7 @@
         "marimo-skills": "marimo-skills",
         "meta-flake": "meta-flake",
         "niks3": "niks3",
+        "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-darwin": "nix-darwin",
         "nixos-hardware": "nixos-hardware",
         "nixos-secrets": "nixos-secrets",

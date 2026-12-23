@@ -40,6 +40,7 @@ let
             services = "modules/services";
           in
           [
+            "modules/nixos_headless/cachyos-kernel.nix"
             "modules/nixos_headless/iwd.nix"
 
             "${services}/darknet.nix"

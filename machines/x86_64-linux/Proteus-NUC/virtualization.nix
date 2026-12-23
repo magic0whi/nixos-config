@@ -48,10 +48,27 @@ in
 {
   # virtualisation.waydroid.enable = true; # Usage: https://wiki.nixos.org/wiki/Waydroid
   ## BEGIN sriov.nix
-  boot.extraModulePackages = with pkgs; [
-    i915-sriov
-    xe-sriov
-  ];
+  # Their `buildPhase` runs a bare `make` without the kernel's `commonMakeFlags`, so it would build with GCC against
+  # the Clang + ThinLTO CachyOS kernel; pass them (`LLVM=1`, clang, lld, ...) through
+  boot.extraModulePackages =
+    map
+      (
+        p:
+        p.overrideAttrs (old: {
+          buildPhase =
+            builtins.replaceStrings
+              [ "M=$PWD" ]
+              [ "M=$PWD ${lib.escapeShellArgs config.boot.kernelPackages.kernel.commonMakeFlags}" ]
+              old.buildPhase;
+        })
+      )
+      (
+        with pkgs;
+        [
+          i915-sriov
+          xe-sriov
+        ]
+      );
   boot.kernelParams = [
     # `pt` gives host-owned devices (NVMe, I225-V, NVIDIA, i915) identity DMA
     # mappings -> less IOTLB/DMA overhead, VFIO-assigned SR-IOV VFs still get

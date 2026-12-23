@@ -70,8 +70,14 @@
     };
     # Pinned as of 2026-11-29
     i915-sriov-dkms = {
-      url = "github:strongtz/i915-sriov-dkms/2026.11.26";
+      url = "github:strongtz/i915-sriov-dkms/28cdefc17ddce610fe608d8ba224016ed6315d27";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # `release` only advances once Hydra has built and cached the kernels. Don't override its nixpkgs: the CachyOS
+    # patches are matched to it, and `overlays.pinned` relies on it for binary cache hits
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel/release";
+      inputs.flake-parts.follows = "flake-parts";
     };
     # Pinned as of 2026-11-29
     niks3 = {
