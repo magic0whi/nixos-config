@@ -16,6 +16,29 @@ in
     filterIPRule: defCfg: rules:
     map (rule: defCfg // rule) (if filterIPRule then builtins.filter ip_rule_filter rules else rules);
 
+  # Generate one `nix.buildMachines` entry (See modules/nixos_headless/remote-build.nix)
+  mkBuildMachineCfg =
+    {
+      config,
+      const,
+      machineConfigs,
+    }:
+    hostname: {
+      # Log in to the builder's restricted `nix.sshServe` user (`nix-ssh`, forced to
+      # `nix-daemon --stdio`) with this machine's own SSH host key, so no personal key
+      # has to live here. The builder authorizes the key from `const.networking.knownHosts`
+      # (`modules/services/nix-ssh-serve.nix`)
+      hostName = with const.networking.allHostAddrs.${hostname}; easytier.ipv6NoCidr or easytier.ipv4NoCidr or hostname;
+      sshUser = "nix-ssh";
+      sshKey = builtins.head config.sops.age.sshKeyPaths;
+      protocol = "ssh-ng";
+      # Advertise what the builder's own daemon accepts, so Nix only offloads builds
+      # it can take. Every builder must set `nix.settings.system-features` correctly.
+      # All available system features are poorly documentd here:
+      # https://github.com/NixOS/nix/blob/e503ead/src/libstore/globals.hh#L673-L687
+      supportedFeatures = machineConfigs.${hostname}.config.nix.settings.system-features;
+    };
+
   # Use path relative to the root of the project
   relToRoot = lib.path.append ../.;
 

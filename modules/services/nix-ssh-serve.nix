@@ -11,6 +11,9 @@
     # NOTE: trusted-user is close to root on this machine's Nix store; only list hosts
     # you trust
     trusted = true;
-    keys = map (host: const.networking.knownHosts.${host}) [ "Proteus-VF2" ];
+    keys = map (host: const.networking.knownHosts.${host}) [
+      "Proteus-NUC"
+      "Proteus-VF2"
+    ];
   };
 }

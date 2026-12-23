@@ -25,6 +25,15 @@
       http-connections = 12 # default 25
     '';
     settings = lib.mkMerge [
+      # Every x86 host I run has AVX2 (v3). Packages built with
+      # `hostPlatform.gcc.arch = "x86-64-vN"` require `gccarch-x86-64-vN`
+      (lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
+        system-features = [
+          "gccarch-x86-64"
+          "gccarch-x86-64-v2"
+          "gccarch-x86-64-v3"
+        ];
+      })
       {
         auto-optimise-store = !pkgs.stdenv.hostPlatform.isDarwin; # Optimise the store after each build
         experimental-features = [

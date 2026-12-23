@@ -11,10 +11,23 @@
     };
     wire.name = "end1";
   };
+  ## BEGIN easytier.nix
   # The U74 cores lack AES instructions; ChaCha20 is ~2x faster than the default AES-GCM
   services.easytier.instances.main.extraSettings.flags.encryption_algorithm = "chacha20";
+  ## END easytier.nix
+  ## BEGIN nix.nix
+  # The U74 cores lack the hypervisor (H) extension, so there's no /dev/kvm, but NixOS's default system-features still
+  # list `kvm`; builders' features are advertised to clients (`mylib.mkBuildMachineCfg`), so drop it
+  nix.settings.system-features = lib.mkForce [
+    "benchmark"
+    "big-parallel"
+    # "nixos-test" # tests still run under TCG, just slowly
+  ];
+  ## END nix.nix
+  ## BEGIN sing-box.nix
   # Since VF2 is now under a sing-box gateway, don't autostart
   systemd.services.sing-box.wantedBy = lib.mkForce [ ];
+  ## END sing-box.nix
   # BEGIN u-boot.nix
   boot = {
     loader = {

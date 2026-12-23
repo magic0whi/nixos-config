@@ -15,6 +15,16 @@
   };
 
   services.sing-box.generateMobileConfig.enable = true;
+  ## BEGIN nix.nix
+  # nix-darwin leaves `system-features` unset (the daemon auto-detects them), but builders' features are advertised
+  # to clients (`mylib.mkBuildMachineCfg`), so pin what `nix config show system-features` reports here
+  nix.settings.system-features = [
+    "apple-virt"
+    "benchmark"
+    "big-parallel"
+    "nixos-test"
+  ];
+  ## END nix.nix
   ## BEGIN easytier.nix
   services.easytier.instances.main.settings.peers =
     lib.singleton "udp://${const.networking.allHostAddrs.Proteus-Desktop.wire.ipv4NoCidr}";

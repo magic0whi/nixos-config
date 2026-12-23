@@ -6,6 +6,7 @@
   ...
 }:
 {
+  nix.settings.system-features = [ "gccarch-x86-64-v4" ];
   # Lanzaboote ignores `boot.loader.systemd-boot.memtest86`, so run lzbt, then install a signed memtest86+ and its
   # entry. lzbt only garbage-collects EFI/nixos and EFI/Linux, so EFI/memtest86 survives.
   system.build.installBootLoader = lib.mkForce (

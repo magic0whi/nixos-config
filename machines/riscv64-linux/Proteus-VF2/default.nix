@@ -86,6 +86,8 @@ let
       # "${nixos_gui}/security.nix"
       # "${nixos_gui}/steam.nix"
       # "${nixos_gui}/wayland.nix"
+
+      "modules/services/nix-ssh-serve.nix"
     ];
   hmModules =
     let
