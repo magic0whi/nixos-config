@@ -66,6 +66,10 @@ in
           }
           (lib.mkIf (!isDarwin) { dev_name = "et-main"; })
         ];
+        # E2EE, so a node can pick its own `encryption_algorithm` (e.g. chacha20 on VF2).
+        # The X25519 keypair is generated at start.
+        # NOTE: All peers must agree; a secure-mode node rejects a non-secure one
+        secure_mode.enabled = true;
         stun_servers = [ "txt:stun.easytier.cn" ] ++ const.networking.stunServers.udp;
         tcp_stun_servers = [ "txt:stun-tcp.easytier.cn" ] ++ const.networking.stunServers.tcp;
         stun_servers_v6 = [ "txt:stun-v6.easytier.cn" ] ++ const.networking.stunServers.udpV6;
