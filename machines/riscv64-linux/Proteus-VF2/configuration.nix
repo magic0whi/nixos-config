@@ -1,5 +1,6 @@
 {
   config,
+  const,
   lib,
   ...
 }:
@@ -9,8 +10,31 @@
       ipv4 = "10.0.0.11/24";
       ipv6 = "fdfe:dcba:9877::11/64";
     };
-    wire.name = "end1";
+    wire.name = "br0";
   };
+  ## BEGIN network.nix
+  # Transparent bridge: end0 (to the router) and end1 (devices) share one L2
+  # segment, so devices behind VF2 still get DHCPv4 and IPv6 RAs.
+  systemd.network = {
+    netdevs."20-br0".netdevConfig = {
+      Kind = "bridge";
+      Name = "br0";
+      MACAddress = const.macAddrs.${config.networking.hostName}.end0; # so the router keeps VF2's lease
+    };
+    networks."30-br0-ports" = {
+      matchConfig.Name = "end0 end1";
+      networkConfig = {
+        Bridge = "br0";
+        LinkLocalAddressing = "no"; # VF2's addresses live on br0
+      };
+    };
+    networks."40-br0" = {
+      matchConfig.Name = "br0";
+      networkConfig.DHCP = "yes";
+      linkConfig.RequiredForOnline = "routable";
+    };
+  };
+  ## END network.nix
   ## BEGIN easytier.nix
   # The U74 cores lack AES instructions; ChaCha20 is ~2x faster than the default AES-GCM
   services.easytier.instances.main.extraSettings.flags.encryption_algorithm = "chacha20";
