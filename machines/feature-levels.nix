@@ -22,8 +22,9 @@
         magpie.overlays.default
         deploy-rs.overlays.default
         nur-packages.overlays.default
-        (import (mylib.relToRoot "overlays/packages.nix") nixpkgs-mainline)
+        (import (mylib.relToRoot "overlays/base/packages.nix") nixpkgs-mainline)
       ];
+
       seat = map mylib.relToRoot [
         "${common}/fonts.nix"
         "${common}/niks3-auto-upload.nix"
@@ -105,7 +106,7 @@
         guiOverlays = [
           inputs.noctalia-greeter.overlays.default
         ]
-        ++ [ (import (mylib.relToRoot "modules/overlays/nixpaks") inputs.nixpak) ];
+        ++ [ (import (mylib.relToRoot "overlays/gui/nixpaks") inputs.nixpak) ];
       };
     };
 
