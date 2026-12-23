@@ -7,11 +7,12 @@
 }:
 let
   profile = "${xdgRel.stateHome}/google-chrome-policies.mobileconfig";
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 in
 {
   home.persistence."/persistent".directories = [ "${xdgRel.configHome}/google-chrome" ];
   # https://github.com/nix-community/home-manager/blob/master/modules/programs/chromium.nix
-  programs.google-chrome = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
+  programs.google-chrome = lib.mkIf (!isDarwin) {
     enable = true;
     # https://wiki.archlinux.org/title/Chromium#Native_Wayland_support
     commandLineArgs = [
@@ -34,7 +35,7 @@ in
   #
   # An unenrolled Mac is fine: `FilterSensitivePolicies` only blocks forcelist entries carrying a
   # custom update URL, never bare Chrome Web Store IDs.
-  home.file.${profile} = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.file.${profile} = lib.mkIf isDarwin {
     text = lib.generators.toPlist { escape = true; } {
       PayloadType = "Configuration";
       PayloadVersion = 1;
@@ -60,7 +61,7 @@ in
   # `profiles(1)` cannot install configuration profiles since macOS 11 ("You should add your
   # profiles using the System Settings Profiles preference pane"), so activation can only nag:
   # compare the managed policies macOS actually has against the ones generated above.
-  home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.activation = lib.mkIf isDarwin {
     chromePolicyProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       # Compare installed configuration profile (the installed one does not have PayloadUUID)
       if ! /usr/bin/plutil -convert json -o - \
