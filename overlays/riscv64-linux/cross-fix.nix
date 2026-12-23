@@ -1,6 +1,14 @@
 { lib }:
 _: prev:
 let
+  # NOTE: In the cross variant, Nixpkgs builds several package sets,
+  # - `pkgsBuildBuild`  x86_64 -> x86_64, target x86_64
+  # - `buildPackages`   x86_64 -> x86_64, target riscv64 (the cross compilers)
+  # - `pkgs`            x86_64 -> riscv64, target riscv64 (what VF2 installs)
+  # isPkgsBuildBuild = with prev.stdenv; buildPlatform == hostPlatform && hostPlatform == targetPlatform;
+  isBuildPackages = with prev.stdenv; buildPlatform == hostPlatform && hostPlatform != targetPlatform;
+  isPkgs = with prev.stdenv; buildPlatform != hostPlatform && hostPlatform == targetPlatform;
+
   # Proc-macros (sqlx-macros) and build scripts are built for the build platform,
   # but `*-sys` crates (libsqlite3-sys, openssl-sys, libgit2-sys) find their libs
   # through `$PKG_CONFIG` (the target wrapper): they link the riscv64 libs, or
@@ -35,34 +43,46 @@ let
         export PKG_CONFIG_PATH="${prev.buildPackages.vala}/lib/pkgconfig''${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
       '';
     });
-  # Hadrian passes the target's libffi/gmp/numactl include and lib dirs to
-  # Stage0 Cabal configures and hsc2hs, which run the build-platform compiler.
-  # Patch both the Hadrian tool and GHC itself via `ghcSrc`, so Stage0 uses the
-  # build-platform libraries from its environment instead
-  patch_ghc =
-    ghc:
-    let
-      src = prev.applyPatches {
-        name = "${ghc.name}-source-patched";
-        inherit (ghc) src;
-        patches = [ ./patches/ghc-9.12-cross-stage0-host-libs.patch ];
-      };
-    in
-    ghc.override { ghcSrc = src; };
+  # Some `preBuild`s run `go generate` for the build platform (x86_64) with no
+  # cross `CC`; Go then links the cgo-less helper externally through the riscv64
+  # gcc, which rejects `-m64`. Insert flags after `envPrefix` (the env
+  # assignments before the go command) so the helper links internally.
+  # `preBuild` also runs in the go-modules FOD, whose output (and hash) doesn't change
+  fix_go_generate_link =
+    envPrefix: pkg:
+    pkg.overrideAttrs (old: {
+      preBuild =
+        assert lib.assertMsg (lib.hasInfix envPrefix old.preBuild) "${pkg.pname}: `${envPrefix}` not found in preBuild";
+        lib.replaceStrings [ envPrefix ] [ "${envPrefix}CGO_ENABLED=0 GOFLAGS=\"$GOFLAGS -ldflags=-linkmode=internal\" " ]
+          old.preBuild;
+    });
 in
 {
-  # Only the build-platform package set exposes a usable cross compiler: the
-  # target package set throws on `ghc9125` ("use buildPackages"). Leave the
-  # native package set's compiler alone: the patch is a no-op there anyway
+  # Only patch the cross GHC: `pkgs`'s `ghc9125` throws ("use buildPackages"), and
+  # patching `pkgsBuildBuild`'s (a no-op there) would rebuild it instead of using the cache
   haskell = prev.haskell // {
     compiler =
       prev.haskell.compiler
-      //
-        lib.optionalAttrs
-          (prev.stdenv.hostPlatform == prev.stdenv.buildPlatform && prev.stdenv.targetPlatform != prev.stdenv.buildPlatform)
-          {
-            ghc9125 = patch_ghc prev.haskell.compiler.ghc9125;
-          };
+      // lib.optionalAttrs isBuildPackages {
+        ghc9125 =
+          let
+            # Hadrian passes the target's libffi/gmp/numactl include and lib dirs to
+            # Stage0 Cabal configures and hsc2hs, which run the build-platform compiler.
+            # Patch both the Hadrian tool and GHC itself via `ghcSrc`, so Stage0 uses the
+            # build-platform libraries from its environment instead
+            patch_ghc =
+              ghc:
+              let
+                src = prev.applyPatches {
+                  name = "${ghc.name}-source-patched";
+                  inherit (ghc) src;
+                  patches = [ ./patches/ghc-9.12-cross-stage0-host-libs.patch ];
+                };
+              in
+              ghc.override { ghcSrc = src; };
+          in
+          patch_ghc prev.haskell.compiler.ghc9125;
+      };
   };
   # Chromium drives one `clang_base_path` for both host tools and target code
   # (`--target=riscv64-linux-gnu`), but nixpkgs points it at the native wrapper,
@@ -130,24 +150,10 @@ in
       (old: {
         depsBuildBuild = old.depsBuildBuild ++ [ prev.buildPackages.stdenv.cc ];
       });
-  # `go generate` runs the x86_64 `mangen` helper with `CC=` unset. Go links it
-  # externally through `gcc`, which a cross stdenv only has with a target prefix.
-  # mangen is pure Go: link it internally. `preBuild` also runs in the go-modules
-  # FOD, whose output (and hash) doesn't change
-  git-lfs = prev.git-lfs.overrideAttrs (old: {
-    preBuild =
-      lib.replaceStrings [ "CC= " ] [ "CC= CGO_ENABLED=0 GOFLAGS=\"$GOFLAGS -ldflags=-linkmode=internal\" " ]
-        old.preBuild;
-  });
-  # Same as git-lfs: `GOOS= GOARCH= go generate` builds an x86_64 helper but
-  # links it externally with the riscv64 gcc (`-m64` unrecognized)
-  traefik = prev.traefik.overrideAttrs (old: {
-    preBuild =
-      lib.replaceStrings
-        [ "GOOS= GOARCH= go generate" ]
-        [ "GOOS= GOARCH= CC= CGO_ENABLED=0 GOFLAGS=\"$GOFLAGS -ldflags=-linkmode=internal\" go generate" ]
-        old.preBuild;
-  });
+  # `go generate` builds the pure-Go `mangen` helper with `CC=` unset
+  git-lfs = fix_go_generate_link "CC= " prev.git-lfs;
+  # `GOOS= GOARCH= go generate` builds traefik's generator for the build platform
+  traefik = fix_go_generate_link "GOOS= GOARCH= " prev.traefik;
   # Under strictDeps, `buildInputs` aren't on PATH: configure can't find the
   # target krb5's `krb5-config` (`AC_PATH_TOOL`), and make can't run glib's
   # `gdbus-codegen`. Feed configure's documented `KRB5_CFLAGS`/`KRB5_LIBS`
@@ -242,30 +248,29 @@ in
   # the variant's package calls `ibus.override { libOnly = true; }`, which
   # keeps this `overrideAttrs`
   ibus = fix_ibus_vala prev.ibus;
-  # Mercurial's Makefile invokes `cargo rustc` itself instead of the
-  # `cargoBuildHook`, so cargo gets no `--target` and builds for the build
-  # platform; cc-rs then passes `-m64` to riscv64 gcc. Point cargo at the
-  # target; the cargo setup hook already configures the target linker.
-  # Cargo then nests the output under the target triple, but setup.py looks
-  # for it in `rust/target/release`; teach setup.py to include the target.
-  # PyO3 0.27 can't detect the target Python without `PYO3_CROSS_LIB_DIR`
-  # and needs the version when cross-compiling. Leave native builds alone
+  # Mercurial's Makefile runs `cargo rustc` itself (instead of `cargoBuildHook`), so:
+  # Only `pkgs` needs this; let the mercurial in pkgsBuildBuild stay cached
   mercurial =
-    if prev.stdenv.buildPlatform == prev.stdenv.hostPlatform then
-      prev.mercurial
-    else
+    if isPkgs then
       prev.mercurial.overrideAttrs (old: {
         env = (old.env or { }) // {
+          # Cargo gets no `--target` and builds for x86_64; cc-rs then passes `-m64` to the
+          # riscv64 gcc. Set `CARGO_BUILD_TARGET` (the setup hook already sets the linker)
           CARGO_BUILD_TARGET = prev.stdenv.hostPlatform.rust.rustcTargetSpec;
+          # PyO3 can't run the riscv64 Python to detect it; pass its version
           PYO3_CROSS_PYTHON_VERSION = prev.python3Packages.python.pythonVersion;
         };
         postPatch = old.postPatch or "" + ''
+          # With a target, cargo writes to `rust/target/<triple>/release`, but
+          # setup.py hard-codes `rust/target/release`; patch it to include the target
           substituteInPlace setup.py \
             --replace-fail \
               "rusttargetdir = os.path.join('rust', 'target', 'release')" \
               'rusttargetdir = os.path.join("rust", "target", os.environ.get("CARGO_BUILD_TARGET", ""), "release")'
         '';
-      });
+      })
+    else
+      prev.mercurial;
   # `nix-init`'s `preBuild` runs a helper (`cargo run -p license-store-cache`)
   # for the build platform with no `--target`, but the build environment's
   # pkg-config still points at target libraries, so zstd-sys links the
