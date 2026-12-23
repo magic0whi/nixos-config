@@ -1,4 +1,4 @@
-lib: [
+{ lib, ... }: [
   {
     id = "1794362937366";
     alias = "Air purifier - follow PM2.5";

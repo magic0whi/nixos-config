@@ -1,4 +1,4 @@
-lib: [
+{ lib, ... }: [
   {
     id = "1794391086968";
     alias = "Late night lights off";

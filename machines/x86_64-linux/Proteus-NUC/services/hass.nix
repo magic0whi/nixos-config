@@ -92,7 +92,9 @@ in
         };
       logger.default = "info";
       # TIP: to test templates go https://hass.proteus.eu.org/config/tools/template
-      "automation nixos" = lib.concatMap (f: lib.toList (import f lib)) (mylib.scanPath ./_hass/automations);
+      "automation nixos" = lib.concatMap (f: lib.toList (import f { inherit lib const; })) (
+        mylib.scanPath ./_hass/automations
+      );
       "automation ui" = "!include automations.yaml";
       "script nixos" = import ./_hass/scripts.nix lib;
       "script ui" = "!include scripts.yaml";

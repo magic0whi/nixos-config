@@ -1,7 +1,12 @@
-{ pkgs, mylib, ... }:
+{
+  const,
+  mylib,
+  pkgs,
+  ...
+}:
 pkgs.testers.runNixOSTest {
   name = "traffic-quota-module-test";
-  meta.maintainers = [ "Proteus Qian" ];
+  meta.maintainers = [ const.user.fullName ];
 
   # Define the VM's configuration
   nodes =

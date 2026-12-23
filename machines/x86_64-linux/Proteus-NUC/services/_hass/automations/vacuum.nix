@@ -1,4 +1,4 @@
-lib: {
+{ lib, const, ... }: {
   id = "1794326070723";
   alias = "Vacuum at noon when nobody is home";
   triggers = lib.singleton {
@@ -7,7 +7,8 @@ lib: {
   };
   conditions = lib.singleton {
     condition = "zone.not_in_zone";
-    target.entity_id = "person.proteus_qian";
+    # HA slugifies the person's name into the entity ID
+    target.entity_id = "person.${lib.toLower "${const.user.given}_${const.user.family}"}";
     options.zone = "zone.home";
   };
   actions = lib.singleton {

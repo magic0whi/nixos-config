@@ -34,7 +34,7 @@
       http.sslCAInfo =
         if pkgs.stdenv.hostPlatform.isDarwin then "/etc/ssl/certs/ca-certificates.crt" else osConfig.security.pki.caBundle;
       user = {
-        name = const.userFullName;
+        name = const.user.fullName;
         inherit (const) email;
       };
       init.defaultBranch = "main";

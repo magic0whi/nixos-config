@@ -1,4 +1,4 @@
-lib: {
+{ lib, ... }: {
   id = "1797152400000";
   alias = "Turn on appliances after power restore";
   description = "Devices boot up off after a power cut; turn them back on once they reconnect.";

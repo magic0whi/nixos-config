@@ -35,7 +35,7 @@
       users = {
         root.openssh.authorizedKeys.keys = config.users.users."${const.username}".openssh.authorizedKeys.keys;
         ${const.username} = {
-          description = const.userFullName;
+          description = const.user.fullName;
           uid = if pkgs.stdenv.hostPlatform.isDarwin then 501 else 1000;
           # home-manager needs it
           home = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${const.username}" else "/home/${const.username}";

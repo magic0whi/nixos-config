@@ -678,11 +678,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797984847,
-        "narHash": "sha256-oifKvadnU0JuNHct8b7ufm76TxVBuCe0F6pwx39jZRE=",
+        "lastModified": 1798021571,
+        "narHash": "sha256-U2+BPUOTLJYRGvJNNFmPQWpijDe+186XvtmVHhb4H38=",
         "ref": "refs/heads/main",
-        "rev": "45cb3fb65dbe25f7886df273f5d99ae18c7912d1",
-        "revCount": 258,
+        "rev": "acb569afde48b7c18232929d3760ea67d6bf43f4",
+        "revCount": 259,
         "type": "git",
         "url": "ssh://forgejo@git.proteus.eu.org/proteus/nixos-secrets"
       },

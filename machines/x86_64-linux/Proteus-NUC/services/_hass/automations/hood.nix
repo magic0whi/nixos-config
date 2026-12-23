@@ -1,4 +1,4 @@
-lib: {
+{ lib, ... }: {
   id = "1794391415474";
   alias = "Maximium fan speed on hood";
   triggers = lib.singleton {

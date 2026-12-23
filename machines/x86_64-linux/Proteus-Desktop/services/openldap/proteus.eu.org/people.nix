@@ -18,10 +18,10 @@
   objectClass: posixAccount
   objectClass: shadowAccount
   uid: ${const.username}
-  cn: ${const.userFullName}
-  sn: Qian
-  givenName: Proteus
-  title: Qiansan
+  cn: ${const.user.fullName}
+  sn: ${const.user.family}
+  givenName: ${const.user.given}
+  title: ${const.user.title}
   mail: ${const.email}
   labeledURI: https://misc.s3-pub.${const.domain}/siameseemoji_agadmqeaaspumeu.png
   loginShell: /bin/zsh
