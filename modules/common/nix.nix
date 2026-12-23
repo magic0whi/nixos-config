@@ -25,8 +25,8 @@
       http-connections = 12 # default 25
     '';
     settings = lib.mkMerge [
-      (lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) { auto-optimise-store = true; }) # Optimise the store after each build
       {
+        auto-optimise-store = !pkgs.stdenv.hostPlatform.isDarwin; # Optimise the store after each build
         experimental-features = [
           "nix-command"
           "flakes"

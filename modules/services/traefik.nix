@@ -3,7 +3,6 @@
   config,
   lib,
   const,
-  options,
   pkgs,
   ...
 }:
@@ -23,7 +22,7 @@ in
       forwardAuthServices = subs;
     };
 
-  networking = lib.optionalAttrs (options.networking ? firewall) {
+  networking = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
     firewall = {
       allowedTCPPorts = [
         80

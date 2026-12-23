@@ -30,9 +30,7 @@
         background-blur = true;
       }
       # Options that only available on macOS
-      (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-        macos-option-as-alt = "left";
-      })
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin { macos-option-as-alt = "left"; })
     ];
   };
 }
