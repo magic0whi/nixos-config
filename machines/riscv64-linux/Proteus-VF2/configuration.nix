@@ -16,7 +16,11 @@ in
       ipv4 = "10.0.0.11/24";
       ipv6 = "fdfe:dcba:9877::11/64";
     };
-    wire.name = "br0";
+    wire = {
+      name = "br0";
+      regHost = false;
+      ipv4 = builtins.head config.systemd.network.networks."40-br0".address;
+    };
   };
   ## BEGIN network.nix
   # Transparent bridge: end0 (to the router) and end1 (devices) share one L2
@@ -52,7 +56,14 @@ in
     };
     networks."40-br0" = {
       matchConfig.Name = "br0";
-      networkConfig.DHCP = "yes";
+      # Static: LAN clients use VF2 as their gateway and DNS server
+      address = [
+        "192.168.1.23/24"
+        "fe80::23/64"
+      ];
+      gateway = [ "192.168.1.1" ];
+      DHCP = "no";
+      networkConfig.IPv6AcceptRA = true;
       linkConfig.RequiredForOnline = "routable";
     };
   };
@@ -70,10 +81,49 @@ in
     # "nixos-test" # tests still run under TCG, just slowly
   ];
   ## END nix.nix
-  ## BEGIN sing-box.nix
-  # Since VF2 is now under a sing-box gateway, don't autostart
-  systemd.services.sing-box.wantedBy = lib.mkForce [ ];
-  ## END sing-box.nix
+  ## BEGIN sing-box-gateway.nix
+  networking.firewall = {
+    # 53: resolved's stub for LAN clients (Desktop got this from BIND)
+    allowedTCPPorts = [
+      53
+      2080
+    ];
+    allowedUDPPorts = [ 53 ];
+  };
+  # For split DNS
+  services.resolved.settings.Resolve.DNSStubListenerExtra = [ config.vars.hostAddrs.${hostName}.wire.ipv4NoCidr ];
+  # lib.mkForce to prevent merge
+  # services.sing-box.settings = lib.mkForce {
+  #   _secret = "/var/lib/sing-box/debug-config.json";
+  #   quote = false;
+  # };
+  services.sing-box.settings = lib.mkForce (
+    import (mylib.relToRoot "modules/common/_sing-box-client") {
+      inherit
+        config
+        lib
+        mylib
+        const
+        mySecrets
+        pkgs
+        ;
+      isRouter = true;
+    }
+  );
+  # Ref: https://wiki.archlinux.org/title/Sysctl#Change_TCP_keepalive_parameters
+  boot.kernel.sysctl = {
+    # CAKE adds per-packet CPU overhead; throughput under routing/sing-box is CPU-bound
+    "net.core.default_qdisc" = "fq_codel";
+
+    # Default 7,500,000; raising to 16 MiB can help Nextcloud/Syncthing/WAN-ish transfers
+    "net.core.rmem_max" = 16 * 1024 * 1024;
+    "net.core.wmem_max" = 16 * 1024 * 1024;
+
+    "net.ipv4.tcp_keepalive_intvl" = 10; # Default: 75s Probe every 10 seconds
+    "net.ipv4.tcp_keepalive_probes" = 6; # Default: 9. Drop connection after 6 failed probes
+    "net.ipv4.tcp_keepalive_time" = 60; # Default: 7200s (2 hrs). Start probing after 60 seconds of idle
+  };
+  ## END sing-box-gateway.nix
   # BEGIN u-boot.nix
   boot = {
     loader = {
