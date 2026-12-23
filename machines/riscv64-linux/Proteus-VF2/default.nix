@@ -87,6 +87,7 @@ let
       # "${nixos_gui}/wayland.nix"
 
       "modules/services/nix-ssh-serve.nix"
+      "modules/services/traefik.nix"
     ];
   hmModules =
     let
