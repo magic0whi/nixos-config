@@ -210,13 +210,14 @@ all:
     deploy --targets \
     .#Proteus-NUC \
     .#Proteus-Desktop \
-    .#Proteus-NixOS-{0..6} \
+    .#Proteus-VF2_x86_64-linux \
+    .#Proteus-NixOS-{0..7} \
     -- --show-trace --verbose
 
 [group('homelab')]
 [linux]
 nodes:
-    deploy --skip-checks --targets .#Proteus-NixOS-{0..6} -- --show-trace --verbose
+    deploy --skip-checks --targets .#Proteus-NixOS-{0..7} -- --show-trace --verbose
 
 [group('homelab')]
 [linux]
