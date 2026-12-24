@@ -28,9 +28,9 @@ let
   #     deploy_nodes.Proteus-NUC = {...};
   #   };
   # }
-  machines = builtins.foldl' (
-    acc: machine_dir: acc // { ${baseNameOf machine_dir} = import machine_dir machine_args; }
-  ) { } (mylib.scanPath ./${system});
+  machines = lib.genAttrs' (mylib.scanPath ./${system}) (
+    machine_dir: lib.nameValuePair (baseNameOf machine_dir) (import machine_dir machine_args)
+  );
 
   flatten_attrs = attr: lib.concatMapAttrs (_: nixos_cfg: nixos_cfg.${attr} or { });
 in

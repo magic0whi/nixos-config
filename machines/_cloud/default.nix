@@ -47,7 +47,7 @@ let
           }
         );
     in
-    builtins.foldl' (acc: name: acc // { ${name} = gen_nixos_system name; }) { } names;
+    lib.genAttrs names (name: gen_nixos_system name);
 in
 {
   _DEBUG = { inherit names; };
