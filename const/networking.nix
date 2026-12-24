@@ -6,9 +6,7 @@
 }:
 let
   # Filter build variants (e.g. `Proteus-VF2_x86_64-linux`)
-  hostConfigs = lib.filterAttrs (name: host: host.config.networking.hostName == name) (
-    nixosConfigurations // darwinConfigurations
-  );
+  hostConfigs = lib.filterAttrs (name: _: !lib.hasInfix "_" name) (nixosConfigurations // darwinConfigurations);
   allHostAddrs = lib.mapAttrs (
     name: host:
     lib.mapAttrs (
