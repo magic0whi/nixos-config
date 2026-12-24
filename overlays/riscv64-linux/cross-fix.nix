@@ -84,6 +84,7 @@ in
           patch_ghc prev.haskell.compiler.ghc9125;
       };
   };
+
   # Chromium drives one `clang_base_path` for both host tools and target code
   # (`--target=riscv64-linux-gnu`), but nixpkgs points it at the native wrapper,
   # which injects x86_64 glibc headers (`gnu/stubs-32.h` not found). Dispatch
@@ -150,6 +151,7 @@ in
       (old: {
         depsBuildBuild = old.depsBuildBuild ++ [ prev.buildPackages.stdenv.cc ];
       });
+
   # `go generate` builds the pure-Go `mangen` helper with `CC=` unset
   git-lfs = fix_go_generate_link "CC= " prev.git-lfs;
   # `GOOS= GOARCH= go generate` builds traefik's generator for the build platform
@@ -167,11 +169,13 @@ in
       export KRB5_LIBS="$($PKG_CONFIG --libs krb5)"
     '';
   });
+
   # `AC_CHECK_FILE` refuses to run when cross compiling; the file never exists
   # in the sandbox, so answer the cache variable like a native build would
   adcli = prev.adcli.overrideAttrs (old: {
     configureFlags = old.configureFlags or [ ] ++ [ "ac_cv_file__usr_share_selinux_devel_Makefile=no" ];
   });
+
   # 1. Po4a is a build-time doc tool, but sits in `buildInputs`, which drags in
   #   target perl modules that can't cross-build (no dynamic loading in the
   #   cross perl). Use the build platform's instead.
@@ -183,6 +187,7 @@ in
     nativeBuildInputs = old.nativeBuildInputs ++ [ prev.buildPackages.perlPackages.Po4a ];
     buildInputs = lib.remove prev.perlPackages.Po4a old.buildInputs;
   });
+
   # `gobject-introspection`'s setup hook populates `GI_TYPELIB_PATH` with target
   # (riscv64) typelibs from `buildInputs`. During configure/build, build-platform
   # `argparse-manpage` and `shtab` import `powerprofilesctl` (`gi.repository.GLib`),
@@ -199,6 +204,7 @@ in
       fi
     '';
   });
+
   # `scx_utils`' build script pulls in a vendored `libbpf-sys` built for the build
   # platform, which links `-lelf -lz` (and `-lseccomp`); the package only has target libs.
   # The build-platform cc must be a dep too: cargo calls it by path, so otherwise
@@ -227,14 +233,17 @@ in
       '';
     });
   };
+
   # `yarn-berry.yarnBerryConfigHook` is accessed as a passthru attribute on `yarn-berry`,
   # so Nixpkgs splicing doesn't substitute it with `buildPackages.yarn-berry`: it pulls in
   # the target (riscv64) `yarn-berry-offline`, which segfaults under `qemu-riscv64`.
   prettier = prev.prettier.override { yarn-berry = prev.buildPackages.yarn-berry; };
+
   # yt-dlp's default JS runtime, deno, needs rusty-v8's own rustc, whose cross build
   # panics in bootstrap (`symlink_file ... File exists`). QuickJS is plain C and one of
   # the runtimes yt-dlp supports
   yt-dlp = prev.yt-dlp.override { jsRuntime = prev.quickjs-ng; };
+
   # `ncdu`'s build doesn't read a target from the Zig setup hook, so Zig
   # defaults to `native-native` (x86_64) and `translate-c` parses riscv64
   # glibc headers with the wrong ABI (`struct sigevent` incomplete). With
@@ -244,10 +253,12 @@ in
   ncdu = prev.ncdu.overrideAttrs (old: {
     zigBuildFlags = old.zigBuildFlags or [ ] ++ [ "-Dtarget=riscv64-linux-gnu.${prev.stdenv.cc.libc.version}" ];
   });
+
   # `ibus` and the `libOnly` variant used by sdl3 both fail on vapigen lookup;
   # the variant's package calls `ibus.override { libOnly = true; }`, which
   # keeps this `overrideAttrs`
   ibus = fix_ibus_vala prev.ibus;
+
   # Mercurial's Makefile runs `cargo rustc` itself (instead of `cargoBuildHook`), so:
   # Only `pkgs` needs this; let the mercurial in pkgsBuildBuild stay cached
   mercurial =
@@ -271,6 +282,7 @@ in
       })
     else
       prev.mercurial;
+
   # `nix-init`'s `preBuild` runs a helper (`cargo run -p license-store-cache`)
   # for the build platform with no `--target`, but the build environment's
   # pkg-config still points at target libraries, so zstd-sys links the
