@@ -19,7 +19,7 @@
         ]
       )
       {
-        Proteus-NUC.maxJobs = 2; # Default 1, remote builder's max-job
+        Proteus-NUC.maxJobs = 2; # Default 1
         Proteus-Desktop.maxJobs = 2;
         Proteus-NixOS-0 = { };
         Proteus-NixOS-1 = { };

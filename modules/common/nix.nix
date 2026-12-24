@@ -6,7 +6,13 @@
   ...
 }:
 {
-  environment.systemPackages = [ pkgs.git ]; # Required by flake
+  environment.systemPackages =
+    lib.singleton pkgs.git # Required by flake
+    # Toggle remote builders at runtime without a rebuild:
+    ++ lib.optionals (config.nix.buildMachines != [ ]) [
+      (pkgs.writeShellScriptBin "nix-remote-build-off" "sudo rm -f /etc/nix/machines")
+      (pkgs.writeShellScriptBin "nix-remote-build-on" "sudo ln -sfn /etc/static/nix/machines /etc/nix/machines")
+    ];
   nix = {
     # NOTE:
     # - Nix always prefer build remotely, the job is built locally only if no remote is free.
