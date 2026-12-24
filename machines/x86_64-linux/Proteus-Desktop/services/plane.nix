@@ -30,7 +30,6 @@ let
     plane-db = "${plane-db.serviceName}.service";
     plane-redis = "${plane-redis.serviceName}.service";
     plane-mq = "${plane-mq.serviceName}.service";
-    plane-minio = "${plane-minio.serviceName}.service";
     plane-proxy = "${plane-proxy.serviceName}.service";
   };
 
@@ -59,10 +58,13 @@ in
     in
     {
       secrets = {
-        # TIP: generate a random secret key using: openssl rand -hex 32
-        plane_aws_secret_access_key = {
+        plane_s3_access_key = {
           inherit sopsFile;
-          restartUnits = [ restart_units.plane-minio ] ++ backend_units;
+          restartUnits = backend_units;
+        };
+        plane_s3_secret_key = {
+          inherit sopsFile;
+          restartUnits = backend_units;
         };
         plane_gitea_client_secret = {
           inherit sopsFile;
@@ -87,8 +89,7 @@ in
       };
       templates =
         let
-          AWS_S3_BUCKET_NAME = "uploads";
-          AWS_ACCESS_KEY_ID = "access-key";
+          AWS_S3_BUCKET_NAME = "plane";
         in
         {
           "plane_app.env" = {
@@ -118,20 +119,16 @@ in
               GITEA_CLIENT_SECRET = config.sops.placeholder.plane_gitea_client_secret;
               ENABLE_GITEA_SYNC = 1;
 
-              # S3 Configuration
-              USE_MINIO = 1;
-              MINIO_ENDPOINT_SSL = 0;
+              # S3 on the host's Garage. Not `USE_MINIO`: that signs URLs for WEB_URL/<bucket> and relies on
+              # plane-proxy's hard-coded `plane-minio:9000` upstream, but Garage only listens on the host's
+              # loopback. Browsers and the backend both use Garage's Traefik endpoint instead, so the bucket
+              # needs a CORS rule for WEB_URL (presigned POST uploads)
               inherit AWS_S3_BUCKET_NAME;
-              inherit AWS_ACCESS_KEY_ID;
-              AWS_SECRET_ACCESS_KEY = config.sops.placeholder.plane_aws_secret_access_key;
-              AWS_S3_ENDPOINT_URL = "http://plane-minio:9000";
-            };
-          };
-          "plane-minio.env" = {
-            restartUnits = [ restart_units.plane-minio ];
-            content = mylib.toEnv {
-              MINIO_ROOT_USER = AWS_ACCESS_KEY_ID;
-              MINIO_ROOT_PASSWORD = config.sops.placeholder.plane_aws_secret_access_key;
+              AWS_ACCESS_KEY_ID = config.sops.placeholder.plane_s3_access_key;
+              AWS_SECRET_ACCESS_KEY = config.sops.placeholder.plane_s3_secret_key;
+              AWS_S3_ENDPOINT_URL = "https://${hostname}.s3.${const.domain}";
+              AWS_REGION = config.services.garage.settings.s3_api.s3_region;
+              AWS_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"; # botocore ignores REQUESTS_CA_BUNDLE
             };
           };
           "plane-proxy.env" = {
@@ -322,21 +319,6 @@ in
       image = "rabbitmq:3.13.6-management-alpine";
       environmentFiles = [ config.sops.templates."plane-mq.env".path ];
       volumes = [ "${path_prefix}/rabbitmq_data:/var/lib/rabbitmq" ];
-      extraOptions = [ "--network=plane" ];
-    };
-
-    # TODO use hosts garage
-    plane-minio = {
-      image = "minio/minio:latest";
-      hostname = "plane-minio";
-      cmd = [
-        "server"
-        "/export"
-        "--console-address"
-        ":9090"
-      ];
-      environmentFiles = [ config.sops.templates."plane-minio.env".path ];
-      volumes = [ "${path_prefix}/uploads:/export" ];
       extraOptions = [ "--network=plane" ];
     };
 
