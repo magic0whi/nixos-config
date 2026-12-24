@@ -33,7 +33,11 @@ let
       # Convert subnames to records
       # A "11.4.5.14" [ subname1  subname 2 ... ]
       # -> { subname1.A = [ "11.4.5.14" ];  subname2.A = [ "11.4.5.14" ]; ... }
-      concat_map_subs = type: target: builtins.foldl' (acc: sub: acc // { ${sub}.${type} = lib.singleton target; }) { };
+      concat_map_subs =
+        type: target: subs:
+        lib.genAttrs subs (_: {
+          ${type} = [ target ];
+        });
 
       # Traverse NIC's subdomains (may have types A, AAAA)
       # { A = [ subname1 ... ]; AAAA = [ subname1 ... ]; }
@@ -64,18 +68,12 @@ let
   mkIPv4ReverseRecords =
     depth: nicName:
     let
-      # { A = [ subname1 ...]; AAAA = [ subname2 ...]; } -> [ subname1 ... ]
-      extract_v4_compat_subs = lib.foldlAttrs (
-        acc: type: subs:
-        acc ++ lib.optionals (type != "AAAA") (gen_ptr_targets subs)
-      ) [ ];
-
       mk_host_octet = v4: builtins.head (dnsLib.mkIPv4ReverseRecord' depth v4);
     in
     lib.concatMapAttrs (
       _: host:
       lib.optionalAttrs (host ? ${nicName}) {
-        ${mk_host_octet host.${nicName}.ipv4NoCidr}.PTR = extract_v4_compat_subs host.${nicName}.subdomains;
+        ${mk_host_octet host.${nicName}.ipv4NoCidr}.PTR = gen_ptr_targets host.${nicName}.subdomains.A;
       }
     );
 
@@ -83,18 +81,12 @@ let
   mkIPv6ReverseRecords =
     depth: nicName:
     let
-      # { A = [ subname1 ...]; AAAA = [ subname2 ...]; } -> [ subname2 ... ]
-      extract_v6_compat_subs = lib.foldlAttrs (
-        acc: type: subs:
-        acc ++ lib.optionals (type != "A") (gen_ptr_targets subs)
-      ) [ ];
-
       mk_host_hex = v6: builtins.head (dnsLib.mkIPv6ReverseRecord' depth v6);
     in
     lib.concatMapAttrs (
       _: host:
       lib.optionalAttrs (host ? ${nicName}) {
-        ${mk_host_hex host.${nicName}.ipv6NoCidr}.PTR = extract_v6_compat_subs host.${nicName}.subdomains;
+        ${mk_host_hex host.${nicName}.ipv6NoCidr}.PTR = gen_ptr_targets host.${nicName}.subdomains.AAAA;
       }
     );
 in
