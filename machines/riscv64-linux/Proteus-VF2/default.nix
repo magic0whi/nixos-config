@@ -128,8 +128,12 @@ let
             modules = modules ++ lib.optional is_cross { nixpkgs = { inherit buildPlatform; }; };
             overlays =
               (with features; common.baseOverlays ++ nixos.seat.guiOverlays)
-              ++ [ (import (mylib.relToRoot "overlays/riscv64-linux/common-fix.nix") { inherit lib; }) ]
-              ++ lib.optional is_cross (import (mylib.relToRoot "overlays/riscv64-linux/cross-fix.nix") { inherit lib; });
+              ++ lib.singleton (
+                if is_cross then
+                  import (mylib.relToRoot "overlays/riscv64-linux/cross-fix.nix") { inherit lib; }
+                else
+                  import (mylib.relToRoot "overlays/riscv64-linux/native-fix.nix") { inherit lib; }
+              );
           }
         )
       )
