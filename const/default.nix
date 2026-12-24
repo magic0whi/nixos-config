@@ -7,7 +7,7 @@
   inputs,
   ...
 }:
-mylib.evalMerge { } [
+lib.mergeAttrsList [
   (import (inputs.nixos-secrets + "/const.nix"))
   rec {
     username = "proteus";
