@@ -226,7 +226,7 @@ proteus-desktop:
 
 [linux]
 proteus-vf2:
-    deploy --skip-checks --auto-rollback false --magic-rollback false .#Proteus-VF2_x86_64-linux -- --verbose --show-trace
+    deploy --skip-checks --auto-rollback false --magic-rollback false .#Proteus-VF2_x86_64-linux -- --max-jobs 4 --verbose --show-trace
 
 [macos]
 proteus-desktop:
