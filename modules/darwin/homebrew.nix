@@ -21,10 +21,7 @@ let
       };
       homebrew_auto_update_env.HOMEBREW_AUTO_UPDATE_SECS = "86400";
     in
-    lib.foldlAttrs (
-      acc: n: v:
-      "${acc}\nexport ${n}=${v}"
-    ) "" (homebrew_mirror_env // homebrew_auto_update_env);
+    lib.concatMapAttrsStringSep "\n" (n: v: "export ${n}=${v}") (homebrew_mirror_env // homebrew_auto_update_env);
 in
 {
   system.activationScripts.homebrew.text = lib.mkBefore ''
