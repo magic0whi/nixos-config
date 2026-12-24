@@ -190,8 +190,6 @@ lib.mkMerge (
           # everything else is forwarded to sing-box's TUN DNS address for FakeIP/routing. Unlike `hijack`,
           # `native` does not DNAT port 53, so LAN clients using the gateway's resolved stub are not intercepted.
           (lib.mkIf (isLinux && !isMobile) { dns_mode = "native"; })
-          # Bypass CN IPs in kernel nftables when 53-cn.nix (!isRouter) is enabled
-          (lib.mkIf (isLinux && !isMobile && !isRouter) { route_exclude_address_set = [ "geoip-cn" ]; })
           # FakeIP-only mode
           (lib.mkIf (isServer && isFakeIP) {
             route_address =
