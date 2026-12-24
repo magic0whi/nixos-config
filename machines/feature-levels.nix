@@ -142,7 +142,6 @@
           [
             sops-nix.homeModules.sops
             noctalia.homeModules.default
-            nixvim.homeModules.nixvim
           ]
           ++ map mylib.relToRoot [
             "${headless}/ai"
@@ -152,7 +151,6 @@
             "${headless}/git.nix"
             "${headless}/gpg.nix"
             "${headless}/nix.nix"
-            "${headless}/nvim"
             "${headless}/packages.nix"
             "${headless}/ssh.nix"
             "${headless}/syncthing.nix"

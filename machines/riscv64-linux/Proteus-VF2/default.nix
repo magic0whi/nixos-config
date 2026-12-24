@@ -82,7 +82,6 @@ let
       "${common_headless}/git.nix"
       "${common_headless}/gpg.nix"
       # "${common_headless}/nix.nix" No
-      # "${common_headless}/nvim" No
       "${common_headless}/packages.nix"
       "${common_headless}/ssh.nix"
       # "${common_headless}/syncthing.nix" # No

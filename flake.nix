@@ -110,11 +110,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Pinned as of 2026-11-29
-    nixvim = {
-      url = "github:nix-community/nixvim/b67578f451bd779e79ec42f8153a403421a4b266";
-      # inputs.nixpkgs.follows = "nixpkgs"; # nixvim recommend against using follows
-    };
-    # Pinned as of 2026-11-29
     helix = {
       url = "github:helix-editor/helix/1a3fdfda6dfdda4567af6093a6249bb2bb422fc6";
       inputs.nixpkgs.follows = "nixpkgs";
