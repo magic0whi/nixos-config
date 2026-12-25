@@ -5,7 +5,7 @@
   ...
 }:
 {
-  boot.blacklistedKernelModules = [ "nova_core" ];
+  # WARN: Despite the `xserver` in its name, it is the switch for the whole NVIDIA module
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     dynamicBoost.enable = true;
@@ -76,5 +76,4 @@
     KERNEL=="card*", KERNELS=="${const.iGpuPciIds}", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/${const.iGpuSymName}"
     KERNEL=="card*", KERNELS=="${const.dGpuPciIds}", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/${const.dGpuSymName}"
   '';
-
 }
