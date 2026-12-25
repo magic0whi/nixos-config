@@ -15,7 +15,12 @@ let
   out = "Bybit";
   rules = [
     {
-      domain = [ "s3.ap-southeast-1.amazonaws.com" ]; # Bybit app path-style S3 bucket
+      domain = [
+        "s3.ap-southeast-1.amazonaws.com" # Bybit app path-style S3 bucket
+        # Bybit virtual-hosted S3 buckets (asset files / web; e.g. Bybit EU)
+        "prod-asset-file-core-service-541347-ap-southeast-1-yxj0sc.s3.ap-southeast-1.amazonaws.com"
+        "prod-usa-fht-web-0145-wu.s3.ap-southeast-1.amazonaws.com"
+      ];
       domain_suffix = [
         "byapp.io"
         "bybitx.global"
