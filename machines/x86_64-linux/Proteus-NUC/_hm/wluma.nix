@@ -65,14 +65,15 @@
           {
             backlight = lib.singleton {
               inherit gamma;
-              name = "eDP-1";
+              name = const.monitors.internal.model; # Matched by `path`; name is the learned-data filename
               # No udev rule needed as brightness goes through logind's D-Bus SetBrightness
               path = "/sys/class/backlight/intel_backlight";
               capturer = "none";
             };
             ddcutil = lib.singleton {
               inherit gamma;
-              name = "C340SCA"; # wluma does substring match
+              # Substring-matched against the wl_output description ("<make> - <model> - <connector>")
+              name = const.monitors.external.model;
               vulkan_device = "/dev/dri/${if osConfig.hardware.nvidia.sync then const.dGpuSymName else const.iGpuSymName}";
             };
           };

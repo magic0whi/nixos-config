@@ -26,6 +26,31 @@ let
         dGpuSymName = "nvidia";
         # `lspci -Dnnd 10de::03xx | cut -f1 -d' '`
         dGpuPciIds = "0000:01:00.0";
+        # make/model/serial from `niri msg -j outputs`, stable across connector renames
+        monitors = {
+          internal = {
+            enable = false;
+            make = "BOE";
+            model = "0x0974";
+            serial = "Unknown";
+            scale = 1.25;
+            width = 2560;
+            height = 1440;
+            refresh = "165.003"; # String, so it is emitted verbatim
+            vrr = true;
+          };
+          external = {
+            enable = true;
+            make = "Invalid Vendor Codename - RTK";
+            model = "RTK UHD HDR";
+            serial = "demoset-1";
+            scale = 1.5;
+            width = 3840;
+            height = 2160;
+            refresh = "59.982";
+            vrr = false;
+          };
+        };
       };
       overlays = with features; common.baseOverlays ++ nixos.seat.guiOverlays;
       modules =
