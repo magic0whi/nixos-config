@@ -55,7 +55,6 @@ lib.mergeAttrsList [
     };
 
     workspaces = [
-      "0other"
       "1terminal"
       "2browser"
       "3chat"
@@ -65,6 +64,7 @@ lib.mergeAttrsList [
       "7design"
       "8vm"
       "9"
+      "10other"
     ];
 
     sb = {

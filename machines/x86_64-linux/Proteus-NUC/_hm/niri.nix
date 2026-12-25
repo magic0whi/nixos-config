@@ -10,9 +10,9 @@
     let
       inherit (const.monitors) internal external;
       # niri matches "<make> <model> <serial>" as a whole (case-insensitive)
-      name = mon: "${mon.make} ${mon.model} ${mon.serial}";
+      mk_mon_name = mon: "${mon.make} ${mon.model} ${mon.serial}";
       mk_output = mon: x: ''
-        output "${name mon}" {
+        output "${mk_mon_name mon}" {
           ${lib.optionalString (!mon.enable) "off"}
           scale ${builtins.toJSON mon.scale}
           mode "${toString mon.width}x${toString mon.height}@${mon.refresh}"
@@ -31,13 +31,15 @@
       ''}"
       // TIP: run `niri msg outputs` to find outputs
     ''
-    # Positions are in logical pixels: the external sits right of the internal, whose logical width is width / scale
+    # The external monitor sits right of the internal
     + mk_output internal 0
     + mk_output external (if internal.enable then builtins.floor (internal.width / internal.scale) else 0)
-    # Assign all workspaces (except 0) to external monitor
     + lib.concatLines (
-      lib.imap0 (
-        i: ws: ''workspace "${ws}" { open-on-output "${name (if i == 0 && internal.enable then internal else external)}"; }''
+      map (
+        ws:
+        ''workspace "${ws}" { open-on-output "${
+          mk_mon_name (if ws == lib.last const.workspaces && internal.enable then internal else external)
+        }"; }''
       ) const.workspaces
     )
     + ''

@@ -1,7 +1,7 @@
 # TIP: `niri msg pick-window`
 { const, lib, ... }:
 let
-  wsAt = builtins.elemAt const.workspaces;
+  wsAt = n: builtins.elemAt const.workspaces (n - 1);
   super_rules = [
     # LaTeX viewer
     {
@@ -96,7 +96,7 @@ let
     }
     # File management applications - open in workspace 6
     {
-      action = ''open-on-workspace "6file"'';
+      action = ''open-on-workspace "${wsAt 6}"'';
       matches = [
         ''match app-id="com.github.johnfactotum.Foliate"''
         ''match app-id="thunar"''
@@ -115,9 +115,9 @@ let
         ''match app-id=".virt-manager-wrapped"''
       ];
     }
-    # Other applications - open in workspace 0
+    # Other applications - open in workspace 10
     {
-      action = ''open-on-workspace "0other"'';
+      action = ''open-on-workspace "${wsAt 10}"'';
       matches = [
         ''match app-id="Clash-verge"''
         ''
@@ -129,7 +129,7 @@ let
     # Zoom - other windows (requires floating)
     {
       action = ''
-        open-on-workspace "0other"
+        open-on-workspace "10other"
         open-floating true
       '';
       matches = lib.singleton ''

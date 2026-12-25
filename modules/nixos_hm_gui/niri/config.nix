@@ -19,14 +19,7 @@
       spawn-at-startup "${
         pkgs.writeShellScript "reorder-workspaces.sh" (
           lib.concatLines (
-            builtins.genList (
-              i:
-              let
-                idx = toString i;
-                ws_name = builtins.elemAt const.workspaces i;
-              in
-              ''niri msg action move-workspace-to-index ${idx} --reference "${ws_name}"''
-            ) 10
+            lib.imap1 (i: ws: ''niri msg action move-workspace-to-index ${toString i} --reference "${ws}"'') const.workspaces
           )
         )
       }"

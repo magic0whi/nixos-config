@@ -123,10 +123,10 @@ in
         Mod+Shift+End  { move-column-to-last; }
     ''
     + lib.concatLines (
-      lib.imap0 (
+      lib.imap1 (
         i: ws:
         let
-          idx = toString i;
+          idx = toString (lib.mod i 10); # The 10th workspace goes on the 0 key
         in
         ''
           Mod+${idx} { focus-workspace "${ws}"; }
