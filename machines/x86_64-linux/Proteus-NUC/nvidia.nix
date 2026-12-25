@@ -1,5 +1,4 @@
 {
-  config,
   const,
   lib,
   pkgs,
@@ -7,25 +6,10 @@
 }:
 {
   boot.blacklistedKernelModules = [ "nova_core" ];
-  boot.extraModprobeConfig = ''
-    # Work around external USB-C DP Alt Mode monitor (C340SCA) wedging after DPMS D3
-    # (0=upstream, 1=skip D3 on shutdown, 2=skip D3 on DPMS, 3=keep DP link alive)
-    options nvidia-modeset dp_sink_no_d3=2
-  '';
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     dynamicBoost.enable = true;
     open = true;
-    package =
-      let
-        base = config.boot.kernelPackages.nvidiaPackages.stable;
-      in
-      base
-      // {
-        open = base.open.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./_nvidia-open-dp-sink-no-d3.patch ];
-        });
-      };
     sync = true;
     compute =
       let
