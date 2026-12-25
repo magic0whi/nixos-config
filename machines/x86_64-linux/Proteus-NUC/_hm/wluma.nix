@@ -72,8 +72,7 @@
             };
             ddcutil = lib.singleton {
               inherit gamma;
-              name = "DP-3";
-              identifier = "C340SCA"; # ddcutil detect --terse -> "Monitor: IPS:C340SCA:"
+              name = "C340SCA"; # wluma does substring match
               vulkan_device = "/dev/dri/${if osConfig.hardware.nvidia.sync then const.dGpuSymName else const.iGpuSymName}";
             };
           };
