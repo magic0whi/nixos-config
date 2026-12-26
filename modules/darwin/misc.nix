@@ -8,11 +8,8 @@
 }:
 {
   ## BEGIN networking.nix
-  networking = {
-    knownNetworkServices = [ "Wi-Fi" ]; # List of networkservices that should be configured.
-    # sing-box requires a non-local address to hijack DNS
-    dns = [ "223.5.5.5" ];
-  };
+  # List of networkservices that should be configured.
+  networking.knownNetworkServices = [ "Wi-Fi" ];
   ## END networking.nix
   ## BEGIN ssh.nix
   # Disable password authentication for SSH

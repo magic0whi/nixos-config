@@ -1,10 +1,8 @@
 # NOTE: Many CN services use HTTPDNS, they shadows the real domain in sing-box dashboard
 {
-  config,
   lib,
   mylib,
   ruleSetCfg,
-  isDarwin,
   isRouter,
   realIpPri,
   noSniffPri,
@@ -53,24 +51,10 @@ in
       # to real IPs (see `dns.rules` above)
       # NOTE: `bypass` needs pre-match, so it must stay BEFORE the sniff rule
       (lib.mkOrder noSniffPri (
-        mylib.mkSbRules' false
-          {
-            action = "bypass";
-            outbound = out; # fallback if without `auto_redirect`
-          }
-          (
-            lib.singleton {
-              type = "logical";
-              mode = "and";
-              rules =
-                lib.singleton { rule_set = [ "geoip-cn" ]; }
-                # Exclude DNS IP so sing-box can still hijack DNS requests on macOS
-                ++ lib.optional isDarwin {
-                  invert = true;
-                  ip_cidr = builtins.head config.networking.dns;
-                };
-            }
-          )
+        mylib.mkSbRules' false {
+          action = "bypass";
+          outbound = out; # fallback if without `auto_redirect`
+        } [ { rule_set = [ "geoip-cn" ]; } ]
       ))
       # Gateways already end with `final = "Direct"`
       (lib.mkIf (!isRouter) (lib.mkOrder sniffPri (mylib.mkSbRules false out rules)))
