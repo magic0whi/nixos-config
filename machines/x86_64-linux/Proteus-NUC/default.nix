@@ -44,7 +44,7 @@ let
             make = "Invalid Vendor Codename - RTK";
             model = "RTK UHD HDR";
             serial = "demoset-1";
-            scale = 1.5;
+            scale = 2;
             width = 3840;
             height = 2160;
             refresh = "59.982";
