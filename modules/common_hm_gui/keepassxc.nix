@@ -1,4 +1,9 @@
-{ pkgs, xdgRel, ... }:
+{
+  lib,
+  pkgs,
+  xdgRel,
+  ...
+}:
 {
   home.persistence."/persistent".directories = [
     "${xdgRel.configHome}/keepassxc"
@@ -10,35 +15,41 @@
     # If you have Developer Subscription: https://github.com/tjni/nix-darwin-codesign
     # NOTE: This makes `keepassxc.ini` a read-only symlink into the Nix store, so changes made in the settings dialog
     # are not saved. Edit them here instead.
-    settings = {
-      Browser = {
-        Enabled = true;
-        # https://github.com/nix-community/home-manager/blob/5f5abf5eb8de62d954232f3797b5bf4505656b91/modules/programs/keepassxc.nix#L26-L32
-        UpdateBinaryPath = false;
-      };
-      GUI = {
-        ApplicationTheme = "auto";
-        CheckForUpdates = false;
-        ColorPasswords = true;
-        CompactMode = false;
-        MinimizeOnClose = true;
-        ShowTrayIcon = true;
-        TrayIconAppearance = "monochrome-light";
-      };
-      PasswordGenerator = {
-        AdditionalChars = "_";
-        AdvancedMode = false;
-        Length = 15;
-        LowerCase = true;
-        SpecialChars = true;
-        UpperCase = true;
-      };
-      Security = {
-        IconDownloadFallback = true;
-        LockDatabaseIdleSeconds = 1800;
-        PasswordsHidden = false;
-      };
-    };
+    settings = lib.mkMerge [
+      (lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin) {
+        # Marks the "Check for updates on startup?" prompt as answered.
+        General.UpdateCheckMessageShown = true;
+        GUI.CheckForUpdates = true;
+      })
+      {
+        Browser = {
+          Enabled = true;
+          # https://github.com/nix-community/home-manager/blob/5f5abf5eb8de62d954232f3797b5bf4505656b91/modules/programs/keepassxc.nix#L26-L32
+          UpdateBinaryPath = false;
+        };
+        GUI = {
+          ApplicationTheme = "auto";
+          ColorPasswords = true;
+          CompactMode = false;
+          MinimizeOnClose = true;
+          ShowTrayIcon = true;
+          TrayIconAppearance = "monochrome-light";
+        };
+        PasswordGenerator = {
+          AdditionalChars = "_";
+          AdvancedMode = false;
+          Length = 15;
+          LowerCase = true;
+          SpecialChars = true;
+          UpperCase = true;
+        };
+        Security = {
+          IconDownloadFallback = true;
+          LockDatabaseIdleSeconds = 1800;
+          PasswordsHidden = false;
+        };
+      }
+    ];
     package =
       if pkgs.stdenv.hostPlatform.isDarwin then
         pkgs.stdenv.mkDerivation rec {
