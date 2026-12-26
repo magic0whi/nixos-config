@@ -1,5 +1,3 @@
-# Browser extensions, keyed by their AMO slug.
-# Browser-only extensions omit the other browser's attribute.
 # TIP: to retrieve an extension's ID:
 # - Firefox:
 #   - about:support#addons
