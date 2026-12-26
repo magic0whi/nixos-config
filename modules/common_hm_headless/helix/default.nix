@@ -43,6 +43,7 @@
           "jsdoc"
           "json"
           "just"
+          "kdl"
           "latex"
           "markdown"
           "markdown_inline"
