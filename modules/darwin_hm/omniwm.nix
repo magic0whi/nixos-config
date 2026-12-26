@@ -80,9 +80,9 @@ in
 
       workspaceBar.enabled = false;
       workspaces = omniwmLib.workspaces (
-        lib.imap0 (i: displayName: {
-          inherit displayName;
-          monitorAssignment.type = if i < 5 then "main" else "secondary";
+        lib.imap0 (i: ws_name: {
+          displayName = ws_name;
+          monitorAssignment.type = if i < 4 || ws_name == lib.last const.workspaces then "main" else "secondary";
         }) const.workspaces
       );
 
@@ -126,7 +126,7 @@ in
           # 8vm - the macOS counterparts of qemu and virt-manager
           (appRule "com.utmapp.UTM" { assignToWorkspace = to_ws "8vm"; })
 
-          # 0other
+          # 10other
         ];
 
       hotkeys = omniwmLib.hotkeys (
@@ -200,11 +200,19 @@ in
           "focus.up" = "Unassigned";
         }
         // lib.listToAttrs (
-          builtins.concatMap (i: [
-            (lib.nameValuePair "switchWorkspace.${i}" "${mod}+${i}")
-            (lib.nameValuePair "moveToWorkspace.${i}" "${mod}+Shift+${i}")
-            (lib.nameValuePair "moveColumnToWorkspace.${i}" "${ctrl}+${mod}+${i}")
-          ]) (map toString (lib.range 0 9))
+          # Actions are 0-based workspace indices; the keys are 1 ... 9, 0 like on niri
+          builtins.concatMap (
+            i:
+            let
+              idx = toString i;
+              key = toString (lib.mod (i + 1) 10);
+            in
+            [
+              (lib.nameValuePair "switchWorkspace.${idx}" "${mod}+${key}")
+              (lib.nameValuePair "moveToWorkspace.${idx}" "${mod}+Shift+${key}")
+              (lib.nameValuePair "moveColumnToWorkspace.${idx}" "${ctrl}+${mod}+${key}")
+            ]
+          ) (lib.range 0 9)
         )
         # Disable due to conflict with moveColumnToWorkspace, default "Control+Option+${i}"
         // lib.listToAttrs (map (i: lib.nameValuePair "focusColumn.${i}" "Unassigned") (map toString (lib.range 0 8)))
