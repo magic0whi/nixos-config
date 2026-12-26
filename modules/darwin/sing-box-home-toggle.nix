@@ -1,13 +1,10 @@
 {
   config,
+  const,
   lib,
   ...
 }:
 let
-  home_lan_prefixes = [
-    "192.168.10."
-    "192.168.15."
-  ];
   label = config.launchd.daemons.sing-box.serviceConfig.Label;
   plist = "/Library/LaunchDaemons/${label}.plist";
   # Unlike the Apple clients, the CLI never sets the system DNS on macOS, and a
@@ -20,14 +17,15 @@ lib.mkIf config.services.sing-box.enable {
     script = ''
       set -euo pipefail
 
+      # macOS shows redacted SSID unless `sudo ipconfig setverbose 1`.
+      trap '/usr/sbin/ipconfig setverbose 0' EXIT
+      /usr/sbin/ipconfig setverbose 1
+      ssid=$(/usr/sbin/ipconfig getsummary en0 | /usr/bin/sed -n 's/^ *SSID : //p')
+
       AT_HOME=0
-      for iface in $(/sbin/ifconfig -l); do
-        router_ip=$(/usr/sbin/ipconfig getoption "$iface" router 2>/dev/null) || continue
-        case "$router_ip" in
-          # e.g. 192.168.10.*|192.168.15.*) AT_HOME=1 ;;
-          ${lib.concatMapStringsSep "|" (p: "${p}*") home_lan_prefixes}) AT_HOME=1 ;;
-        esac
-      done
+      case "$ssid" in
+        ${lib.concatMapStringsSep "|" lib.escapeShellArg const.homeSsids}) AT_HOME=1 ;;
+      esac
 
       # Only write on mismatch, since changing DNS rewrites resolv.conf, which triggers this script again.
       # `empty` clears the static DNS, falling back to the DHCP-provided one
