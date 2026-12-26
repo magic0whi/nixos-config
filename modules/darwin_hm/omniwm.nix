@@ -78,6 +78,11 @@ in
           };
         };
 
+      statusBar = {
+        showIcon = false; # Show OmniWM icon
+        showWorkspaceName = true; # Show Workspace
+        useWorkspaceId = true; # Use Workspace Number
+      };
       workspaceBar.enabled = false;
       workspaces = omniwmLib.workspaces (
         lib.imap0 (i: ws_name: {
