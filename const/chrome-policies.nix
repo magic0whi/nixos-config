@@ -22,7 +22,10 @@ lib: extensions: {
     "ie={inputEncoding}"
   ];
 
-  ExtensionInstallForcelist = extensions;
+  ExtensionSettings = lib.genAttrs extensions (_: {
+    installation_mode = "normal_installed";
+    update_url = "https://clients2.google.com/service/update2/crx";
+  });
 
   DefaultBrowserSettingEnabled = false; # Don't check default browser
   PasswordManagerEnabled = false; # Don't offer save logins
