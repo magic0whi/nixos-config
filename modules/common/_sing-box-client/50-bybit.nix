@@ -16,7 +16,7 @@ let
   rules = [
     {
       domain = [
-        "s3.ap-southeast-1.amazonaws.com" # Bybit app path-style S3 bucket
+        "s3.ap-southeast-1.amazonaws.com" # Bybit app path-style S3 bucket. NOTE: other service may use this as well
         # Bybit virtual-hosted S3 buckets (asset files / web; e.g. Bybit EU)
         "prod-asset-file-core-service-541347-ap-southeast-1-yxj0sc.s3.ap-southeast-1.amazonaws.com"
         "prod-usa-fht-web-0145-wu.s3.ap-southeast-1.amazonaws.com"
@@ -27,7 +27,17 @@ let
         "ng-dex.com"
       ];
     }
-    { rule_set = "geosite-bybit"; }
+    {
+      type = "logical";
+      mode = "and";
+      rules = [
+        { rule_set = "geosite-bybit"; }
+        {
+          invert = true;
+          domain_suffix = [ "bybit.eu" ];
+        }
+      ];
+    }
   ];
   reject_rules = [
     # Bybit bare-IP bootstrap (hardcoded AWS EC2 IPs in libapp.so, CN=*.byapp.io, no SNI)
