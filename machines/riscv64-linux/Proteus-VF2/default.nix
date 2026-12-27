@@ -138,7 +138,6 @@ let
       )
       {
         ${name} = null;
-        "${name}_aarch64-darwin" = "aarch64-darwin";
         "${name}_x86_64-linux" = "x86_64-linux";
       };
 in
