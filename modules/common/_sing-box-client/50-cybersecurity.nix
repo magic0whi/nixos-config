@@ -15,7 +15,7 @@
 let
 
   out = "Cybersecurity";
-  cn_override_rules = [ (import ./_geetest.nix) ]; # Need realIpPri
+  cn_override_rules = [ (import ./_cybersecurity.nix) ]; # Need realIpPri
   rules = [
     {
       # Google STUN: WebRTC ICE probe (overrides geosite-google so STUN IP matches Cybersecurity)
@@ -72,6 +72,8 @@ let
         # Medallia: customer feedback surveys & experience analytics
         "medallia.com" # Medallia: customer feedback surveys & experience analytics
         "kampyle.com" # Medallia Digital (Kampyle): in-app feedback SDK (e.g. Nationwide)
+
+        "microblink.com" # Microblink (BlinkID): ID document / KYC verification SDK (e.g. Bybit)
 
         "omtrdc.net" # Adobe Target / Experience Cloud (e.g. Skrill/Paysafe)
 
