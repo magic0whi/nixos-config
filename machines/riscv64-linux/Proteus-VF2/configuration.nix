@@ -141,5 +141,21 @@ in
   };
   # Write an explicit `FDT` line to extlinux.conf instead of relying on the vendor U-Boot's `fdtfile`
   hardware.deviceTree.name = "starfive/jh7110-starfive-visionfive-2-v1.3b.dtb";
+  # Add a test extlinux entry
+  # The GMACs have TX checksum offload and TSO (`dma_cap`), but the DT's `snps,force_thresh_dma_mode` makes stmmac drop
+  # TX COE, and with it TSO. Only helps traffic VF2 itself sends (sing-box proxied flows); kernel-forwarded packets are
+  # unaffected. EXPERIMENTAL: StarFive's reason for forcing threshold mode is unknown, watch for TX timeouts.
+  # Device-tree overlays can't delete properties, so patch the built DTB instead
+  specialisation.gmac-store-and-forward.configuration =
+    { config, pkgs, ... }:
+    {
+      hardware.deviceTree.dtbSource = pkgs.runCommand "dtbs-gmac-store-and-forward" { nativeBuildInputs = [ pkgs.dtc ]; } ''
+        cp -r ${config.hardware.deviceTree.kernelPackage}/dtbs $out
+        chmod -R u+w $out
+        for node in /soc/ethernet@16030000 /soc/ethernet@16040000; do
+          fdtput -d $out/${config.hardware.deviceTree.name} $node snps,force_thresh_dma_mode
+        done
+      '';
+    };
   # END u-boot.nix
 }
