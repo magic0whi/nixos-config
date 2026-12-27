@@ -99,6 +99,7 @@ let
       rule_set = [
         "geosite-adjust"
         "geosite-ads-and-telemetry"
+        "geosite-bybit@telemetry"
         "geosite-segment"
         "geosite-sentry"
       ];
@@ -137,6 +138,10 @@ in
       {
         tag = "geosite-ads-and-telemetry";
         url = "${ruleSetCfg.urlPrefix}/geo/geosite/category-ads-and-telemetry.srs";
+      }
+      {
+        tag = "geosite-bybit@telemetry";
+        url = "${ruleSetCfg.urlPrefix}/geo/geosite/bybit@telemetry.srs";
       }
       {
         tag = "geosite-segment";
