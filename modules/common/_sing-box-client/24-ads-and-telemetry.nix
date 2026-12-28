@@ -75,6 +75,7 @@ let
         "backtrace.io" # Backtrace: crash / error ingest
         "bannerflow.net" # Bannerflow: ad/banner campaign tracking
         "bf.dynatrace.com" # Dynatrace: RUM / mobile telemetry beacons
+        "bidr.io" # Beeswax (FreeWheel): ad conversion tracking pixel
         "birdie.so" # Birdie support widget
         "branch.io" # Branch: mobile attribution analytics (*.app.link unaffected; e.g. Freetrade)
         "convertexperiments.com" # Convert.com: A/B testing & experimentation analytics (e.g. Wealthify)
