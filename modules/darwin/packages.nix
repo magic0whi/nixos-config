@@ -5,5 +5,6 @@
     mas # Mac App Store command line interface
 
     betterdisplay # Unlock display settings
+    rsync
   ];
 }
