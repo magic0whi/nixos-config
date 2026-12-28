@@ -51,7 +51,7 @@
         }
       ];
       redactAllow = [ "洛天依" ];
-      redactModelScore.astrlink-guard = 0.85;
+      redactModelScore.astrlink-guard = 0.95;
       redactWords = [
         "magpie"
         "cliproxyapi"
