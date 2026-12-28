@@ -176,15 +176,7 @@ in
         mkSbRules = mylib.mkSbRules false;
       in
       lib.mkMerge [
-        (lib.mkOrder sniffPri (
-          # TODO: TEST: Pin to IPv4 so fraud SDKs see the same egress IP as IPv4-only merchant APIs (e.g. Oracle signup-api vs
-          # dual-stack hCaptcha / Akamai front ends); a v4/v6 mix triggers "network change" errors
-          mylib.mkSbRules' false {
-            action = "resolve";
-            strategy = "ipv4_only";
-          } rules
-          ++ mkSbRules out (cn_override_rules ++ rules)
-        ))
+        (lib.mkOrder sniffPri (mkSbRules out (cn_override_rules ++ rules)))
         (lib.mkOrder noSniffPri (mkSbRules out [ { rule_set = [ "geoip-cloudflare" ]; } ]))
       ];
     rule_set =
