@@ -24,6 +24,7 @@ let
       ];
       domain_suffix = [
         "commandcode.ai"
+        "kiro.dev"
         "quillbot.com"
         "udify.app" # Dify Cloud: hosted LLM apps
       ];
