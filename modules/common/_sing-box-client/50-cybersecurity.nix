@@ -19,6 +19,7 @@ let
   rules = [
     {
       # Google STUN: WebRTC ICE probe (overrides geosite-google so STUN IP matches Cybersecurity)
+      domain = [ "us-std-00001.s3.dualstack.us-east-1.amazonaws.com" ]; # Persona KYC S3 bucket
       domain_regex = [ ''^stun[0-9]*\.l\.google\.com$'' ];
       domain_suffix = [
         # Student Verification
@@ -54,8 +55,10 @@ let
         "forter.com" # Forter: fraud prevention & behavioral biometrics (e.g. Binance)
 
         # FingerprintJS: device fingerprinting API (TURN probes blocked in
-        # ads-and-telemetry; e.g. Coinbase, TrueLayer, N26)
+        # ads-and-telemetry; e.g. Coinbase, TrueLayer, N26, Persona)
+        "fpcdn.io"
         "fpjs.io"
+        "fptls.com"
         "openfpcdn.io" # FingerprintJS Pro CDN / monitoring (e.g. N26)
 
         # Intercom EU CDNs missing from geosite-intercom (e.g. Wealthify)
@@ -123,6 +126,8 @@ let
         # BioCatch: behavioral biometrics & bank fraud detection (blocking
         # breaks bank logins; e.g. TSB, Nationwide)
         "we-stats.com"
+
+        "withpersona.com" # Persona: KYC / identity verification SDK & API (e.g. Anthropic Portal)
 
         "zimperium.com" # Zimperium: mobile threat defense / app anti-tamper SDK
       ];
