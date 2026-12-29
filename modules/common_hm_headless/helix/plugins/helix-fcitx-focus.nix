@@ -13,6 +13,9 @@
       pname = "helix-fcitx-focus";
       version = "0.1.0";
       src = inputs.helix-fcitx-focus;
+      # Toggle fcitx5-rime's ASCII mode (org.fcitx.Fcitx.Rime1) instead of fcitx's Activate/Deactivate,
+      # which are no-ops when Rime is the only input method in the group
+      patches = [ ./helix-fcitx-focus-rime.patch ];
       cargoLock = {
         lockFile = inputs.helix-fcitx-focus + "/Cargo.lock";
         # `steel-core` is a git dependency

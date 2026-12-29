@@ -1,0 +1,99 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index d0ed806..0219faa 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -6,15 +6,18 @@ use steel::{
+ };
+ use zbus::blocking::{Connection, Proxy};
+ 
++// Drive fcitx5-rime's ASCII mode instead of fcitx's generic Activate/Deactivate.
++// With a Rime-only input method group, Rime is the group's first item, so fcitx
++// always reports the "inactive" state and Deactivate is a no-op; the Chinese /
++// English switch lives in Rime's `ascii_mode`.
+ const FCITX_DESTINATION: &str = "org.fcitx.Fcitx5";
+-const FCITX_PATH: &str = "/controller";
+-const FCITX_INTERFACE: &str = "org.fcitx.Fcitx.Controller1";
+-const ACTIVE_STATE: i32 = 2;
++const RIME_PATH: &str = "/rime";
++const RIME_INTERFACE: &str = "org.fcitx.Fcitx.Rime1";
+ 
+ #[derive(Default)]
+ struct SavedState {
++    // true when Rime was composing (not in ASCII mode)
+     active: bool,
+-    input_method: Option<String>,
+ }
+ 
+ static INSERT_STATE: OnceLock<Mutex<SavedState>> = OnceLock::new();
+@@ -45,21 +48,21 @@ fn fcitx_save_external() {
+ }
+ 
+ fn save_state(state_store: &'static OnceLock<Mutex<SavedState>>) {
+-    let _ = with_fcitx_proxy(|proxy| {
+-        let state = call_state(proxy).unwrap_or_default();
+-        let input_method = call_current_input_method(proxy).ok();
++    let _ = with_rime_proxy(|proxy| {
++        // If the query fails (e.g. Rime isn't the current input method), record
++        // "inactive" so a later restore doesn't flip anything.
++        let active = call_is_ascii_mode(proxy).map(|ascii| !ascii).unwrap_or(false);
+         let saved_state = state_store.get_or_init(|| Mutex::new(SavedState::default()));
+ 
+         if let Ok(mut saved_state) = saved_state.lock() {
+-            saved_state.active = state == ACTIVE_STATE;
+-            saved_state.input_method = input_method.filter(|name| !name.is_empty());
++            saved_state.active = active;
+         }
+     });
+ }
+ 
+ fn fcitx_close() {
+-    let _ = with_fcitx_proxy(|proxy| {
+-        let _ = proxy.call_method("Deactivate", &());
++    let _ = with_rime_proxy(|proxy| {
++        let _ = proxy.call_method("SetAsciiMode", &(true));
+     });
+ }
+ 
+@@ -86,22 +89,18 @@ fn restore_state(state_store: &'static OnceLock<Mutex<SavedState>>) {
+         return;
+     }
+ 
+-    let _ = with_fcitx_proxy(|proxy| {
+-        if let Some(input_method) = saved_state.input_method.as_deref() {
+-            let _ = proxy.call_method("SetCurrentIM", &(input_method));
+-        }
+-
+-        let _ = proxy.call_method("Activate", &());
++    let _ = with_rime_proxy(|proxy| {
++        let _ = proxy.call_method("SetAsciiMode", &(false));
+     });
+ }
+ 
+-fn with_fcitx_proxy(action: impl FnOnce(&Proxy<'_>)) -> Option<()> {
++fn with_rime_proxy(action: impl FnOnce(&Proxy<'_>)) -> Option<()> {
+     if should_skip() {
+         return None;
+     }
+ 
+     let connection = Connection::session().ok()?;
+-    let proxy = Proxy::new(&connection, FCITX_DESTINATION, FCITX_PATH, FCITX_INTERFACE).ok()?;
++    let proxy = Proxy::new(&connection, FCITX_DESTINATION, RIME_PATH, RIME_INTERFACE).ok()?;
+     action(&proxy);
+     Some(())
+ }
+@@ -124,13 +123,6 @@ fn should_skip() -> bool {
+     ssh && !zellij
+ }
+ 
+-fn call_state(proxy: &Proxy<'_>) -> zbus::Result<i32> {
+-    proxy.call_method("State", &())?.body().deserialize()
+-}
+-
+-fn call_current_input_method(proxy: &Proxy<'_>) -> zbus::Result<String> {
+-    proxy
+-        .call_method("CurrentInputMethod", &())?
+-        .body()
+-        .deserialize()
++fn call_is_ascii_mode(proxy: &Proxy<'_>) -> zbus::Result<bool> {
++    proxy.call_method("IsAsciiMode", &())?.body().deserialize()
+ }

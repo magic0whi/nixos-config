@@ -113,7 +113,7 @@
       url = "git+https://codeberg.org/maxschipper/helix-plugins-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Not packaged by `helix-plugins`
+    # Not packaged by `helix-plugins`, its HM modules declares `options.programs.helix.plugins`, which clashes helix-plugins
     helix-fcitx-focus = {
       # Newer commits need `editor-input-context`, which only exists in mtul0729/helix `steelix-chinese` fork
       url = "github:mtul0729/helix-fcitx-focus/0fb5ecad923799d2ec4091cc1735202bce41b705";
