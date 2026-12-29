@@ -106,6 +106,8 @@ let
 
         "securetheorem.com" # DataTheorem Mobile Protect: mobile threat defense / anti-tamper SDK (e.g. SumUp)
 
+        "shortbread.aws.dev" # AWS Shortbread: cookie consent SDK (e.g. Kiro)
+
         "siftscience.com" # Sift: device fingerprinting & fraud scoring (cdn.siftscience.com)
 
         # Split (Harness FME): feature flags (may gate app features, don't block)
@@ -120,7 +122,8 @@ let
         "prodregistryv2.org" # event log (rotating domain)
         "beyondwickedmapping.org" # fallback (rotating domain)
 
-        # Visa Token Service: card token lifecycle notifications to wallets / issuer apps
+        # Visa: 3-D Secure (VCAS) and card token lifecycle notifications
+        "vcas.visa.com"
         "vntsnotificationservice.visa.com"
 
         # BioCatch: behavioral biometrics & bank fraud detection (blocking
