@@ -306,28 +306,6 @@
         "type": "github"
       }
     },
-    "helix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1798494232,
-        "narHash": "sha256-OIXaAvCt7Wh/om8Bj2iIKXOHh9V9ySPbm4gjTXqRAGU=",
-        "owner": "mattwparas",
-        "repo": "helix",
-        "rev": "d6aa24d1e65198bf5e2671a4ffdc5d20f9f1be17",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mattwparas",
-        "ref": "steel-event-system",
-        "repo": "helix",
-        "type": "github"
-      }
-    },
     "helix-fcitx-focus": {
       "flake": false,
       "locked": {
@@ -463,7 +441,7 @@
           "nixpkgs"
         ],
         "pre-commit": "pre-commit",
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay"
       },
       "locked": {
         "lastModified": 1794657966,
@@ -915,7 +893,6 @@
           "meta-flake",
           "flake-parts"
         ],
-        "helix": "helix",
         "helix-fcitx-focus": "helix-fcitx-focus",
         "helix-plugins": "helix-plugins",
         "home-manager": "home-manager",
@@ -949,27 +926,6 @@
       }
     },
     "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "helix",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1775358767,
-        "narHash": "sha256-f2eC+WIfhjevCPQILuV08i/kmKZzYZpUvkom/33VxCA=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "20fd44bc663daa53a2575e01293e24e681d62244",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "lanzaboote",

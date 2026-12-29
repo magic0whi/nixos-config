@@ -59,52 +59,6 @@
         ];
       };
     };
-    # https://github.com/helix-editor/helix/issues/16431
-    package = pkgs.helix.override {
-      # Only fetch/build the grammars I actually use.
-      # Ref: https://git.proteus.eu.org/proteus/nixpkgs/src/commit/3f31cacb09fb6d0677f74694c60c8e0eaa3f5863/pkgs/by-name/he/helix/grammars.json
-      includeGrammarIf =
-        grammar:
-        builtins.elem grammar.name [
-          "bash"
-          "beancount"
-          "bibtex"
-          "c"
-          "cmake"
-          # The list of tags that get special colors lives in Helix's `runtime/queries/comment/highlights.scm`
-          # https://github.com/helix-editor/helix/blob/master/runtime/queries/comment/highlights.scm.
-          # Other highlights in the same file:
-          # - `@user` mentions are colored.
-          # - `#123` issue references are colored.
-          # - URIs are colored as links.
-          "comment"
-          "cpp"
-          "css"
-          "csv"
-          "diff"
-          "git-rebase"
-          "gitcommit"
-          "hcl" # Terraform
-          "html"
-          "javascript"
-          "jsdoc"
-          "json"
-          "just"
-          "kdl"
-          "latex"
-          "markdown"
-          "markdown_inline"
-          "nix"
-          "python"
-          "regex"
-          "rust"
-          "toml"
-          "tsx"
-          "typescript"
-          "typst"
-          "xml"
-          "yaml"
-        ];
-    };
+    package = pkgs.steelix;
   };
 }

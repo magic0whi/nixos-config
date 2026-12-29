@@ -109,11 +109,6 @@
       url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Steel (Scheme) plugin-enabled fork
-    helix = {
-      url = "github:mattwparas/helix/steel-event-system";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     helix-plugins = {
       url = "git+https://codeberg.org/maxschipper/helix-plugins-nix";
       inputs.nixpkgs.follows = "nixpkgs";
