@@ -275,7 +275,7 @@
     },
     "flake-utils_2": {
       "inputs": {
-        "systems": "systems_3"
+        "systems": "systems_4"
       },
       "locked": {
         "lastModified": 1731533236,
@@ -314,18 +314,56 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795173314,
-        "narHash": "sha256-tiNf7Wy1KbrIUSDaXjOcxnpIN4zg9eQyXMC6gIEV0n4=",
-        "owner": "helix-editor",
+        "lastModified": 1798494232,
+        "narHash": "sha256-OIXaAvCt7Wh/om8Bj2iIKXOHh9V9ySPbm4gjTXqRAGU=",
+        "owner": "mattwparas",
         "repo": "helix",
-        "rev": "1a3fdfda6dfdda4567af6093a6249bb2bb422fc6",
+        "rev": "d6aa24d1e65198bf5e2671a4ffdc5d20f9f1be17",
         "type": "github"
       },
       "original": {
-        "owner": "helix-editor",
+        "owner": "mattwparas",
+        "ref": "steel-event-system",
         "repo": "helix",
-        "rev": "1a3fdfda6dfdda4567af6093a6249bb2bb422fc6",
         "type": "github"
+      }
+    },
+    "helix-fcitx-focus": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796737085,
+        "narHash": "sha256-Vc5r9e1536UTNEd4UxnU2d1vyeqh/TiTexw4fZ6imOo=",
+        "owner": "mtul0729",
+        "repo": "helix-fcitx-focus",
+        "rev": "0fb5ecad923799d2ec4091cc1735202bce41b705",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mtul0729",
+        "repo": "helix-fcitx-focus",
+        "rev": "0fb5ecad923799d2ec4091cc1735202bce41b705",
+        "type": "github"
+      }
+    },
+    "helix-plugins": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1795705166,
+        "narHash": "sha256-yFSfc2bQeXTeB4kKiUxuWdkMvZr2hhVEuIGM1NQZoPw=",
+        "ref": "refs/heads/main",
+        "rev": "31001111b14134330a2315378a024daaa95c66f7",
+        "revCount": 272,
+        "type": "git",
+        "url": "https://codeberg.org/maxschipper/helix-plugins-nix"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/maxschipper/helix-plugins-nix"
       }
     },
     "hercules-ci-effects": {
@@ -491,7 +529,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "systems": "systems_2"
+        "systems": "systems_3"
       },
       "locked": {
         "lastModified": 1797237067,
@@ -878,6 +916,8 @@
           "flake-parts"
         ],
         "helix": "helix",
+        "helix-fcitx-focus": "helix-fcitx-focus",
+        "helix-plugins": "helix-plugins",
         "home-manager": "home-manager",
         "i915-sriov-dkms": "i915-sriov-dkms",
         "impermanence": "impermanence",
@@ -1002,6 +1042,21 @@
       }
     },
     "systems_3": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_4": {
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",

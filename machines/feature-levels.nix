@@ -18,6 +18,7 @@
       ];
       baseOverlays = with inputs; [
         helix.overlays.default
+        helix-plugins.overlays.default
         llm-agents.overlays.shared-nixpkgs
         magpie.overlays.default
         deploy-rs.overlays.default

@@ -109,10 +109,20 @@
       url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
+    # Steel (Scheme) plugin-enabled fork
     helix = {
-      url = "github:helix-editor/helix/1a3fdfda6dfdda4567af6093a6249bb2bb422fc6";
+      url = "github:mattwparas/helix/steel-event-system";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    helix-plugins = {
+      url = "git+https://codeberg.org/maxschipper/helix-plugins-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Not packaged by `helix-plugins`
+    helix-fcitx-focus = {
+      # Newer commits need `editor-input-context`, which only exists in mtul0729/helix `steelix-chinese` fork
+      url = "github:mtul0729/helix-fcitx-focus/0fb5ecad923799d2ec4091cc1735202bce41b705";
+      flake = false;
     };
     # Pinned as of 2026-11-25
     # Let settings merged with the packaged version's own default settings.toml,
