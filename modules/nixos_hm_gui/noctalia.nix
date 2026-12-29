@@ -2,6 +2,7 @@
 {
   config,
   const,
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -12,6 +13,8 @@ let
   show_vram = osConfig.hardware.nvidia.sync or false;
 in
 {
+  imports = [ inputs.noctalia.homeModules.default ];
+
   # Qt for noctalia-shell (replaces former systemd user service Environment=)
   home.sessionVariables = {
     # _JAVA_AWT_WM_NONREPARENTING = 1;

@@ -15,6 +15,8 @@ let
   alt = "Option";
 in
 {
+  imports = [ inputs.omniwm-nix.homeManagerModules.default ];
+
   programs.omniwm = {
     enable = true;
     launchd.enable = true;

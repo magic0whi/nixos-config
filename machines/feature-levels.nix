@@ -75,7 +75,6 @@
 
       seat = {
         tui = [
-          inputs.lanzaboote.nixosModules.default
           inputs.niks3.nixosModules.niks3-auto-upload
         ]
         ++ map mylib.relToRoot [
@@ -91,17 +90,15 @@
           "${gui}/kmscon.nix"
         ];
 
-        gui =
-          (with inputs; [ noctalia-greeter.nixosModules.default ])
-          ++ map mylib.relToRoot [
-            "${gui}/bluetooth.nix"
-            "${gui}/chromium.nix"
-            "${gui}/peripherals.nix"
-            "${gui}/pipewire.nix"
-            "${gui}/security.nix"
-            "${gui}/steam.nix"
-            "${gui}/wayland.nix"
-          ];
+        gui = map mylib.relToRoot [
+          "${gui}/bluetooth.nix"
+          "${gui}/chromium.nix"
+          "${gui}/peripherals.nix"
+          "${gui}/pipewire.nix"
+          "${gui}/security.nix"
+          "${gui}/steam.nix"
+          "${gui}/wayland.nix"
+        ];
 
         guiOverlays = [
           inputs.noctalia-greeter.overlays.default
@@ -139,10 +136,7 @@
 
         seat =
           with inputs;
-          [
-            sops-nix.homeModules.sops
-            noctalia.homeModules.default
-          ]
+          [ sops-nix.homeModules.sops ]
           ++ map mylib.relToRoot [
             "${headless}/ai"
             "${headless}/cloud-providers.nix"
@@ -190,6 +184,6 @@
         "${gui}/xdg.nix"
       ];
 
-    darwin = [ inputs.omniwm-nix.homeManagerModules.default ] ++ map mylib.relToRoot [ "modules/darwin_hm" ];
+    darwin = map mylib.relToRoot [ "modules/darwin_hm" ];
   };
 }

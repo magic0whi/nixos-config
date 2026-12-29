@@ -2,11 +2,14 @@
   config,
   lib,
   const,
+  inputs,
   mylib,
   pkgs,
   ...
 }:
 {
+  imports = [ inputs.noctalia-greeter.nixosModules.default ];
+
   ## BEGIN Session Manager
   services.displayManager.noctalia-greeter = {
     enable = true;

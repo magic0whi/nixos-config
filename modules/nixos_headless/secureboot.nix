@@ -1,11 +1,14 @@
 {
   mySecrets,
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }:
 {
+  imports = [ inputs.lanzaboote.nixosModules.default ];
+
   # This makes sbctl requires `--disable-landlock` to work
   sops.secrets = {
     "secureboot_PK.key" = {

@@ -39,7 +39,6 @@ let
             environment.persistence."/persistent".enable = false;
             home-manager.sharedModules = [ { home.persistence."/persistent".enable = false; } ];
           }
-          inputs.noctalia-greeter.nixosModules.default
         ]
         ++ map mylib.relToRoot [
           "${headless}/fhs.nix"
