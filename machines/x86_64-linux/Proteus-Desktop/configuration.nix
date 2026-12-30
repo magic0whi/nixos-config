@@ -11,6 +11,7 @@ let
   hostname = config.networking.hostName;
 in
 {
+  services.scx-loader.config.default_mode = "Server";
   ## BEGIN hardware.nix
   boot.kernelParams = [
     # Limit ZFS ARC to 8 GiB
