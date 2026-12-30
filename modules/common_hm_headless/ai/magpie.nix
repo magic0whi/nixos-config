@@ -67,6 +67,7 @@
       "@magpie-community/opencode-agy-tui-auth@latest"
       "@magpie-community/opencode-cloudflare-workers-ai-auth@latest"
       "@magpie-community/opencode-commandcode-auth@latest"
+      "@magpie-community/opencode-kiro-auth@latest"
       "magpie-amd-cloud@latest"
     ];
   };
