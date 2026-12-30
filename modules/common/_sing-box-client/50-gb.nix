@@ -103,6 +103,9 @@ let
         "thisisbud.com" # Bud: Open Banking data aggregation
 
         "loqbox.com"
+
+        # Giffgaff / O2 UK VoWiFi (ePDG)
+        "mnc010.mcc234.pub.3gppnetwork.org"
       ];
     }
     { rule_set = [ "geosite-squareup" ]; }

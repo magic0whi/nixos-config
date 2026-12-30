@@ -22,10 +22,13 @@ let
       "static.klaviyo.com"
     ];
     domain_suffix = [
-      "t-mobile.com"
-      "connectbyt-mobile.com"
-      "redpocket.com"
+      "bbb.org"
 
+      "connectbyt-mobile.com"
+      "mnc260.mcc310.pub.3gppnetwork.org" # T-Mobile US VoWiFi (ePDG)
+      "t-mobile.com"
+
+      "redpocket.com"
       # RedPocket support chat
       "helpgenius.ai"
       "livechat-files.com"

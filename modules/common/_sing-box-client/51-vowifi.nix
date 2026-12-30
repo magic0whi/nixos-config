@@ -1,11 +1,13 @@
 {
   dnsServerCfg,
+  isFakeIP,
   lib,
   mylib,
   selectorCfg,
   realIpPri,
+  fakeIpPri,
   noSniffPri,
-  sniffPri,
+  mkFakeIpRules,
   ...
 }:
 let
@@ -21,17 +23,21 @@ let
   };
 in
 {
-  dns = {
-    # NOTE: The 8.8.8.8 cannot access if use Direct outbound
-    servers = lib.singleton (
-      dnsServerCfg.default
-      // {
-        tag = out;
-        detour = out;
-      }
-    );
-    rules = lib.mkOrder realIpPri (mylib.mkSbRules true out rules);
-  };
+  dns =
+    if isFakeIP then
+      { rules = lib.mkOrder realIpPri (mkFakeIpRules rules); }
+    else
+      {
+        # NOTE: The 8.8.8.8 cannot access if use Direct outbound
+        servers = lib.singleton (
+          dnsServerCfg.default
+          // {
+            tag = out;
+            detour = out;
+          }
+        );
+        rules = lib.mkOrder fakeIpPri (mylib.mkSbRules true out rules);
+      };
   outbounds = lib.singleton (
     selectorCfg
     // {
@@ -43,9 +49,10 @@ in
     let
       mkSbRules = mylib.mkSbRules false;
     in
-    lib.mkMerge [
-      (lib.mkOrder noSniffPri (
-        mkSbRules out [
+    lib.mkOrder noSniffPri (
+      mkSbRules out (
+        rules
+        ++ [
           {
             network = "udp";
             port = [
@@ -58,7 +65,6 @@ in
             port = 143;
           }
         ]
-      ))
-      (lib.mkOrder sniffPri (mkSbRules out rules))
-    ];
+      )
+    );
 }
