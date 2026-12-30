@@ -14,6 +14,7 @@ let
 
   out = "VoWiFi";
   rules = lib.singleton {
+    domain = [ "gspe1-ssl.ls.apple.com" ];
     domain_suffix = [
       "3gppnetwork.org"
       "jibecloud.net"

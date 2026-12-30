@@ -20,7 +20,6 @@ let
         "openrouter.ai"
 
         "api-siri-prod.apple.com"
-        "gspe1-ssl.ls.apple.com"
         "guzzoni.smoot.apple.com"
         "tether.edge.apple"
       ];
