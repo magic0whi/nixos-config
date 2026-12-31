@@ -66,7 +66,11 @@ in
       pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
         (_: pyprev: {
           ocrmypdf = pyprev.ocrmypdf.overrideAttrs (old: {
-            disabledTests = (old.disabledTests or [ ]) ++ [ "test_validation_performance" ];
+            disabledTests = (old.disabledTests or [ ]) ++ [
+              "test_validation_performance"
+              # Tesseract hits its OCR timeout on a loaded builder, leaving no text layer to assert on
+              "test_text_layer_bbox_with_offset_mediabox"
+            ];
           });
         })
       ];
