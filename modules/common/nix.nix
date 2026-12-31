@@ -14,6 +14,7 @@
       (pkgs.writeShellScriptBin "nix-remote-build-on" "sudo ln -sfn /etc/static/nix/machines /etc/nix/machines")
     ];
   nix = {
+    package = pkgs.lix;
     # NOTE:
     # - Nix always prefer build remotely, the job is built locally only if no remote is free.
     #   Ref: https://github.com/NixOS/nix/issues/2589
@@ -26,8 +27,6 @@
 
     # set local's max-job to 0 to force remote building (disable local building)
     # settings.max-jobs = 0;
-
-    # package = pkgs.nixVersions.latest; # Use latest nix, default is pkgs.nix
     gc = lib.mkMerge [
       {
         automatic = true;
