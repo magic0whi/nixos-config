@@ -9,23 +9,15 @@
 }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
-  anki_pkg =
-    if isDarwin then
-      # pkgs.anki fails on aarch64-darwin because its `anki-mac-helper`
-      # dependency does not build. Fix pending in
-      # https://github.com/NixOS/nixpkgs/pull/584031
-      pkgs.anki-bin
-    else
-      # The nixpkgs build links Qt 6.12, which implements the Wayland
-      # text-input-v3 protocol. niri (26.04+) supports it, so fcitx5 is used
-      # natively and forcing QT_IM_MODULE=fcitx is no longer needed.
-      pkgs.anki;
 in
 {
   home.persistence."/persistent".directories = [ "${xdgRel.dataHome}/Anki2" ];
   sops.secrets.anki_sync_key.sopsFile = mySecrets.services."anki.sops.yaml";
   # Installed directly until `programs.anki.enable` is switched on below.
-  home.packages = lib.optionals (!config.programs.anki.enable) [ anki_pkg ];
+  # The nixpkgs build links Qt 6.12, which implements the Wayland text-input-v3
+  # protocol. niri (26.04+) supports it, so fcitx5 is used natively and forcing
+  # QT_IM_MODULE=fcitx is no longer needed.
+  home.packages = lib.optionals (!config.programs.anki.enable) [ pkgs.anki ];
 
   programs.anki = {
     # Enabling this makes Home Manager:

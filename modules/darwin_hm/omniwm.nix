@@ -3,7 +3,6 @@
   const,
   inputs,
   lib,
-  options,
   pkgs,
   ...
 }:
@@ -20,16 +19,8 @@ in
   programs.omniwm = {
     enable = true;
     launchd.enable = true;
-    # omniwm.nix still pins 0.8.0; 0.9.0 brings per-app shortcut `passThrough`.
-    package = options.programs.omniwm.package.default.overrideAttrs (
-      final: _: {
-        version = "0.9.0";
-        src = pkgs.fetchurl {
-          url = "https://github.com/OmniNull/OmniWM/releases/download/v${final.version}/OmniWM-v${final.version}.zip";
-          hash = "sha256-yASw8mAXBvRs58Ue3xcy1Kjh4R0INDnNnsOZqyqCkVc=";
-        };
-      }
-    );
+    # omniwm.nix still pins 0.8.0; nixpkgs' build is newer and has per-app shortcut `passThrough` (0.9.0+)
+    package = pkgs.omniwm;
 
     # Entries under these paths would be kept during the activation config file
     # generating.
