@@ -33,7 +33,6 @@ in
       ## Creative
       # kicad # Consumes a lot of storage, as of 7/24/2025, it's broken on macOS
       # kicad-small # 3D printing, eletrical engineering (without 3D models)
-      geogebra6 # Dynamic mathematics software with graphics, algebra and spreadsheets
       code-cursor # An AI code editor
       musescore # Music notation
       # reaper # Audio production
