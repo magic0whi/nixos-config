@@ -17,4 +17,15 @@ _final: prev: {
       vendorHash = "sha256-m75QKJWYsIJxxUIShwAnDXHu2NDW2SURQUBQjvR0GJo=";
     }
   );
+
+  # Clang 23's -Weverything enables -Wlifetime-safety-*-suggestions, which fails GSL tests under -Werror
+  microsoft-gsl =
+    if prev.stdenv.cc != null && prev.stdenv.cc.isClang then
+      prev.microsoft-gsl.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace tests/CMakeLists.txt --replace-fail "-Werror" ""
+        '';
+      })
+    else
+      prev.microsoft-gsl;
 }
