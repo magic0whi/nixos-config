@@ -16,14 +16,15 @@
         "${common}/secrets.nix"
         "${common}/shell.nix"
       ];
-      baseOverlays = with inputs; [
-        helix-plugins.overlays.default
-        llm-agents.overlays.shared-nixpkgs
-        magpie.overlays.default
-        deploy-rs.overlays.default
-        nur-packages.overlays.default
-        (import (mylib.relToRoot "overlays/base/packages.nix"))
-      ];
+      baseOverlays =
+        (with inputs; [
+          helix-plugins.overlays.default
+          llm-agents.overlays.shared-nixpkgs
+          magpie.overlays.default
+          deploy-rs.overlays.default
+          nur-packages.overlays.default
+        ])
+        ++ import (mylib.relToRoot "overlays/base") mylib;
 
       seat = map mylib.relToRoot [
         "${common}/fonts.nix"
