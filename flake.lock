@@ -376,11 +376,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797246792,
-        "narHash": "sha256-dHVpe4MyMmlzjU/vauz5NczQ1qsZgd/oX+MbaORWr0U=",
+        "lastModified": 1798637958,
+        "narHash": "sha256-pAnIkR2TzIK2okSMLfKbBVLwTf9gX3SYP3N0ZsbeMWw=",
         "ref": "refs/heads/master",
-        "rev": "27f99a44e308c2fe07becb7662ce84d604d99af0",
-        "revCount": 7647,
+        "rev": "85e5cec248ece436d592c6a4273a32a6b677b43e",
+        "revCount": 7734,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/home-manager"
       },
@@ -487,6 +487,7 @@
       "locked": {
         "lastModified": 1791014283,
         "narHash": "sha256-7KBL8PF28zweSpAAb62Dxo1oznqGUiXLu4807aAFw4s=",
+        "ref": "refs/heads/main",
         "rev": "9311ca94aac0ff3378ab4eea887284d11de94158",
         "revCount": 189,
         "type": "git",
@@ -567,11 +568,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797918586,
-        "narHash": "sha256-WFD3c67rIDyluqj8pUxucz04vbgArxeP+FOuv/m0GG0=",
+        "lastModified": 1798640638,
+        "narHash": "sha256-tOx1Sp3fiQu7g+dLUBRK1sl+xSJ3Pl/KRbDLBJYO2rk=",
         "ref": "refs/heads/main",
-        "rev": "32c04cf445019558614c85a54aa9f2e467729de9",
-        "revCount": 9,
+        "rev": "8a96bf430530fa778a9d79c08aadb302126ac5b2",
+        "revCount": 10,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/meta-flake"
       },
@@ -635,11 +636,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797250357,
-        "narHash": "sha256-aEdSh6CS+yRhpNTgH9ZxGdiOaV8Hcn7JmOW9Bs5d5jw=",
+        "lastModified": 1798642796,
+        "narHash": "sha256-PRckmfxU+bFifywhzXs31AvQ9q4v9Umb0Zwn8KVaoiE=",
         "ref": "main",
-        "rev": "d4a50e4a8135eaeaa78a3d0f4c5ec0ca5384fb9e",
-        "revCount": 2447,
+        "rev": "d2f49eb4c2c38be3e6736ce68ca94d75ab17fd06",
+        "revCount": 2554,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nix-darwin/"
       },
@@ -711,11 +712,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796000825,
-        "narHash": "sha256-GVsSl20IQyhRCpKSHskEOXCJfPA4akSmvKexUAgBwVM=",
+        "lastModified": 1798638180,
+        "narHash": "sha256-LZLYz1wrE8Ao/QuFArUPBkmuAS35azFG4ZWWVIfAlK8=",
         "ref": "nixos-unstable",
-        "rev": "36b637e1fb04b308b8720a4e7d2622ceec112298",
-        "revCount": 1129588,
+        "rev": "788bc8c1f03e5b3fd543aa8302af5a8063076f3b",
+        "revCount": 1153846,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nixpkgs/"
       },
@@ -723,22 +724,6 @@
         "ref": "nixos-unstable",
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nixpkgs/"
-      }
-    },
-    "nixpkgs-mainline": {
-      "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
       }
     },
     "nixpkgs_2": {
@@ -917,7 +902,6 @@
           "meta-flake",
           "nixpkgs"
         ],
-        "nixpkgs-mainline": "nixpkgs-mainline",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "nur-packages": "nur-packages",

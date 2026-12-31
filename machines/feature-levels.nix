@@ -22,7 +22,7 @@
         magpie.overlays.default
         deploy-rs.overlays.default
         nur-packages.overlays.default
-        (import (mylib.relToRoot "overlays/base/packages.nix") nixpkgs-mainline)
+        (import (mylib.relToRoot "overlays/base/packages.nix"))
       ];
 
       seat = map mylib.relToRoot [
