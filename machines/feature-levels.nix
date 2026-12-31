@@ -59,7 +59,6 @@
         (with inputs; [
           disko.nixosModules.disko
           impermanence.nixosModules.default
-          lix-module.nixosModules.default
           sops-nix.nixosModules.sops
         ])
         ++ map mylib.relToRoot [
@@ -110,7 +109,6 @@
   darwin =
     with inputs;
     [
-      lix-module.darwinModules.default
       sops-nix.darwinModules.sops
       niks3.darwinModules.niks3-auto-upload
     ]

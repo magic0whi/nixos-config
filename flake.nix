@@ -9,7 +9,6 @@
     flake-parts.follows = "meta-flake/flake-parts";
     # Take sing-box from a newer nixpkgs
     # nixpkgs-mainline.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Pinned as of 2026-11-29, branch: master
     home-manager = {
       url = "git+https://git.proteus.eu.org/proteus/home-manager";
       # The `follows` keyword in inputs is used for inheritance.
@@ -18,59 +17,50 @@
       # different versions of nixpkgs dependencies.
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
+    # Pinned as of 2026-12-31
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/69c7f74b872aae4f360bdd0050106e0fddfed7aa";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
     impermanence = {
-      url = "github:nix-community/impermanence/fa627f4c8b8e92f58f58a73d99ee4e1304e64eb2";
+      url = "github:nix-community/impermanence";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
       };
     };
-    # Pinned as of 2026-11-29
     nixpak = {
-      url = "github:nixpak/nixpak/de35dcd3478c078d6a679031f002b18c7d2d532f";
+      url = "github:nixpak/nixpak";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     sops-nix = {
-      url = "github:Mic92/sops-nix/d5abe5e53200ad48254e8e6bd95e6cef94e66577";
+      url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
     deploy-rs = {
-      url = "github:serokell/deploy-rs/1cec0527bd09074bbee6d4461900ce5d58267217";
+      url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-12
     nix-darwin = {
       url = "git+https://git.proteus.eu.org/proteus/nix-darwin/?ref=main";
       # url = "path:/Users/proteus/Proteus/Projects-Ref/nosync/nix-darwin";
       # url = "path:/home/proteus/Works-References/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     catppuccin = {
-      url = "github:catppuccin/nix/52d3e4d6acd366265fdb19e64c660b40c5ba4ee4";
+      url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     disko = {
-      url = "github:nix-community/disko/44761d4f745b95e037458a0e57133c5700c8e320";
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     nixos-hardware = {
-      url = "github:NixOS/nixos-hardware/ea392e95934155edf72f1caece1d6ba4d05cbcbb";
+      url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     i915-sriov-dkms = {
-      url = "github:strongtz/i915-sriov-dkms/28cdefc17ddce610fe608d8ba224016ed6315d27";
+      url = "github:strongtz/i915-sriov-dkms";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # `release` only advances once Hydra has built and cached the kernels. Don't override its nixpkgs: the CachyOS
@@ -79,24 +69,19 @@
       url = "github:xddxdd/nix-cachyos-kernel/release";
       inputs.flake-parts.follows = "flake-parts";
     };
-    # Pinned as of 2026-11-29
+    # Pinned as of 2026-12-31
     niks3 = {
-      url = "github:Mic92/niks3/v1.19.0";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "meta-flake/treefmt-nix";
-      };
-    };
-    # Pinned as of 2026-11-12
-    lix-module.follows = "meta-flake/lix-module";
-    # Pinned as of 2026-11-29
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/v5.6.0";
+      url = "github:Mic92/niks3/v1.20.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
+    # Pinned as of 2026-12-31
+    noctalia = {
+      url = "github:noctalia-dev/noctalia/v5.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Pinned as of 2026-12-31
     noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter/v1.7.1";
+      url = "github:noctalia-dev/noctalia-greeter/v1.7.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dns-nix = {
@@ -104,9 +89,8 @@
       # url = "path:/home/proteus/Proteus/Projects-Ref/nosync/dns.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned as of 2026-11-29
     NixVirt = {
-      url = "github:AshleyYakeley/NixVirt/b9489f0e4b1cef1d5fe5dcc48f705c1cdfc9e7a8";
+      url = "github:AshleyYakeley/NixVirt";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     helix-plugins = {
@@ -119,11 +103,10 @@
       url = "github:mtul0729/helix-fcitx-focus/0fb5ecad923799d2ec4091cc1735202bce41b705";
       flake = false;
     };
-    # Pinned as of 2026-11-25
     # Let settings merged with the packaged version's own default settings.toml,
     # so only the custom settings are need to specify
     omniwm-nix = {
-      url = "github:mst-mkt/omniwm.nix/80e609061cc09d6df1724dacafe606f0070c4ee2";
+      url = "github:mst-mkt/omniwm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agent-skills = {
@@ -131,7 +114,7 @@
       flake = false;
     };
     marimo-skills = {
-      url = "github:marimo-team/marimo-pair";
+      url = "github:marimo-team/marimo-pair/v0.1.0";
       flake = false;
     };
     nixos-secrets = {
