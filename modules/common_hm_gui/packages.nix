@@ -54,7 +54,11 @@ in
 
         # Vector graphics
         (inkscape-with-extensions.override {
-          inkscapeExtensions = with inkscape-extensions; [ textext ];
+          inkscapeExtensions = with inkscape-extensions; [
+            # TODO: Drop once https://github.com/NixOS/nixpkgs/pull/608737 reaches the pinned nixpkgs. TexText installs
+            # no dist-info, so pythonMetadataCheckPhase fails
+            (textext.overrideAttrs { dontCheckPythonMetadata = true; })
+          ];
         })
 
         super-productivity
