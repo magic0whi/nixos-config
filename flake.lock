@@ -655,19 +655,6 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
-      "locked": {
-        "lastModified": 1794644783,
-        "narHash": "sha256-Qiji3lsueSxl/ngykvc6AEQJnqXRhOMDtUp66DPCxfw=",
-        "rev": "5d2b81a7a3be3e2f832879028e4d60abbf58e9a0",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1120695.5d2b81a7a3be/nixexprs.tar.zst?lastModified=1794644783&rev=5d2b81a7a3be3e2f832879028e4d60abbf58e9a0"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
-      }
-    },
     "noctalia": {
       "inputs": {
         "nixpkgs": [
@@ -719,15 +706,14 @@
         ],
         "meta-flake": [
           "meta-flake"
-        ],
-        "nixpkgs": "nixpkgs_3"
+        ]
       },
       "locked": {
-        "lastModified": 1797923688,
-        "narHash": "sha256-VjVzNkZsq/Arc/8cxSCPtvv27EsN6jgJhzFU7bJ1UiM=",
+        "lastModified": 1798779820,
+        "narHash": "sha256-cAm2ZX94jz5RzsNPvfPtnwndddxbti2pu5/NKgZhulw=",
         "ref": "refs/heads/main",
-        "rev": "d6a33f59b894638959a3bf50a2e15f3f7a4eecfa",
-        "revCount": 13,
+        "rev": "c6e9987cf0adabe168ea2d07e4cd9678a40306c7",
+        "revCount": 14,
         "type": "git",
         "url": "https://git.proteus.eu.org/proteus/nur-packages"
       },
