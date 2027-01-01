@@ -1,17 +1,11 @@
-# GUI Shell
 {
   config,
   const,
   inputs,
-  lib,
-  osConfig,
   pkgs,
   xdgRel,
   ...
 }:
-let
-  show_vram = osConfig.hardware.nvidia.sync or false;
-in
 {
   imports = [ inputs.noctalia.homeModules.default ];
 
@@ -150,19 +144,11 @@ in
         start = [
           "launcher"
           "clock"
-          "cpu"
-          "ram"
-        ]
-        ++ lib.optional show_vram "vram"
-        ++ [
-          "disk"
-          "net_rx"
-          "net_tx"
-          "media"
           "active_window"
         ];
         center = [ "taskbar" ];
         end = [
+          "media"
           "notifications"
           "battery"
           "volume"
@@ -173,34 +159,6 @@ in
       };
 
       widget = {
-        cpu = {
-          type = "sysmon";
-          stat = "cpu_usage";
-        };
-        ram = {
-          type = "sysmon";
-          stat = "ram_pct";
-        };
-        vram = lib.mkIf show_vram {
-          type = "sysmon";
-          stat = "gpu_vram";
-          glyph = "gpu-usage";
-        };
-        disk = {
-          type = "sysmon";
-          stat = "disk_used_pct";
-          path = "/persistent";
-        };
-        net_rx = {
-          type = "sysmon";
-          stat = "net_rx";
-          network_speed_compact = true;
-        };
-        net_tx = {
-          type = "sysmon";
-          stat = "net_tx";
-          network_speed_compact = true;
-        };
         media = {
           hide_album_art = true;
           max_length = 300;
