@@ -8,15 +8,6 @@
  
      mconcat
          --------------------------------- base ---------------------------------
-@@ -161,7 +162,7 @@
-           -- the Stage1 libraries, as we already know that the bootstrap
-           -- compiler comes with the same versions as the one we are building.
-           --
--            builder (Cabal Setup) ? cabalExtraDirs ffiIncludeDir ffiLibraryDir
-+            builder (Cabal Setup) ? not crossStage0 ? cabalExtraDirs ffiIncludeDir ffiLibraryDir
-           , builder (Cabal Flags) ? mconcat
-             [ ifM stage0
-                 (andM [cross, bootCross] `cabalFlag` "internal-interpreter")
 @@ -215,7 +216,7 @@
  
          -------------------------------- terminfo ------------------------------

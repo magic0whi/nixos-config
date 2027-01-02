@@ -231,6 +231,21 @@ in
       preBuild = old.preBuild or "" + ''
         BINDGEN_EXTRA_CLANG_ARGS="''${BINDGEN_EXTRA_CLANG_ARGS/--target=${prev.stdenv.hostPlatform.config}/}"
       '';
+      # `scheds/vmlinux/arch/riscv/vmlinux-*.h` lacks `struct sugov_cpu` and
+      # `struct sugov_policy`, so `bpf_core_field_*`/`BPF_CORE_READ` on those
+      # types fail to compile even behind `bpf_core_type_exists`. Return 0 on
+      # riscv, matching the existing no-schedutil path
+      postPatch = old.postPatch or "" + ''
+        for f in scheds/rust/scx_lavd/src/bpf/power.bpf.c scheds/experimental/scx_mavd/src/bpf/power.bpf.c; do
+          substituteInPlace "$f" \
+            --replace-fail \
+              $'static u64 read_schedutil_rate_limit_ns(s32 cpu)\n{' \
+              $'static u64 read_schedutil_rate_limit_ns(s32 cpu)\n{\n#if defined(__TARGET_ARCH_riscv)\n\treturn 0;\n#else' \
+            --replace-fail \
+              $'\treturn delay_ns;\n}' \
+              $'\treturn delay_ns;\n#endif\n}'
+        done
+      '';
     });
   };
 
@@ -297,4 +312,60 @@ in
         ]
         old.preBuild;
   });
+
+  # PostgreSQL's `configure.ac` uses `AC_PATH_PROG(NM, nm)` instead of
+  # `AC_CHECK_TOOL`, so it misses the target-prefixed `nm` when cross-compiling;
+  # `libpq_check.pl` also checks `-x $nm_path`, so pass the full path
+  libpq =
+    if isPkgs then
+      prev.libpq.overrideAttrs (old: {
+        configureFlags = old.configureFlags or [ ] ++ [
+          "ac_cv_path_NM=${lib.getExe' prev.stdenv.cc.bintools "${prev.stdenv.cc.targetPrefix}nm"}"
+        ];
+      })
+    else
+      prev.libpq;
+
+  # gnulib's `lib/open.c` calls `close(fd)` without including `<unistd.h>`,
+  # failing under GCC 16 with `-Wimplicit-function-declaration`
+  nano =
+    if isPkgs then
+      prev.nano.overrideAttrs (old: {
+        postPatch = old.postPatch or "" + ''
+          substituteInPlace lib/open.c \
+            --replace-fail "#include <sys/types.h>" $'#include <sys/types.h>\n#include <unistd.h>'
+        '';
+      })
+    else
+      prev.nano;
+
+  # `configure.ac` runs `AC_RUN_IFELSE` for `armv82-a+dotprod` and
+  # `armv8-a+crypto` test checks without a cross-compiling fallback
+  valgrind =
+    if isPkgs then
+      prev.valgrind.overrideAttrs (old: {
+        postPatch = old.postPatch or "" + ''
+          substituteInPlace configure.ac \
+            --replace-fail \
+              $'ac_have_armv82_dotprod_feature=no\nAC_MSG_RESULT([no])\n])' \
+              $'ac_have_armv82_dotprod_feature=no\nAC_MSG_RESULT([no])\n], [\nac_have_armv82_dotprod_feature=no\nAC_MSG_RESULT([no])\n])' \
+            --replace-fail \
+              $'ac_have_armv8_crypto=no\nAC_MSG_RESULT([no])\n])' \
+              $'ac_have_armv8_crypto=no\nAC_MSG_RESULT([no])\n], [\nac_have_armv8_crypto=no\nAC_MSG_RESULT([no])\n])'
+        '';
+      })
+    else
+      prev.valgrind;
+
+  # `lief`'s Python bindings fail to cross-compile because nanobind's CMake
+  # `FindPython` cannot find target `Python_INCLUDE_DIRS` / `Development.Module`.
+  # `nodejs-slim` only uses the C/C++ library; override here instead of globally
+  # so `python3Packages.lief` (which accesses `.py`) stays intact
+  nodejs-slim_26 =
+    if isPkgs then
+      prev.nodejs-slim_26.override {
+        lief = prev.lief.override { withPython = false; };
+      }
+    else
+      prev.nodejs-slim_26;
 }
